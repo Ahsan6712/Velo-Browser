@@ -76,7 +76,7 @@ export async function playWindowSweepAnimation() {
   const elementBorder = document.createElement("div");
   elementBorder.id = "zen-update-animation-border";
   requestIdleCallback(() => {
-    if (window.closed || !appWrapper?.isConnected || gReduceMotion) {
+    if (gReduceMotion) {
       return;
     }
     appWrapper.appendChild(element);
@@ -102,11 +102,9 @@ export async function playWindowSweepAnimation() {
           delay: 0.08,
         }
       ),
-    ])
-      .catch(() => {})
-      .finally(() => {
-        element.remove();
-        elementBorder.remove();
-      });
+    ]).then(() => {
+      element.remove();
+      elementBorder.remove();
+    });
   });
 }
