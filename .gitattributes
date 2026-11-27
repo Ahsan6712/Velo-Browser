@@ -1,0 +1,11 @@
+* text=auto
+
+# Classify generated dictionaries/binaries and upstream Gecko/Zen forked UI glue
+# so GitHub Linguist reflects Velo's first-party Rust engine accurately.
+*.min.mjs linguist-generated=true
+*.wasm linguist-generated=true
+src/** linguist-vendored=true
+src/zen/native-engine/** linguist-vendored=false
+src/zen/common/ZenFastEngine.sys.mjs linguist-vendored=false
+src/zen/common/ZenFastEngine.mjs linguist-vendored=false
+src/zen/folders/ZenAppleAIOrganizer.swift linguist-vendored=false

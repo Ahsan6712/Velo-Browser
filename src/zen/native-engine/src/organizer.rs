@@ -7,6 +7,7 @@ use std::sync::OnceLock;
 
 use crate::json::{parse_json, write_escaped_json_string, JsonValue};
 use crate::matcher::{contains_ascii_ci, AhoCorasick};
+use crate::url_engine::extract_registrable_brand;
 
 pub struct Prototype {
     pub name: &'static str,
@@ -360,16 +361,6 @@ fn capitalize_first(s: &str) -> String {
     }
 }
 
-fn root_domain_label(domain: &str) -> &str {
-    let trimmed = domain.trim();
-    let stripped = if trimmed.len() >= 4 && trimmed[..4].eq_ignore_ascii_case("www.") {
-        &trimmed[4..]
-    } else {
-        trimmed
-    };
-    stripped.split('.').next().unwrap_or("")
-}
-
 fn extract_dominant_topic(tabs: &[&TabInput]) -> Option<String> {
     if tabs.len() < 2 {
         return None;
@@ -524,7 +515,7 @@ pub fn organize_tabs(existing: &[ExistingFolder], tabs: &[TabInput]) -> Vec<TabG
         for cluster in clusters {
             let cluster_tabs: Vec<&TabInput> = cluster.iter().map(|&p| &tabs[p]).collect();
             let first_tab = cluster_tabs[0];
-            let host = root_domain_label(&first_tab.domain);
+            let host = extract_registrable_brand(&first_tab.domain);
 
             let folder_name = if let Some(topic) = extract_dominant_topic(&cluster_tabs) {
                 topic
@@ -532,7 +523,7 @@ pub fn organize_tabs(existing: &[ExistingFolder], tabs: &[TabInput]) -> Vec<TabG
                 && !host.eq_ignore_ascii_case("about")
                 && !host.eq_ignore_ascii_case("chrome")
             {
-                capitalize_first(host)
+                capitalize_first(&host)
             } else {
                 "General".to_owned()
             };

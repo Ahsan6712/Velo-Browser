@@ -5,6 +5,8 @@
 import { nsZenDOMOperatedFeature } from "chrome://browser/content/zen-components/ZenCommonUtils.mjs";
 import {
   extractHostFast,
+  extractSessionEntryFast,
+  formatRelativeTimeFast,
   organizeTabsFast,
 } from "chrome://browser/content/zen-components/ZenFastEngine.mjs";
 
@@ -62,30 +64,7 @@ const FALLBACK_CATEGORIES = [
 ];
 
 function formatRelativeTime(timestamp) {
-  const now = Date.now();
-
-  const sec = Math.floor((now - timestamp) / 1000);
-  if (sec < 60) {
-    return "Just now";
-  }
-
-  const min = Math.floor(sec / 60);
-  if (min < 60) {
-    return `${min} minute${min === 1 ? "" : "s"} ago`;
-  }
-
-  const hour = Math.floor(min / 60);
-  if (hour < 24) {
-    return `${hour} hour${hour === 1 ? "" : "s"} ago`;
-  }
-
-  const day = Math.floor(hour / 24);
-  if (day < 30) {
-    return `${day} day${day === 1 ? "" : "s"} ago`;
-  }
-
-  const month = Math.floor(day / 30);
-  return `${month} month${month === 1 ? "" : "s"} ago`;
+  return formatRelativeTimeFast(timestamp);
 }
 
 function groupIsCollapsiblePins(group) {
@@ -2782,11 +2761,9 @@ class nsZenFolders extends nsZenDOMOperatedFeature {
           "";
         if (!spec || spec === "about:blank") {
           try {
-            const tabState = JSON.parse(SessionStore.getTabState(tab));
-            const entry =
-              tabState?.entries?.[
-                Math.max(0, (tabState.index || 1) - 1)
-              ] || tabState?.entries?.[0];
+            const entry = extractSessionEntryFast(
+              SessionStore.getTabState(tab)
+            );
             if (entry?.url) {
               spec = entry.url;
             }

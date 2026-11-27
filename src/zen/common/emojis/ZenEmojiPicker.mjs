@@ -3,6 +3,10 @@
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
 import { nsZenDOMOperatedFeature } from "chrome://browser/content/zen-components/ZenCommonUtils.mjs";
+import {
+  loadEmojiIndexFast,
+  queryEmojisAndIconsFast,
+} from "chrome://browser/content/zen-components/ZenFastEngine.mjs";
 
 // prettier-ignore
 const SVG_ICONS = [
@@ -149,22 +153,60 @@ class nsZenEmojiPicker extends nsZenDOMOperatedFeature {
 
   #onSearchInput(event) {
     const input = event.target;
-    const value = input.value.trim().toLowerCase();
-    // search for emojis.tags and order by emojis.order
+    const rawValue = input.value.trim();
+    const emojiButtons = this.emojiList.children;
+    const svgButtons = this.svgList.children;
+
+    if (!rawValue) {
+      for (let i = 0; i < emojiButtons.length; i++) {
+        emojiButtons[i].hidden = false;
+        emojiButtons[i].style.order = "";
+      }
+      for (let i = 0; i < svgButtons.length; i++) {
+        svgButtons[i].hidden = false;
+      }
+      return;
+    }
+
+    if (emojiButtons.length > 0 && loadEmojiIndexFast(this.#emojis)) {
+      const rustRes = queryEmojisAndIconsFast(rawValue);
+      if (rustRes && Array.isArray(rustRes.emojis)) {
+        for (let i = 0; i < emojiButtons.length; i++) {
+          emojiButtons[i].hidden = true;
+        }
+        for (let i = 0; i < rustRes.emojis.length; i++) {
+          const [idx, order] = rustRes.emojis[i];
+          const btn = emojiButtons[idx];
+          if (btn) {
+            btn.hidden = false;
+            btn.style.order = order;
+          }
+        }
+        if (Array.isArray(rustRes.icons)) {
+          const iconSet = new Set(rustRes.icons);
+          for (let i = 0; i < svgButtons.length; i++) {
+            svgButtons[i].hidden = !iconSet.has(
+              svgButtons[i].getAttribute("icon")
+            );
+          }
+        }
+        return;
+      }
+    }
+
+    const value = rawValue.toLowerCase();
     const filteredEmojis = this.#emojis
-      .filter(emoji => {
-        return emoji.tags.some(tag => tag.toLowerCase().includes(value));
-      })
+      .filter(emoji =>
+        emoji.tags.some(tag => tag.toLowerCase().includes(value))
+      )
       .sort((a, b) => a.order - b.order);
-    for (const button of this.emojiList.children) {
+    for (const button of emojiButtons) {
       const buttonEmoji = button.getAttribute("label");
       const emojiObject = filteredEmojis.find(
         emoji => emoji.emoji === buttonEmoji
       );
       if (emojiObject) {
-        button.hidden = !emojiObject.tags.some(tag =>
-          tag.toLowerCase().includes(value)
-        );
+        button.hidden = false;
         button.style.order = emojiObject.order;
       } else {
         button.hidden = true;

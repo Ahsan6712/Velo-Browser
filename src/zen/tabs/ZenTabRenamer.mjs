@@ -3,6 +3,7 @@
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
 import { nsZenDOMOperatedFeature } from "chrome://browser/content/zen-components/ZenCommonUtils.mjs";
+import { normalizeWhitespaceFast } from "resource:///modules/ZenFastEngine.sys.mjs";
 
 /**
  * Inline renaming of sidebar labels.
@@ -110,7 +111,7 @@ class nsZenTabRenamer extends nsZenDOMOperatedFeature {
       ? edited.querySelector(".tab-label-container-editing")
       : edited;
     const input = this.#input;
-    const newName = input.value.replace(/\s+/g, " ").trim();
+    const newName = normalizeWhitespaceFast(input.value);
     const hasChanged = input.value !== input._originalValue && newName;
 
     document.documentElement.removeAttribute("zen-renaming-tab");

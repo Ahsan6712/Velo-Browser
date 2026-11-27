@@ -3,6 +3,7 @@
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
 import { nsZenDOMOperatedFeature } from "chrome://browser/content/zen-components/ZenCommonUtils.mjs";
+import { urlsEquivalentFast } from "chrome://browser/content/zen-components/ZenFastEngine.mjs";
 
 const lazy = {};
 
@@ -1014,16 +1015,7 @@ class nsZenPinnedTabManager extends nsZenDOMOperatedFeature {
       this.resetPinChangedUrl(tab);
       return;
     }
-    // Remove # from the URL without allocating split arrays
-    const pinHash = baseUrl.indexOf("#");
-    const pinUrl = pinHash >= 0 ? baseUrl.slice(0, pinHash) : baseUrl;
-    const curHash = location.indexOf("#");
-    const currentUrl = curHash >= 0 ? location.slice(0, curHash) : location;
-    // Fast-path string equality before allocating XPCOM nsIURI objects
-    if (
-      currentUrl === pinUrl ||
-      Services.io.newURI(currentUrl).spec === Services.io.newURI(pinUrl).spec
-    ) {
+    if (urlsEquivalentFast(location, baseUrl)) {
       this.resetPinChangedUrl(tab);
       return;
     }

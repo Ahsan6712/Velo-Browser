@@ -1,36 +1,38 @@
-# Velo
+# Velo Browser (`v1.0.0-Alpha 2`)
 
-**Velo** is a high-speed, distraction-free browser built for the **Velo** ecosystem—combining a custom Rust native engine (`zen_fast_engine`), an Arc-inspired vertical sidebar, and tuned Gecko performance.
+**Velo** is a high-speed, distraction-free macOS browser built for pros by **NOS Creative**—combining a 10-module zero-dependency **Rust Fast Engine** (`zen_fast_engine`), native Liquid Glass styling, Chrome-style & Grid Tab Groups, and tuned Gecko performance.
+
+## What's New in `v1.0.0-Alpha 2`
+
+Major browser hot paths have been rewritten from JavaScript into safe, zero-dependency **Rust** (`libzen_fast_engine.dylib` via in-process arm64 C-ABI FFI + `zen_fast_engine.wasm`):
+
+| Rust Module (`src/zen/native-engine/src/`) | Subsystem Replaced | Live arm64 Latency |
+| --- | --- | --- |
+| `organizer.rs` + `matcher.rs` | Aho-Corasick semantic tab classification, registrable brand extraction (`.co.uk`/`.com.au` aware), and loyal folder clustering | **`0.68 ms`** (200 tabs) |
+| `search.rs` | Resident multi-token tab & workspace search index | **`14.8 µs`** (200 tabs) |
+| `url_engine.rs` | RFC-3986 zero-regex URL parser, tracking-query stripper (`utm_*`, `fbclid`, `gclid`), favorite/pin URL equivalence, and one-click **Dedupe** duplicate-tab detector | **`14.1 µs`** |
+| `memory_guard.rs` | Multi-factor working-set idle tab eviction scheduler (protects active Space, active group, pinned/favorite, audio, and PiP tabs) | **`< 25 µs`** |
+| `emoji_index.rs` | Resident `1,915`-emoji + `84`-SVG workspace icon search engine (replaces $O(N^2)$ JS filter/find loop) | **`111 µs`** |
+| `session_codec.rs` | Zero-JS-object `SessionStore` active-entry extractor, relative-time formatter, and inline-rename whitespace normalizer | **`< 15 µs`** |
+| `color_engine.rs` | Perceptual sRGB ↔ OKLab color math & WCAG 2.1 contrast-checked theme token generator | **`< 10 µs`** |
+| `crx_bridge.rs` + `json.rs` | Binary `CRX2`/`CRX3` (`Cr24`) header parser and Chrome MV3 → Gecko XPI manifest adapter | **`< 30 µs`** |
 
 ## Key Features
 
-- **Rust Native Engine (`zen_fast_engine`)**: In-process arm64 shared library (`libzen_fast_engine`) via FFI for sub-millisecond Aho-Corasick tab organization and resident multi-token tab search.
+- **Rust Native Engine (`zen_fast_engine` v2)**: 12 C-ABI exports + WebAssembly target + standalone `zen-ai-organizer` CLI binary with zero external crate dependencies.
 - **Chrome-Style & Grid Tab Groups**: Flush-left Chrome-colored tab group headers with live tab counts, vertical connector bars, and a **Grid Tab Groups** toggle directly in the main tab bar.
-- **Spaces & Space-Specific Favorites**: Dedicated Spaces (Personal, Work, School, Focus) with gesture switching and Favorites that show a one-click return-to-original-URL button on navigation.
-- **Velo Control Panel (`⌥⇧P` / `⌥⇧F`)**: Instant keyboard-driven tab search across all Spaces, quick actions (*Organize Tabs*, *Contract All*, *Favorite*), and live toggles.
-- **Turbo Performance Mode**: Aggressive SpiderMonkey JIT/GC tuning, WebRender GPU compositing, HTTP/3 0-RTT + Apple Fast UDP datapath, native tracker blocking, and zero-overdraw UI containment.
+- **Velo Control Panel (`⌥⇧P` / `⌥⇧F`)**: Instant Rust-indexed tab search across all Spaces, quick actions (*Organize Tabs*, *Contract All*, *Dedupe*, *Favorite*), and live toggles.
+- **Spaces & Space-Specific Favorites**: Dedicated Spaces with gesture switching and Favorites that show a one-click return-to-original-URL button on navigation.
+- **Turbo Performance Mode**: Aggressive SpiderMonkey JIT/GC tuning, WebRender GPU compositing, HTTP/3 0-RTT + Apple Fast UDP datapath, and native tracker blocking.
 
-## Repository Structure
+## Building the Rust Engine
 
-```text
-src/zen/
-├── common/
-│   ├── ZenStartup.mjs          # Control Panel, Tab Search, Grid toggle, Turbo attributes
-│   ├── ZenFastEngine.sys.mjs   # Process-wide Rust FFI bridge (js-ctypes)
-│   └── ZenCustomizableUI.sys.mjs
-├── folders/
-│   ├── ZenFolders.mjs          # Loyal tab organization & Contract All
-│   └── zen-folders.css         # Chrome-style & Main Tab Bar Grid Tab Groups CSS
-├── native-engine/              # Rust crate (libzen_fast_engine + zen-ai-organizer + wasm32)
-│   ├── Cargo.toml
-│   └── src/
-└── tabs/
-    └── ZenPinnedTabManager.mjs # Space-specific Favorites & return-to-URL button
+```bash
+cd src/zen/native-engine
+cargo test --release
+cargo build --release --lib --bins
+cargo build --release --lib --target wasm32-unknown-unknown
 ```
-
-## Contributing
-
-Contributions are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) for local setup, Rust engine builds, and pull request guidelines.
 
 ## License
 

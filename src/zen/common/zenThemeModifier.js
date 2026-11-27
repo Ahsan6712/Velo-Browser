@@ -205,10 +205,22 @@
       const accentColor = Services.prefs.getStringPref(
         "zen.theme.accent-color"
       );
-      document.documentElement.style.setProperty(
-        "--zen-primary-color",
-        accentColor
-      );
+      const docEl = document.documentElement;
+      docEl.style.setProperty("--zen-primary-color", accentColor);
+      try {
+        const { computeThemeTokensFast } = ChromeUtils.importESModule(
+          "resource:///modules/ZenFastEngine.sys.mjs"
+        );
+        const isDark =
+          window.matchMedia?.("(prefers-color-scheme: dark)")?.matches ?? true;
+        const tokens = computeThemeTokensFast(accentColor, isDark);
+        if (tokens?.primary) {
+          docEl.style.setProperty("--velo-accent-primary", tokens.primary);
+          docEl.style.setProperty("--velo-accent-on-primary", tokens.onPrimary);
+          docEl.style.setProperty("--velo-surface-tint", tokens.surfaceTint);
+          docEl.style.setProperty("--velo-border-tint", tokens.borderTint);
+        }
+      } catch {}
     },
   };
 

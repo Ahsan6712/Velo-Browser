@@ -9,9 +9,12 @@ import checkForZenUpdates, {
 import {
   ensureWasmReady,
   extractHostFast,
+  findDuplicateTabsFast,
   isWasmReady,
   loadSearchIndexFast,
   querySearchIndexFast,
+  selectIdleTabsToUnloadFast,
+  urlsEquivalentFast,
 } from "chrome://browser/content/zen-components/ZenFastEngine.mjs";
 
 /**
@@ -552,6 +555,12 @@ class ZenStartup {
             h("button", {
               type: "button",
               class: "zen-cp-action-btn",
+              "data-action": "dedupe",
+              text: "Dedupe",
+            }),
+            h("button", {
+              type: "button",
+              class: "zen-cp-action-btn",
               "data-action": "favorite",
               text: "☆ Favorite",
             }),
@@ -681,7 +690,7 @@ class ZenStartup {
                   if (
                     baseUrl &&
                     currentUrl &&
-                    currentUrl.split("#")[0] !== baseUrl.split("#")[0]
+                    !urlsEquivalentFast(currentUrl, baseUrl)
                   ) {
                     window.gZenPinnedTabManager?.pinHasChangedUrl(tab);
                   }
@@ -1031,6 +1040,16 @@ class ZenStartup {
           } else if (action === "contract") {
             window.gZenFolders?.contractAllGroupsExceptActive(null);
             refresh();
+          } else if (action === "dedupe") {
+            const closedCount = this.#dedupeTabsNow();
+            actionBtn.textContent =
+              closedCount > 0 ? `Closed ${closedCount}` : "No Dupes";
+            refresh();
+            setTimeout(() => {
+              if (actionBtn.isConnected) {
+                actionBtn.textContent = "Dedupe";
+              }
+            }, 1500);
           } else if (action === "favorite") {
             window.gZenPinnedTabManager?.toggleFavoriteTab(gBrowser.selectedTab);
             refresh();
@@ -1261,7 +1280,38 @@ class ZenStartup {
       "browser.tabs.min_inactive_duration_before_unload",
       300000
     );
-    const candidates = (gBrowser?.tabs || []).filter(tab => {
+    const allTabs = Array.from(gBrowser?.tabs || []);
+    const activeWs = window.gZenWorkspaces?.activeWorkspace || "";
+    const selectedGrp = gBrowser?.selectedTab?.group;
+    const rustPayload = {
+      nowMs: now,
+      minInactiveMs: maxIdleMs,
+      keepWarmCount: 3,
+      tabs: allTabs.map((tab, id) => ({
+        id,
+        lastAccessed: tab?.lastAccessed || 0,
+        selected: !!tab?.selected,
+        closing: !tab || !!tab.closing,
+        pinned: !!tab?.pinned,
+        favorite: !!tab?.hasAttribute?.("zen-favorite"),
+        essential: !!tab?.hasAttribute?.("zen-essential"),
+        pending: !!tab?.hasAttribute?.("pending"),
+        empty: !!tab?.hasAttribute?.("zen-empty-tab"),
+        soundPlaying: !!tab?.soundPlaying,
+        pip: !!tab?.hasAttribute?.("pictureinpicture"),
+        busy: !!tab?.hasAttribute?.("busy"),
+        activeWs:
+          !activeWs ||
+          (tab?.getAttribute?.("zen-workspace-id") || activeWs) === activeWs,
+        inActiveGroup: !!(selectedGrp && tab?.group === selectedGrp),
+      })),
+    };
+    const rustIds = selectIdleTabsToUnloadFast(rustPayload);
+    if (Array.isArray(rustIds)) {
+      return rustIds.map(id => allTabs[id]).filter(Boolean);
+    }
+
+    const candidates = allTabs.filter(tab => {
       if (
         !tab ||
         tab.selected ||
@@ -1279,9 +1329,41 @@ class ZenStartup {
       const lastAccessed = tab.lastAccessed || 0;
       return lastAccessed > 0 && now - lastAccessed > maxIdleMs;
     });
-    // Keep the 3 most recently accessed background tabs warm; unload older idle ones
     candidates.sort((a, b) => (b.lastAccessed || 0) - (a.lastAccessed || 0));
     return candidates.slice(3);
+  }
+
+  #dedupeTabsNow() {
+    const rawTabs = Array.from(gBrowser?.tabs || []);
+    if (rawTabs.length < 2) {
+      return 0;
+    }
+    const activeWs = window.gZenWorkspaces?.activeWorkspace || "";
+    const descriptors = rawTabs.map((tab, id) => ({
+      id,
+      url:
+        tab?.linkedBrowser?.currentURI?.spec ||
+        tab?._zenPinnedInitialState?.entry?.url ||
+        tab?.getAttribute?.("zen-favorite-url") ||
+        tab?.getAttribute?.("zen-pinned-url") ||
+        "",
+      workspace: tab?.getAttribute?.("zen-workspace-id") || activeWs,
+      selected: !!tab?.selected,
+      pinned: !!tab?.pinned || !!tab?.hasAttribute?.("zen-essential"),
+      favorite: !!tab?.hasAttribute?.("zen-favorite"),
+    }));
+    const dupIds = findDuplicateTabsFast(descriptors);
+    let closed = 0;
+    for (const id of dupIds) {
+      const tab = rawTabs[id];
+      if (tab && tab.isConnected && !tab.closing && !tab.pinned) {
+        try {
+          gBrowser.removeTab(tab);
+          closed++;
+        } catch {}
+      }
+    }
+    return closed;
   }
 
   #unloadIdleTabsNow() {

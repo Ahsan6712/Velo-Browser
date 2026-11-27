@@ -3,14 +3,24 @@
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
 export {
+  adaptChromeManifestFast,
+  computeThemeTokensFast,
   ensureNativeReady,
   ensureWasmReady,
   extractHostFast,
+  extractSessionEntryFast,
+  findDuplicateTabsFast,
+  formatRelativeTimeFast,
   getBackendName,
   getLastWasmError,
   isNativeReady,
   isWasmReady,
+  loadEmojiIndexFast,
   loadSearchIndexFast,
+  normalizeWhitespaceFast,
   organizeTabsFast,
+  queryEmojisAndIconsFast,
   querySearchIndexFast,
+  selectIdleTabsToUnloadFast,
+  urlsEquivalentFast,
 } from "resource:///modules/ZenFastEngine.sys.mjs";

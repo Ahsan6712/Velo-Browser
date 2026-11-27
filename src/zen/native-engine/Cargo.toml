@@ -1,8 +1,8 @@
 [package]
 name = "zen_fast_engine"
-version = "1.0.0"
+version = "1.0.0-alpha.2"
 edition = "2021"
-description = "High-performance Rust native + WebAssembly engine for Liquid Zen tab organization and search"
+description = "Zero-dependency Rust core engine for Velo Browser: tab organization, instant search, URL canonicalization, working-set memory guard, emoji/SVG indexing, perceptual OKLab theming, SessionStore codec, and CRX3-to-Gecko bridge"
 
 [lib]
 name = "zen_fast_engine"
@@ -14,7 +14,7 @@ path = "src/bin/zen_ai_organizer.rs"
 
 [profile.release]
 opt-level = 3
-lto = "fat"
+lto = true
 codegen-units = 1
 panic = "abort"
 strip = true
