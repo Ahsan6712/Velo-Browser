@@ -52,9 +52,9 @@
       SINGLE_VALUE_TYPE(helium::kEnableCacheEncryptionCommandLine)},
  #endif
 +    {helium::kHeliumNoiseCommandLine, "Helium Noise",
-+     "Helium's anti-fingerprinting functionality. Adds insignificant noise to "
++     "Velo Hydrogen's anti-fingerprinting functionality. Adds insignificant noise to "
 +     "various features to deceive fingerprinting scripts. Enabled by default, "
-+     "must be enabled for other anti-fingerprinting features to work. Helium "
++     "must be enabled for other anti-fingerprinting features to work. Velo Hydrogen "
 +     "flag.",
 +     kOsAll, FEATURE_VALUE_TYPE(blink::features::kHeliumNoise)},
      // core/network
@@ -1655,7 +1655,7 @@
    <int value="145" label="Add Sub Apps without prompts"/>
    <int value="146" label="Inline cue menu"/>
    <int value="147" label="Suspicious site warning data"/>
-+  <int value="1000" label="Helium Noise"/>
++  <int value="1000" label="Velo Hydrogen Noise"/>
  </enum>
  
  <!-- LINT.ThenChange(//components/content_settings/core/common/content_settings_uma_constants.h:kContentSettingsTypeToHistogramValue) -->

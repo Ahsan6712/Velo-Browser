@@ -1,18 +1,18 @@
 [
   {
     "name": "IDS_SETTINGS_PERFORMANCE_MEMORY_SAVER_MODE_SETTING_DESCRIPTION",
-    "source": "Helium frees up memory from inactive tabs. This gives active tabs and other apps more computer resources and keeps Helium fast. Your inactive tabs automatically become active again when you go back to them.",
-    "message": "Helium звільняє пам'ять із неактивних вкладок. Це дає активним вкладкам та іншим програмам більше ресурсів комп'ютера і підтримує швидку роботу Helium. Ваші неактивні вкладки автоматично стають активними, коли ви повертаєтесь до них."
+    "source": "Velo Hydrogen frees up memory from inactive tabs. This gives active tabs and other apps more computer resources and keeps Velo Hydrogen fast. Your inactive tabs automatically become active again when you go back to them.",
+    "message": "Velo Hydrogen звільняє пам'ять із неактивних вкладок. Це дає активним вкладкам та іншим програмам більше ресурсів комп'ютера і підтримує швидку роботу Helium. Ваші неактивні вкладки автоматично стають активними, коли ви повертаєтесь до них."
   },
   {
     "name": "IDS_SETTINGS_PERFORMANCE_BATTERY_SAVER_MODE_SETTING_DESCRIPTION",
-    "source": "Helium conserves battery power by limiting background activity and visual effects, such as smooth scrolling and video frame rates.",
-    "message": "Helium заощаджує заряд акумулятора, обмежуючи фонову активність і візуальні ефекти, як-от плавне прокручування та частоту кадрів відео."
+    "source": "Velo Hydrogen conserves battery power by limiting background activity and visual effects, such as smooth scrolling and video frame rates.",
+    "message": "Velo Hydrogen заощаджує заряд акумулятора, обмежуючи фонову активність і візуальні ефекти, як-от плавне прокручування та частоту кадрів відео."
   },
   {
     "name": "IDS_SETTINGS_PERFORMANCE_PRELOAD_TOGGLE_SUMMARY",
-    "source": "Helium preloads pages which makes browsing and searching faster.",
-    "message": "Helium попередньо завантажує сторінки, що прискорює перегляд і пошук."
+    "source": "Velo Hydrogen preloads pages which makes browsing and searching faster.",
+    "message": "Velo Hydrogen попередньо завантажує сторінки, що прискорює перегляд і пошук."
   },
   {
     "name": "IDS_SETTINGS_PERFORMANCE_TAB_DISCARDING_EXCEPTIONS_ADD_DIALOG_HELP",
@@ -31,8 +31,8 @@
   },
   {
     "name": "IDS_IMPORTED_FROM_BOOKMARK_FOLDER",
-    "source": "Imported from <ph name=\"BROWSER_NAME\">$1<ex>Helium</ex></ph>",
-    "message": "Імпортовано з <ph name=\"BROWSER_NAME\">$1<ex>Helium</ex></ph>"
+    "source": "Imported from <ph name=\"BROWSER_NAME\">$1<ex>Velo Hydrogen</ex></ph>",
+    "message": "Імпортовано з <ph name=\"BROWSER_NAME\">$1<ex>Velo Hydrogen</ex></ph>"
   },
   {
     "name": "IDS_EXTENSIONS_IMPORTER_LOCK_TITLE",
@@ -46,18 +46,18 @@
   },
   {
     "name": "IDS_SETTINGS_HELIUM_SERVICES",
-    "source": "Helium services",
-    "message": "Служби Helium"
+    "source": "Velo Hydrogen services",
+    "message": "Служби Velo Hydrogen"
   },
   {
     "name": "IDS_SETTINGS_HELIUM_SERVICES_DESCRIPTION",
-    "source": "Manage what Helium services are allowed in your browser",
-    "message": "Керуйте доступними службами Helium у вашому браузері"
+    "source": "Manage what Velo Hydrogen services are allowed in your browser",
+    "message": "Керуйте доступними службами Velo Hydrogen у вашому браузері"
   },
   {
     "name": "IDS_SETTINGS_HELIUM_SCHEMA_NOTICE_TITLE",
-    "source": "Updates to Helium services:",
-    "message": "Оновлення служб Helium:"
+    "source": "Updates to Velo Hydrogen services:",
+    "message": "Оновлення служб Velo Hydrogen:"
   },
   {
     "name": "IDS_SETTINGS_HELIUM_SCHEMA_NOTICE_DESCRIPTION",
@@ -71,23 +71,23 @@
   },
   {
     "name": "IDS_SETTINGS_HELIUM_SERVICES_TOGGLE",
-    "source": "Allow connecting to Helium services",
-    "message": "Дозволити підключення до служб Helium"
+    "source": "Allow connecting to Velo Hydrogen services",
+    "message": "Дозволити підключення до служб Velo Hydrogen"
   },
   {
     "name": "IDS_SETTINGS_HELIUM_SERVICES_TOGGLE_DESCRIPTION",
-    "source": "When enabled, Helium will be able to connect to anonymous web services to provide additional functionality. When disabled, additional features will not work.",
-    "message": "Коли ввімкнено, Helium зможе підключатися до анонімних вебслужб для надання додаткових функцій. Коли вимкнено, додаткові функції не працюватимуть."
+    "source": "When enabled, Velo Hydrogen will be able to connect to anonymous web services to provide additional functionality. When disabled, additional features will not work.",
+    "message": "Коли ввімкнено, Velo Hydrogen зможе підключатися до анонімних вебслужб для надання додаткових функцій. Коли вимкнено, додаткові функції не працюватимуть."
   },
   {
     "name": "IDS_SETTINGS_HELIUM_SERVICES_OVERRIDE",
-    "source": "Use your own instance of Helium services",
-    "message": "Використовувати власний екземпляр служб Helium"
+    "source": "Use your own instance of Velo Hydrogen services",
+    "message": "Використовувати власний екземпляр служб Velo Hydrogen"
   },
   {
     "name": "IDS_SETTINGS_HELIUM_SERVICES_OVERRIDE_DESCRIPTION",
-    "source": "You can host your own instance of Helium services and use it in your browser instead of the default one. HTTPS only.",
-    "message": "Ви можете розгорнути власний екземпляр служб Helium і використовувати його у браузері замість стандартного. Лише HTTPS."
+    "source": "You can host your own instance of Velo Hydrogen services and use it in your browser instead of the default one. HTTPS only.",
+    "message": "Ви можете розгорнути власний екземпляр служб Velo Hydrogen і використовувати його у браузері замість стандартного. Лише HTTPS."
   },
   {
     "name": "IDS_SETTINGS_HELIUM_SERVICES_OVERRIDE_DESCRIPTION_WARNING",
@@ -96,18 +96,18 @@
   },
   {
     "name": "IDS_SETTINGS_HELIUM_SERVICES_OVERRIDE_ARIA_LABEL",
-    "source": "Custom origin URL for Helium services",
-    "message": "Власна URL-адреса джерела для служб Helium"
+    "source": "Custom origin URL for Velo Hydrogen services",
+    "message": "Власна URL-адреса джерела для служб Velo Hydrogen"
   },
   {
     "name": "IDS_APPMENU_TOOLTIP_HELIUM_SERVICES_UPDATE",
-    "source": "Helium services have been updated. Please review the changes.",
-    "message": "Служби Helium оновлено. Будь ласка, перегляньте зміни."
+    "source": "Velo Hydrogen services have been updated. Please review the changes.",
+    "message": "Служби Velo Hydrogen оновлено. Будь ласка, перегляньте зміни."
   },
   {
     "name": "IDS_HELIUM_SERVICES_SCHEMA_MENU_ITEM",
-    "source": "Review Helium services updates",
-    "message": "Переглянути оновлення служб Helium"
+    "source": "Review Velo Hydrogen services updates",
+    "message": "Переглянути оновлення служб Velo Hydrogen"
   },
   {
     "name": "IDS_APP_MENU_BUTTON_HELIUM_SERVICES_UPDATE",
@@ -116,8 +116,8 @@
   },
   {
     "name": "IDS_SETTINGS_HELIUM_SERVICES_SETUP_PENDING_TEXT",
-    "source": "Helium services are not available until setup is complete to ensure your privacy and consent.",
-    "message": "Служби Helium недоступні, поки налаштування не завершено, для забезпечення вашої конфіденційності та згоди."
+    "source": "Velo Hydrogen services are not available until setup is complete to ensure your privacy and consent.",
+    "message": "Служби Velo Hydrogen недоступні, поки налаштування не завершено, для забезпечення вашої конфіденційності та згоди."
   },
   {
     "name": "IDS_SETTINGS_HELIUM_SERVICES_SETUP_PENDING_BUTTON",
@@ -156,8 +156,8 @@
   },
   {
     "name": "IDS_SETTINGS_HELIUM_SERVICES_EXT_PROXY_TOGGLE_DESCRIPTION",
-    "source": "When enabled, Helium will proxy extension downloads and updates to protect your privacy. When disabled, downloading and updating extensions will not work.",
-    "message": "Коли ввімкнено, Helium використовуватиме проксі для завантаження та оновлення розширень для захисту вашої конфіденційності. Коли вимкнено, завантаження та оновлення розширень не працюватимуть."
+    "source": "When enabled, Velo Hydrogen will proxy extension downloads and updates to protect your privacy. When disabled, downloading and updating extensions will not work.",
+    "message": "Коли ввімкнено, Velo Hydrogen використовуватиме проксі для завантаження та оновлення розширень для захисту вашої конфіденційності. Коли вимкнено, завантаження та оновлення розширень не працюватимуть."
   },
   {
     "name": "IDS_SETTINGS_HELIUM_SERVICES_BANGS_TOGGLE",
@@ -166,13 +166,13 @@
   },
   {
     "name": "IDS_SETTINGS_HELIUM_SERVICES_BANGS_TOGGLE_DESCRIPTION",
-    "source": "Helium will fetch a list of bangs that help you browse the Internet faster, such as !w or !gh. When disabled, bangs will not work.",
-    "message": "Helium завантажуватиме список bangs, які допомагають вам швидше переглядати Інтернет, наприклад !w або !gh. Коли вимкнено, bangs не працюватимуть."
+    "source": "Velo Hydrogen will fetch a list of bangs that help you browse the Internet faster, such as !w or !gh. When disabled, bangs will not work.",
+    "message": "Velo Hydrogen завантажуватиме список bangs, які допомагають вам швидше переглядати Інтернет, наприклад !w або !gh. Коли вимкнено, bangs не працюватимуть."
   },
   {
     "name": "IDS_SETTINGS_LANGUAGES_DICTIONARY_DOWNLOAD_FAILED_HELP_HELIUM",
-    "source": "Please check that Helium services are enabled (including spell check downloads) and make sure that the firewall is not blocking downloads from Helium servers.",
-    "message": "Переконайтеся, що служби Helium увімкнено (зокрема завантаження словників перевірки правопису), і переконайтеся, що фаєрвол не блокує завантаження із серверів Helium."
+    "source": "Please check that Velo Hydrogen services are enabled (including spell check downloads) and make sure that the firewall is not blocking downloads from Velo Hydrogen servers.",
+    "message": "Переконайтеся, що служби Velo Hydrogen увімкнено (зокрема завантаження словників перевірки правопису), і переконайтеся, що фаєрвол не блокує завантаження із серверів Helium."
   },
   {
     "name": "IDS_SETTINGS_HELIUM_SERVICES_SPELLCHECK_TOGGLE",
@@ -181,8 +181,8 @@
   },
   {
     "name": "IDS_SETTINGS_HELIUM_SERVICES_SPELLCHECK_TOGGLE_DESCRIPTION",
-    "source": "Helium will fetch dictionary files used for spell checking when requested. When disabled, spell checking will not work.",
-    "message": "Helium завантажуватиме файли словників для перевірки правопису за запитом. Коли вимкнено, перевірка правопису не працюватиме."
+    "source": "Velo Hydrogen will fetch dictionary files used for spell checking when requested. When disabled, spell checking will not work.",
+    "message": "Velo Hydrogen завантажуватиме файли словників для перевірки правопису за запитом. Коли вимкнено, перевірка правопису не працюватиме."
   },
   {
     "name": "IDS_SETTINGS_ABOUT_PAGE_BROWSER_VERSION",
@@ -196,8 +196,8 @@
   },
   {
     "name": "IDS_SETTINGS_HELIUM_SERVICES_UBO_DESCRIPTION",
-    "source": "Helium will fetch fresh filter lists for uBlock Origin. All requests to lists are proxied to protect your privacy. When disabled, default filter lists will be loaded from local storage, which are only updated along with Helium. Optional filter lists will be requested without proxying.",
-    "message": "Helium завантажуватиме свіжі списки фільтрів для uBlock Origin. Усі запити до списків проходять через проксі для захисту вашої конфіденційності. Коли вимкнено, стандартні списки фільтрів завантажуватимуться з локального сховища і оновлюватимуться лише разом із Helium. Додаткові списки фільтрів запитуватимуться без використання проксі."
+    "source": "Velo Hydrogen will fetch fresh filter lists for uBlock Origin. All requests to lists are proxied to protect your privacy. When disabled, default filter lists will be loaded from local storage, which are only updated along with Helium. Optional filter lists will be requested without proxying.",
+    "message": "Velo Hydrogen завантажуватиме свіжі списки фільтрів для uBlock Origin. Усі запити до списків проходять через проксі для захисту вашої конфіденційності. Коли вимкнено, стандартні списки фільтрів завантажуватимуться з локального сховища і оновлюватимуться лише разом із Helium. Додаткові списки фільтрів запитуватимуться без використання проксі."
   },
   {
     "name": "IDS_SETTINGS_NEW_TAB_NEXT_TO_ACTIVE_BUTTON",
@@ -211,8 +211,8 @@
   },
   {
     "name": "IDS_COMPONENTS_SVC_STATUS_ERROR_HELIUM_SERVICES",
-    "source": "Component updates are disabled. See Helium services in settings.",
-    "message": "Оновлення компонентів вимкнено. Перегляньте служби Helium у налаштуваннях."
+    "source": "Component updates are disabled. See Velo Hydrogen services in settings.",
+    "message": "Оновлення компонентів вимкнено. Перегляньте служби Velo Hydrogen у налаштуваннях."
   },
   {
     "name": "IDS_TAB_CXMENU_HIBERNATE",
@@ -231,8 +231,8 @@
   },
   {
     "name": "IDS_SETTINGS_SUGGEST_PREF_DESC_HELIUM",
-    "source": "When you type in the address bar, Helium sends what you type to your default search engine to get suggestions. This is off in Incognito.",
-    "message": "Коли ви вводите текст в адресному рядку, Helium надсилає введений текст вашій стандартній пошуковій системі для отримання пропозицій. В режимі анонімного перегляду це вимкнено."
+    "source": "When you type in the address bar, Velo Hydrogen sends what you type to your default search engine to get suggestions. This is off in Incognito.",
+    "message": "Коли ви вводите текст в адресному рядку, Velo Hydrogen надсилає введений текст вашій стандартній пошуковій системі для отримання пропозицій. В режимі анонімного перегляду це вимкнено."
   },
   {
     "name": "IDS_SETTINGS_SUGGEST_PREF_HELIUM",
@@ -261,8 +261,8 @@
   },
   {
     "name": "IDS_DOWNLOAD_BUBBLE_INTERRUPTED_SUBPAGE_SUMMARY_HELIUM_SERVICES_DISABLED",
-    "source": "Extension downloads are disabled. Enable this feature in Helium services settings and try again.",
-    "message": "Завантаження розширень вимкнено. Увімкніть цю функцію в налаштуваннях служб Helium і спробуйте знову."
+    "source": "Extension downloads are disabled. Enable this feature in Velo Hydrogen services settings and try again.",
+    "message": "Завантаження розширень вимкнено. Увімкніть цю функцію в налаштуваннях служб Velo Hydrogen і спробуйте знову."
   },
   {
     "name": "IDS_DOWNLOAD_BUBBLE_INTERRUPTED_EXTENSION_DL_DISABLED",
@@ -276,13 +276,13 @@
   },
   {
     "name": "IDS_NEW_TAB_OTR_SUBTITLE_HELIUM",
-    "source": "Helium will not save anything about your browsing in Incognito, but downloads and bookmarks will stick around. Your browsing won't leave any traces on this device, and other users won't be able to see your activity.",
-    "message": "Helium не збереже жодних даних про ваш перегляд в режимі анонімного перегляду, але завантажені файли та закладки залишаться. Ваш перегляд не залишить слідів на цьому пристрої, й інші користувачі не зможуть побачити вашу активність."
+    "source": "Velo Hydrogen will not save anything about your browsing in Incognito, but downloads and bookmarks will stick around. Your browsing won't leave any traces on this device, and other users won't be able to see your activity.",
+    "message": "Velo Hydrogen не збереже жодних даних про ваш перегляд в режимі анонімного перегляду, але завантажені файли та закладки залишаться. Ваш перегляд не залишить слідів на цьому пристрої, й інші користувачі не зможуть побачити вашу активність."
   },
   {
     "name": "IDS_EXTENSIONS_INSTALL_LOCATION_HELIUM",
-    "source": "Helium component",
-    "message": "Компонент Helium"
+    "source": "Velo Hydrogen component",
+    "message": "Компонент Velo Hydrogen"
   },
   {
     "name": "IDS_SETTINGS_BROWSER_LAYOUT",
@@ -366,8 +366,8 @@
   },
   {
     "name": "IDS_SETTINGS_DEFAULT_BROWSER_SECONDARY",
-    "source": "Helium cannot be set as default, because no <ph name=\"DESKTOP_FILENAME\">$1<ex>helium.desktop</ex></ph> file was found in any of: ~/.local/share/applications, /usr/share/applications, /usr/local/share/applications.",
-    "message": "Helium не може бути встановлений як стандартний браузер, оскільки файл <ph name=\"DESKTOP_FILENAME\">$1<ex>helium.desktop</ex></ph> не знайдено в жодному з каталогів: ~/.local/share/applications, /usr/share/applications, /usr/local/share/applications."
+    "source": "Velo Hydrogen cannot be set as default, because no <ph name=\"DESKTOP_FILENAME\">$1<ex>helium.desktop</ex></ph> file was found in any of: ~/.local/share/applications, /usr/share/applications, /usr/local/share/applications.",
+    "message": "Velo Hydrogen не може бути встановлений як стандартний браузер, оскільки файл <ph name=\"DESKTOP_FILENAME\">$1<ex>helium.desktop</ex></ph> не знайдено в жодному з каталогів: ~/.local/share/applications, /usr/share/applications, /usr/local/share/applications."
   },
   {
     "name": "IDS_SETTINGS_CHOOSE_CUSTOM_AVATAR_FILE",
@@ -416,8 +416,8 @@
   },
   {
     "name": "IDS_IMPORT_FULL_DISK_ACCESS_DIALOG_MESSAGE",
-    "source": "Helium needs Full Disk Access to import your Bookmarks from Safari.",
-    "message": "Helium потребує повного доступу до диска, щоб імпортувати ваші закладки із Safari."
+    "source": "Velo Hydrogen needs Full Disk Access to import your Bookmarks from Safari.",
+    "message": "Velo Hydrogen потребує повного доступу до диска, щоб імпортувати ваші закладки із Safari."
   },
   {
     "name": "IDS_IMPORT_FULL_DISK_ACCESS_DIALOG_LINK",
@@ -681,8 +681,8 @@
   },
   {
     "name": "IDS_SETTINGS_HELIUM_SERVICES_UPDATE_DESCRIPTION",
-    "source": "Helium will automatically check for updates and install them. This includes browser and component updates. We recommend keeping this setting enabled to ensure you get the latest features and security updates.",
-    "message": "Helium автоматично перевірятиме наявність оновлень і встановлюватиме їх. Це включає оновлення браузера та компонентів. Рекомендуємо залишити цей параметр увімкненим, щоб отримувати найновіші функції й оновлення безпеки."
+    "source": "Velo Hydrogen will automatically check for updates and install them. This includes browser and component updates. We recommend keeping this setting enabled to ensure you get the latest features and security updates.",
+    "message": "Velo Hydrogen автоматично перевірятиме наявність оновлень і встановлюватиме їх. Це включає оновлення браузера та компонентів. Рекомендуємо залишити цей параметр увімкненим, щоб отримувати найновіші функції й оновлення безпеки."
   },
   {
     "name": "IDS_SETTINGS_HELIUM_SERVICES_UPDATE",
@@ -691,8 +691,8 @@
   },
   {
     "name": "IDS_SETTINGS_HELIUM_SERVICES_UPDATE_DESCRIPTION",
-    "source": "Helium will automatically check for component updates and install them. We recommend keeping this setting enabled. On Linux, browser updates are handled by your distro's package manager. Please check for Helium package updates at least every week.",
-    "message": "Helium автоматично перевірятиме наявність оновлень компонентів і встановлюватиме їх. Рекомендуємо залишити цей параметр увімкненим. У Linux оновлення браузера виконує менеджер пакетів вашого дистрибутива. Перевіряйте наявність оновлень пакета Helium принаймні щотижня."
+    "source": "Velo Hydrogen will automatically check for component updates and install them. We recommend keeping this setting enabled. On Linux, browser updates are handled by your distro's package manager. Please check for Velo Hydrogen package updates at least every week.",
+    "message": "Velo Hydrogen автоматично перевірятиме наявність оновлень компонентів і встановлюватиме їх. Рекомендуємо залишити цей параметр увімкненим. У Linux оновлення браузера виконує менеджер пакетів вашого дистрибутива. Перевіряйте наявність оновлень пакета Velo Hydrogen принаймні щотижня."
   },
   {
     "name": "IDS_TAB_CXMENU_HIBERNATE_OTHER_TABS",
@@ -821,8 +821,8 @@
   },
   {
     "name": "IDS_SETTINGS_HELIUM_CRASH_REPORTING_DESCRIPTION",
-    "source": "Choose whether Helium can ask to send crash reports or send them automatically. Disabling reports will delete all pending reports.",
-    "message": "Виберіть, чи може Helium запитувати про надсилання звітів про збої або надсилати їх автоматично. Вимкнення звітів видалить усі звіти, що очікують надсилання."
+    "source": "Choose whether Velo Hydrogen can ask to send crash reports or send them automatically. Disabling reports will delete all pending reports.",
+    "message": "Виберіть, чи може Velo Hydrogen запитувати про надсилання звітів про збої або надсилати їх автоматично. Вимкнення звітів видалить усі звіти, що очікують надсилання."
   },
   {
     "name": "IDS_SETTINGS_HELIUM_CRASH_REPORTING_DISABLED",
@@ -846,13 +846,13 @@
   },
   {
     "name": "IDS_HELIUM_CRASH_REPORTING_DIALOG_DESCRIPTION",
-    "source": "Helium closed unexpectedly. A crash report could help us fix the issue you ran into and prevent it from happening again.",
-    "message": "Helium несподівано закрився. Звіт про збій міг би допомогти нам виправити проблему, з якою ви зіткнулися, і запобігти її повторенню."
+    "source": "Velo Hydrogen closed unexpectedly. A crash report could help us fix the issue you ran into and prevent it from happening again.",
+    "message": "Velo Hydrogen несподівано закрився. Звіт про збій міг би допомогти нам виправити проблему, з якою ви зіткнулися, і запобігти її повторенню."
   },
   {
     "name": "IDS_HELIUM_CRASH_REPORTING_DIALOG_PRIVACY",
-    "source": "A crash report may incidentally include some sensitive data present in Helium's memory at the time of crash.",
-    "message": "Звіт про збій може випадково містити деякі конфіденційні дані, що були в пам'яті Helium на момент збою."
+    "source": "A crash report may incidentally include some sensitive data present in Velo Hydrogen's memory at the time of crash.",
+    "message": "Звіт про збій може випадково містити деякі конфіденційні дані, що були в пам'яті Velo Hydrogen на момент збою."
   },
   {
     "name": "IDS_HELIUM_CRASH_REPORTING_DIALOG_OPTIONAL",
@@ -871,8 +871,8 @@
   },
   {
     "name": "IDS_CRASH_DISABLED_MESSAGE",
-    "source": "Crash reporting is disabled in Helium settings or by policy.",
-    "message": "Звіти про збої вимкнено в налаштуваннях Helium або політикою."
+    "source": "Crash reporting is disabled in Velo Hydrogen settings or by policy.",
+    "message": "Звіти про збої вимкнено в налаштуваннях Velo Hydrogen або політикою."
   },
   {
     "name": "IDS_CRASH_BUG_LINK_LABEL",
@@ -901,8 +901,8 @@
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_PAGE_TITLE",
-    "source": "Helium Setup",
-    "message": "Налаштування Helium"
+    "source": "Velo Hydrogen Setup",
+    "message": "Налаштування Velo Hydrogen"
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_BUTTON_USE_DEFAULTS",
@@ -916,8 +916,8 @@
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_PARTNER_TITLE",
-    "source": "Helium Partner",
-    "message": "Партнер Helium"
+    "source": "Velo Hydrogen Partner",
+    "message": "Партнер Velo Hydrogen"
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_PARTNER_TOOLTIP",
@@ -926,8 +926,8 @@
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_WELCOME_GREETING",
-    "source": "Meet Helium",
-    "message": "Знайомтеся з Helium"
+    "source": "Meet Velo Hydrogen",
+    "message": "Знайомтеся з Velo Hydrogen"
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_FINISH_TITLE",
@@ -936,8 +936,8 @@
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_SERVICES_TITLE",
-    "source": "Helium services",
-    "message": "Служби Helium"
+    "source": "Velo Hydrogen services",
+    "message": "Служби Velo Hydrogen"
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_SERVICES_SUBTITLE",
@@ -946,13 +946,13 @@
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_SERVICES_CONNECTION_TITLE",
-    "source": "Allow connecting to Helium services",
-    "message": "Дозволити підключення до служб Helium"
+    "source": "Allow connecting to Velo Hydrogen services",
+    "message": "Дозволити підключення до служб Velo Hydrogen"
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_SERVICES_CONNECTION_DESC",
-    "source": "Helium services provide additional functionality, such as: extension downloads, native !bangs, filter list updates, and browser updates. When disabled, none of these features will work, but Helium will not make any web requests.",
-    "message": "Служби Helium надають додаткову функціональність, як-от: завантаження розширень, вбудовані !bangs, оновлення списків фільтрів та оновлення браузера. Коли вимкнено, жодна з цих функцій не працюватиме, але Helium не робитиме жодних веб-запитів."
+    "source": "Velo Hydrogen services provide additional functionality, such as: extension downloads, native !bangs, filter list updates, and browser updates. When disabled, none of these features will work, but Velo Hydrogen will not make any web requests.",
+    "message": "Служби Velo Hydrogen надають додаткову функціональність, як-от: завантаження розширень, вбудовані !bangs, оновлення списків фільтрів та оновлення браузера. Коли вимкнено, жодна з цих функцій не працюватиме, але Velo Hydrogen не робитиме жодних веб-запитів."
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_SERVICES_BANGS_TITLE",
@@ -961,8 +961,8 @@
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_SERVICES_BANGS_DESC",
-    "source": "Helium will fetch a list of bangs that help you browse the Internet faster, such as !w or !gh. When disabled, bangs will not work.",
-    "message": "Helium завантажуватиме список bangs, які допомагають швидше переглядати Інтернет, як-от !w або !gh. Коли вимкнено, bangs не працюватимуть."
+    "source": "Velo Hydrogen will fetch a list of bangs that help you browse the Internet faster, such as !w or !gh. When disabled, bangs will not work.",
+    "message": "Velo Hydrogen завантажуватиме список bangs, які допомагають швидше переглядати Інтернет, як-от !w або !gh. Коли вимкнено, bangs не працюватимуть."
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_SERVICES_EXTENSIONS_TITLE",
@@ -971,8 +971,8 @@
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_SERVICES_EXTENSIONS_DESC",
-    "source": "When enabled, Helium will proxy extension downloads and updates to protect your privacy. When disabled, downloading and updating extensions will not work.",
-    "message": "Коли ввімкнено, Helium проксіюватиме завантаження та оновлення розширень для захисту вашої приватності. Коли вимкнено, завантаження й оновлення розширень не працюватиме."
+    "source": "When enabled, Velo Hydrogen will proxy extension downloads and updates to protect your privacy. When disabled, downloading and updating extensions will not work.",
+    "message": "Коли ввімкнено, Velo Hydrogen проксіюватиме завантаження та оновлення розширень для захисту вашої приватності. Коли вимкнено, завантаження й оновлення розширень не працюватиме."
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_SERVICES_UBLOCK_TITLE",
@@ -981,8 +981,8 @@
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_SERVICES_UBLOCK_DESC",
-    "source": "Helium will fetch fresh filter lists for uBlock Origin. All requests to lists are proxied to protect your privacy. When disabled, default filter lists will be loaded from local storage, which are only updated along with Helium. Optional filter lists will be requested without proxying.",
-    "message": "Helium завантажуватиме свіжі списки фільтрів для uBlock Origin. Усі запити до списків проксіюються для захисту вашої приватності. Коли вимкнено, стандартні списки фільтрів завантажуватимуться з локального сховища й оновлюватимуться лише разом із Helium. Додаткові списки фільтрів запитуватимуться без проксіювання."
+    "source": "Velo Hydrogen will fetch fresh filter lists for uBlock Origin. All requests to lists are proxied to protect your privacy. When disabled, default filter lists will be loaded from local storage, which are only updated along with Helium. Optional filter lists will be requested without proxying.",
+    "message": "Velo Hydrogen завантажуватиме свіжі списки фільтрів для uBlock Origin. Усі запити до списків проксіюються для захисту вашої приватності. Коли вимкнено, стандартні списки фільтрів завантажуватимуться з локального сховища й оновлюватимуться лише разом із Helium. Додаткові списки фільтрів запитуватимуться без проксіювання."
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_SERVICES_AUTOUPDATES_TITLE",
@@ -991,8 +991,8 @@
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_SERVICES_AUTOUPDATES_DESC",
-    "source": "Helium will automatically check for updates and install them. This includes browser and component updates. We recommend keeping this setting enabled to ensure you get the latest features and security updates.",
-    "message": "Helium автоматично перевірятиме наявність оновлень і встановлюватиме їх. Це включає оновлення браузера та компонентів. Рекомендуємо залишити цей параметр увімкненим, щоб отримувати найновіші функції та оновлення безпеки."
+    "source": "Velo Hydrogen will automatically check for updates and install them. This includes browser and component updates. We recommend keeping this setting enabled to ensure you get the latest features and security updates.",
+    "message": "Velo Hydrogen автоматично перевірятиме наявність оновлень і встановлюватиме їх. Це включає оновлення браузера та компонентів. Рекомендуємо залишити цей параметр увімкненим, щоб отримувати найновіші функції та оновлення безпеки."
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_SERVICES_AUTOUPDATES_TITLE_LINUX",
@@ -1001,8 +1001,8 @@
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_SERVICES_AUTOUPDATES_DESC_LINUX",
-    "source": "Helium will automatically check for component updates and install them. We recommend keeping this setting enabled. On Linux, browser updates are handled by your distro's package manager. Please check for Helium package updates at least every week.",
-    "message": "Helium автоматично перевірятиме наявність оновлень компонентів і встановлюватиме їх. Рекомендуємо залишити цей параметр увімкненим. У Linux оновлення браузера виконує менеджер пакетів вашого дистрибутива. Будь ласка, перевіряйте наявність оновлень пакета Helium принаймні щотижня."
+    "source": "Velo Hydrogen will automatically check for component updates and install them. We recommend keeping this setting enabled. On Linux, browser updates are handled by your distro's package manager. Please check for Velo Hydrogen package updates at least every week.",
+    "message": "Velo Hydrogen автоматично перевірятиме наявність оновлень компонентів і встановлюватиме їх. Рекомендуємо залишити цей параметр увімкненим. У Linux оновлення браузера виконує менеджер пакетів вашого дистрибутива. Будь ласка, перевіряйте наявність оновлень пакета Velo Hydrogen принаймні щотижня."
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_SERVICES_SPELLCHECK_TITLE",
@@ -1011,18 +1011,18 @@
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_SERVICES_SPELLCHECK_DESC",
-    "source": "Helium will fetch dictionary files used for spell checking when requested. When disabled, spell checking will not work.",
-    "message": "Helium завантажуватиме файли словників для перевірки правопису за запитом. Коли вимкнено, перевірка правопису не працюватиме."
+    "source": "Velo Hydrogen will fetch dictionary files used for spell checking when requested. When disabled, spell checking will not work.",
+    "message": "Velo Hydrogen завантажуватиме файли словників для перевірки правопису за запитом. Коли вимкнено, перевірка правопису не працюватиме."
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_SERVICES_INSTANCE_TITLE",
-    "source": "Use your own instance of Helium services",
-    "message": "Використовувати власний екземпляр служб Helium"
+    "source": "Use your own instance of Velo Hydrogen services",
+    "message": "Використовувати власний екземпляр служб Velo Hydrogen"
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_SERVICES_INSTANCE_DESC",
-    "source": "You can host your own instance of Helium services and use it in your browser instead of the pre-hosted server. If you have one, you can set it in Helium settings.",
-    "message": "Ви можете розмістити власний екземпляр служб Helium і використовувати його у своєму браузері замість наперед розміщеного сервера. Якщо він у вас є, ви можете вказати його в налаштуваннях Helium."
+    "source": "You can host your own instance of Velo Hydrogen services and use it in your browser instead of the pre-hosted server. If you have one, you can set it in Velo Hydrogen settings.",
+    "message": "Ви можете розмістити власний екземпляр служб Velo Hydrogen і використовувати його у своєму браузері замість наперед розміщеного сервера. Якщо він у вас є, ви можете вказати його в налаштуваннях Helium."
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_SEARCH_CATEGORIES_PRIVATE",
@@ -1056,17 +1056,17 @@
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_DEFAULT_BROWSER_TITLE",
-    "source": "Ready to switch to Helium?",
-    "message": "Готові перейти на Helium?"
+    "source": "Ready to switch to Velo Hydrogen?",
+    "message": "Готові перейти на Velo Hydrogen?"
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_DEFAULT_BROWSER_YES_DESC",
-    "source": "Make Helium my default browser.",
-    "message": "Зробити Helium моїм браузером за умовчанням."
+    "source": "Make Velo Hydrogen my default browser.",
+    "message": "Зробити Velo Hydrogen моїм браузером за умовчанням."
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_DEFAULT_BROWSER_NO_DESC",
-    "source": "Just trying Helium for now.",
+    "source": "Just trying Velo Hydrogen for now.",
     "message": "Поки що просто пробую Helium."
   },
   {
@@ -1096,8 +1096,8 @@
   },
   {
     "name": "IDS_SETTINGS_NOISE_LINK_DESCRIPTION",
-    "source": "Manage how Helium protects you against fingerprinting",
-    "message": "Керуйте тим, як Helium захищає вас від цифрових відбитків"
+    "source": "Manage how Velo Hydrogen protects you against fingerprinting",
+    "message": "Керуйте тим, як Velo Hydrogen захищає вас від цифрових відбитків"
   },
   {
     "name": "IDS_SETTINGS_NOISE_TOGGLE_DESCRIPTION",
@@ -1106,13 +1106,13 @@
   },
   {
     "name": "IDS_SETTINGS_NOISE_DESCRIPTION",
-    "source": "When fingerprinting protection is enabled, Helium adds noise to certain browser features to make it harder for sites to track and profile you. Each site sees consistent randomized information during your browsing session to reduce the chances of detection.",
-    "message": "Коли захист від цифрових відбитків увімкнено, Helium додає шум до певних функцій браузера, щоб ускладнити сайтам відстеження та профілювання вас. Кожен сайт бачить незмінну випадкову інформацію протягом вашого сеансу перегляду, щоб зменшити ймовірність виявлення."
+    "source": "When fingerprinting protection is enabled, Velo Hydrogen adds noise to certain browser features to make it harder for sites to track and profile you. Each site sees consistent randomized information during your browsing session to reduce the chances of detection.",
+    "message": "Коли захист від цифрових відбитків увімкнено, Velo Hydrogen додає шум до певних функцій браузера, щоб ускладнити сайтам відстеження та профілювання вас. Кожен сайт бачить незмінну випадкову інформацію протягом вашого сеансу перегляду, щоб зменшити ймовірність виявлення."
   },
   {
     "name": "IDS_SETTINGS_NOISE_DISCLAIMER",
-    "source": "Fingerprinting cannot be fully prevented, but Helium's analysis defenses make it harder to recover the original fingerprint.",
-    "message": "Неможливо повністю запобігти створенню цифрових відбитків, але засоби захисту Helium від аналізу ускладнюють відновлення вихідного відбитка."
+    "source": "Fingerprinting cannot be fully prevented, but Velo Hydrogen's analysis defenses make it harder to recover the original fingerprint.",
+    "message": "Неможливо повністю запобігти створенню цифрових відбитків, але засоби захисту Velo Hydrogen від аналізу ускладнюють відновлення вихідного відбитка."
   },
   {
     "name": "IDS_SETTINGS_NOISE_CUSTOM_DESCRIPTION",
@@ -1141,8 +1141,8 @@
   },
   {
     "name": "IDS_PAGE_INFO_HELIUM_NOISE_DESCRIPTION",
-    "source": "When fingerprinting protection is enabled, Helium adds noise to certain browser features to make it harder for sites to track and profile you.",
-    "message": "Коли захист від цифрових відбитків увімкнено, Helium додає шум до певних функцій браузера, щоб ускладнити сайтам відстеження та профілювання вас."
+    "source": "When fingerprinting protection is enabled, Velo Hydrogen adds noise to certain browser features to make it harder for sites to track and profile you.",
+    "message": "Коли захист від цифрових відбитків увімкнено, Velo Hydrogen додає шум до певних функцій браузера, щоб ускладнити сайтам відстеження та профілювання вас."
   },
   {
     "name": "IDS_PAGE_INFO_HELIUM_NOISE_BREAKAGE",
@@ -1151,7 +1151,7 @@
   },
   {
     "name": "IDS_PAGE_INFO_HELIUM_NOISE_GLOBALLY_DISABLED",
-    "source": "Fingerprinting protection is turned off in Helium settings.",
+    "source": "Fingerprinting protection is turned off in Velo Hydrogen settings.",
     "message": "Захист від цифрових відбитків вимкнено в налаштуваннях Helium."
   },
   {
@@ -1266,8 +1266,8 @@
   },
   {
     "name": "IDS_SETTINGS_NETWORK_AND_SECURITY_DESCRIPTION",
-    "source": "Manage how Helium connects to sites, what privacy signals are allowed, and more",
-    "message": "Керуйте тим, як Helium підключається до сайтів, які сигнали конфіденційності дозволені, тощо"
+    "source": "Manage how Velo Hydrogen connects to sites, what privacy signals are allowed, and more",
+    "message": "Керуйте тим, як Velo Hydrogen підключається до сайтів, які сигнали конфіденційності дозволені, тощо"
   },
   {
     "name": "IDS_SETTINGS_PRIVACY_SIGNALS_SECTION_TITLE",
@@ -1331,18 +1331,18 @@
   },
   {
     "name": "IDS_KEYCHAIN_STARTUP_ERROR",
-    "source": "Helium couldn't access the macOS Keychain. To protect your data, the browser will close. If prompted by macOS, allow access to Helium's encryption key. Quit any other copies of Helium, then reopen it.",
-    "message": "Helium не вдалося отримати доступ до В’язки ключів macOS. Щоб захистити ваші дані, браузер закриється. Якщо macOS покаже запит, дозвольте доступ до ключа шифрування Helium. Закрийте всі інші запущені копії Helium, а потім відкрийте його знову."
+    "source": "Velo Hydrogen couldn't access the macOS Keychain. To protect your data, the browser will close. If prompted by macOS, allow access to Velo Hydrogen's encryption key. Quit any other copies of Velo Hydrogen, then reopen it.",
+    "message": "Velo Hydrogen не вдалося отримати доступ до В’язки ключів macOS. Щоб захистити ваші дані, браузер закриється. Якщо macOS покаже запит, дозвольте доступ до ключа шифрування Helium. Закрийте всі інші запущені копії Velo Hydrogen, а потім відкрийте його знову."
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_WELCOME_BODY",
-    "source": "Configure Helium to match your taste and import data from other browsers. Make it feel like home or jump straight to browsing.",
-    "message": "Налаштуйте Helium на свій смак та імпортуйте дані з інших браузерів. Облаштуйте все як удома або відразу почніть користуватися браузером."
+    "source": "Configure Velo Hydrogen to match your taste and import data from other browsers. Make it feel like home or jump straight to browsing.",
+    "message": "Налаштуйте Velo Hydrogen на свій смак та імпортуйте дані з інших браузерів. Облаштуйте все як удома або відразу почніть користуватися браузером."
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_WELCOME_FOOTER",
-    "source": "If you use defaults, Helium services will be automatically enabled.",
-    "message": "Якщо ви використовуватимете стандартні налаштування, служби Helium буде автоматично ввімкнено."
+    "source": "If you use defaults, Velo Hydrogen services will be automatically enabled.",
+    "message": "Якщо ви використовуватимете стандартні налаштування, служби Velo Hydrogen буде автоматично ввімкнено."
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_FINISH_BODY",
@@ -1361,13 +1361,13 @@
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_DEFAULT_BROWSER_SUBTITLE",
-    "source": "Better privacy, speed, and comfort. All in one click. Wanna make links open in Helium by default?",
-    "message": "Краща приватність, швидкість і зручність. Усе одним натисканням. Хочете, щоб посилання за умовчанням відкривалися в Helium?"
+    "source": "Better privacy, speed, and comfort. All in one click. Wanna make links open in Velo Hydrogen by default?",
+    "message": "Краща приватність, швидкість і зручність. Усе одним натисканням. Хочете, щоб посилання за умовчанням відкривалися в Velo Hydrogen?"
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_PASSWORD_SUBTITLE",
-    "source": "Helium doesn't have a built-in password manager. Would you like to install one from the Web Store?",
-    "message": "Helium не має вбудованого менеджера паролів. Бажаєте встановити його з Web Store?"
+    "source": "Velo Hydrogen doesn't have a built-in password manager. Would you like to install one from the Web Store?",
+    "message": "Velo Hydrogen не має вбудованого менеджера паролів. Бажаєте встановити його з Web Store?"
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_PASSWORD_MANAGERS_PROTON_PASS",
@@ -1381,7 +1381,7 @@
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_PASSWORD_MANAGERS_ONE_PASSWORD",
-    "source": "Popular, paid, and closed-source password manager. Offers data storage in Europe or US. May not work correctly with Helium without extra configuration.",
+    "source": "Popular, paid, and closed-source password manager. Offers data storage in Europe or US. May not work correctly with Velo Hydrogen without extra configuration.",
     "message": "Популярний, платний менеджер паролів із закритим кодом. Пропонує зберігання даних у Європі або США. Без додаткового налаштування може працювати некоректно в Helium."
   },
   {

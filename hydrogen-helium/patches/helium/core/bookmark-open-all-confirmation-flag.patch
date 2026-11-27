@@ -5,8 +5,8 @@
       "is enabled. Helium flag.",
       kOsDesktop, MULTI_VALUE_TYPE(helium::kEnergySaverFrameRateChoices)},
 +    {"bookmark-open-all-confirmation", "Bookmark open-all confirmation",
-+     "Controls whether Helium asks for confirmation before opening 15 or more "
-+     "bookmarks at once. Helium flag.",
++     "Controls whether Velo Hydrogen asks for confirmation before opening 15 or more "
++     "bookmarks at once. Velo Hydrogen flag.",
 +     kOsDesktop, FEATURE_VALUE_TYPE(features::kBookmarkOpenAllConfirmation)},
      // core/network
      // ui

@@ -160,7 +160,7 @@
 +        Allow automatic browser updates
 +      </message>
 +      <message name="IDS_SETTINGS_HELIUM_SERVICES_UPDATE_DESCRIPTION" desc="Description of the toggle for automatic update downloads">
-+        Helium will automatically check for updates and install them. This includes browser and component updates. We recommend keeping this setting enabled to ensure you get the latest features and security updates.
++        Velo Hydrogen will automatically check for updates and install them. This includes browser and component updates. We recommend keeping this setting enabled to ensure you get the latest features and security updates.
 +      </message>
 +    </if>
 +    <if expr="is_linux">
@@ -168,7 +168,7 @@
 +        Allow automatic component updates
 +      </message>
 +      <message name="IDS_SETTINGS_HELIUM_SERVICES_UPDATE_DESCRIPTION" desc="Description of the toggle for automatic update downloads">
-+        Helium will automatically check for component updates and install them. We recommend keeping this setting enabled. On Linux, browser updates are handled by your distro's package manager. Please check for Helium package updates at least every week.
++        Velo Hydrogen will automatically check for component updates and install them. We recommend keeping this setting enabled. On Linux, browser updates are handled by your distro's package manager. Please check for Velo Hydrogen package updates at least every week.
 +      </message>
 +    </if>
      <message name="IDS_SETTINGS_HELIUM_SERVICES_OVERRIDE" desc="Text input for overriding the Helium services server">
@@ -193,7 +193,7 @@
       kOsAll, MULTI_VALUE_TYPE(helium::kChannelChoices)},
 +    {helium::kUpdateServerUrlCommandLine, "Update server URL",
 +     "Overrides the default URL for fetching updates. Should be used only for "
-+     "testing. Helium flag.",
++     "testing. Velo Hydrogen flag.",
 +     kOsDesktop, STRING_VALUE_TYPE(helium::kUpdateServerUrlCommandLine, "")},
      // core/network
      // ui

@@ -729,7 +729,7 @@
        Don't notify me again
      </message>
 +    <message name="IDS_SETTINGS_HELIUM_SERVICES_SETUP_PENDING_TEXT" desc="Description shown in services settings when user has not completed onboarding">
-+      Helium services are not available until setup is complete to ensure your privacy and consent.
++      Velo Hydrogen services are not available until setup is complete to ensure your privacy and consent.
 +    </message>
 +    <message name="IDS_SETTINGS_HELIUM_SERVICES_SETUP_PENDING_BUTTON" desc="Button label directing user to complete onboarding">
 +      Complete setup

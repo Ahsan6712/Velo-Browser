@@ -4,8 +4,8 @@
          Customize and control Chromium. Update is available.
        </message>
  
-+      <message name="IDS_APPMENU_TOOLTIP_HELIUM_SERVICES_UPDATE" desc="The tooltip to show for the browser menu when Helium services schema changes">
-+        Helium services have been updated. Please review the changes.
++      <message name="IDS_APPMENU_TOOLTIP_HELIUM_SERVICES_UPDATE" desc="The tooltip to show for the browser menu when Velo Hydrogen services schema changes">
++        Velo Hydrogen services have been updated. Please review the changes.
 +      </message>
 +
        <message name="IDS_APPMENU_TOOLTIP_ALERT" desc="The tooltip to show for the browser menu when a non-update alert is displayed">
@@ -16,8 +16,8 @@
        </message>
  
 +      <!-- Helium services schema change bubble -->
-+      <message name="IDS_HELIUM_SERVICES_SCHEMA_MENU_ITEM" desc="Text for the bubble that notifies the user of a schema change in Helium services.">
-+        Review Helium services updates
++      <message name="IDS_HELIUM_SERVICES_SCHEMA_MENU_ITEM" desc="Text for the bubble that notifies the user of a schema change in Velo Hydrogen services.">
++        Review Velo Hydrogen services updates
 +      </message>
 +
        <!-- User menu errors -->
@@ -29,7 +29,7 @@
        <message name="IDS_APP_MENU_BUTTON_UPDATE" desc="Short label next to app-menu button when an update is available.">
          Update
        </message>
-+      <message name="IDS_APP_MENU_BUTTON_HELIUM_SERVICES_UPDATE" desc="Short label next to app-menu button when Helium services behavior changes.">
++      <message name="IDS_APP_MENU_BUTTON_HELIUM_SERVICES_UPDATE" desc="Short label next to app-menu button when Velo Hydrogen services behavior changes.">
 +        Services updated
 +      </message>
        <if expr="is_win or is_macosx or is_linux">

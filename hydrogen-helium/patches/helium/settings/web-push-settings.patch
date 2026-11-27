@@ -8,10 +8,10 @@
 +      Allow receiving push notifications
 +    </message>
 +    <message name="IDS_SETTINGS_HELIUM_SERVICES_WEB_PUSH_DESCRIPTION" desc="Description of the toggle for receiving web push notifications">
-+      Websites you allow to send notifications can deliver them through a push server, even when they aren't open. Helium only connects to the push server while at least one website is subscribed. Push messages are end-to-end encrypted. When disabled, websites can't subscribe to push notifications.
++      Websites you allow to send notifications can deliver them through a push server, even when they aren't open. Velo Hydrogen only connects to the push server while at least one website is subscribed. Push messages are end-to-end encrypted. When disabled, websites can't subscribe to push notifications.
 +    </message>
-+    <message name="IDS_SETTINGS_HELIUM_SERVICES_PUSH_SERVER_HELIUM" desc="Radio button for using the default Helium push server">
-+      Helium push server
++    <message name="IDS_SETTINGS_HELIUM_SERVICES_PUSH_SERVER_HELIUM" desc="Radio button for using the default Velo Hydrogen push server">
++      Velo Hydrogen push server
 +    </message>
 +    <message name="IDS_SETTINGS_HELIUM_SERVICES_PUSH_SERVER_CUSTOM" desc="Radio button for using a custom push server">
 +      Other

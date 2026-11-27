@@ -72,16 +72,16 @@
 +  <message name="IDS_PAGE_INFO_HELIUM_NOISE_TOOLTIP" desc="Tooltip for the fingerprinting protection row in Page Info.">
 +    Manage fingerprinting protection for this site
 +  </message>
-+  <message name="IDS_PAGE_INFO_HELIUM_NOISE_DESCRIPTION" desc="Explanation of how Helium fingerprinting protection works.">
-+    When fingerprinting protection is enabled, Helium adds noise to certain browser features to make it harder for sites to track and profile you.
++  <message name="IDS_PAGE_INFO_HELIUM_NOISE_DESCRIPTION" desc="Explanation of how Velo Hydrogen fingerprinting protection works.">
++    When fingerprinting protection is enabled, Velo Hydrogen adds noise to certain browser features to make it harder for sites to track and profile you.
 +  </message>
-+  <message name="IDS_PAGE_INFO_HELIUM_NOISE_BREAKAGE" desc="Explanation of how disabling Helium's fingerprinting protection may fix privacy-invasive websites, but will reduce user's privacy.">
++  <message name="IDS_PAGE_INFO_HELIUM_NOISE_BREAKAGE" desc="Explanation of how disabling Velo Hydrogen's fingerprinting protection may fix privacy-invasive websites, but will reduce user's privacy.">
 +    Turning off the protection will reduce your privacy, but may fix site features that require fingerprinting.
 +  </message>
 +  <message name="IDS_PAGE_INFO_HELIUM_NOISE_GLOBALLY_DISABLED" desc="Explanation shown when the site toggle is unavailable because fingerprinting protection is disabled globally.">
-+    Fingerprinting protection is turned off in Helium settings.
++    Fingerprinting protection is turned off in Velo Hydrogen settings.
 +  </message>
-+  <message name="IDS_PAGE_INFO_HELIUM_NOISE_SETTINGS_BUTTON" desc="A button label that opens Helium's global fingerprinting protection settings page.">
++  <message name="IDS_PAGE_INFO_HELIUM_NOISE_SETTINGS_BUTTON" desc="A button label that opens Velo Hydrogen's global fingerprinting protection settings page.">
 +    Manage fingerprinting protection
 +  </message>
  </grit-part>

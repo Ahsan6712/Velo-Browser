@@ -20,7 +20,7 @@
 +      Network and security
 +    </message>
 +    <message name="IDS_SETTINGS_NETWORK_AND_SECURITY_DESCRIPTION" desc="Description of the settings row that opens the security settings page">
-+      Manage how Helium connects to sites, what privacy signals are allowed, and more
++      Manage how Velo Hydrogen connects to sites, what privacy signals are allowed, and more
 +    </message>
 +    <message name="IDS_SETTINGS_NETWORK_SECTION_TITLE" desc="Title of the network section on the network and security settings page">
 +      Network

@@ -48,7 +48,7 @@
      // ui
 +    {helium::kHeliumNativeFrameMaterialsCommandLine, "Native frame materials",
 +     "Enables an option to apply native materials to the browser frame "
-+     "surfaces. May cause UI clarity issues. Helium flag.",
++     "surfaces. May cause UI clarity issues. Velo Hydrogen flag.",
 +     kOsMac, FEATURE_VALUE_TYPE(features::kHeliumNativeFrameMaterials)},
      {helium::kHeliumUnifiedTabStripCommandLine,
       "Scrollable horizontal tab strip",

@@ -18,7 +18,7 @@
 +    {helium::kHeliumHidePageActionsCommandLine, "Hide all page actions",
 +     "Hides all page actions at the end of address bar. This includes: "
 +     "bookmark star, page zoom, PWA install/open, local file access, and more. "
-+     "Important actions and indicators will be missing. Helium flag.",
++     "Important actions and indicators will be missing. Velo Hydrogen flag.",
 +     kOsDesktop, FEATURE_VALUE_TYPE(features::kHeliumHidePageActions)},
      {helium::kHeliumUnifiedTabStripCommandLine,
       "Scrollable horizontal tab strip",

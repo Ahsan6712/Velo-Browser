@@ -42,9 +42,6 @@ class ZenStartup {
   }
 
   get #shouldUseWatermark() {
-    if (Services.prefs.getBoolPref("zen.hydrogen.enabled", false)) {
-      return false;
-    }
     return (
       Services.prefs.getBoolPref("zen.watermark.enabled", false) &&
       gZenWorkspaces.shouldHaveWorkspaces
@@ -557,17 +554,6 @@ class ZenStartup {
         docEl.removeAttribute("zen-turbo-mode");
       }
 
-      const hydrogenMode = Services.prefs.getBoolPref(
-        "zen.hydrogen.enabled",
-        false
-      );
-      if (hydrogenMode) {
-        docEl.setAttribute("zen-hydrogen-mode", "true");
-      } else {
-        docEl.removeAttribute("zen-hydrogen-mode");
-      }
-      this.#applyHydrogenRuntimePrefs(hydrogenMode);
-
       const horizontalTabs = Services.prefs.getBoolPref(
         "zen.tabs.horizontal-mode",
         false
@@ -603,7 +589,6 @@ class ZenStartup {
       "zen.folders.grid-tab-groups-expand-full",
       "zen.tabs.favorites.show-return-button",
       "zen.performance.turbo-mode",
-      "zen.hydrogen.enabled",
       "zen.tabs.horizontal-mode",
     ];
     const prefObserver = () => syncRootAttributes();
@@ -894,7 +879,6 @@ class ZenStartup {
 
       const FALSE_DEFAULT_PREFS = new Set([
         "zen.folders.grid-tab-groups",
-        "zen.hydrogen.enabled",
         "zen.tabs.horizontal-mode",
       ]);
 
@@ -1514,104 +1498,12 @@ class ZenStartup {
     });
   }
 
-  #applyHydrogenRuntimePrefs(enabled) {
-    const APPLIED_PREF = "zen.hydrogen.runtime-applied";
-    const SAVED_PREF = "zen.hydrogen.saved-prefs";
-    const wasApplied = Services.prefs.getBoolPref(APPLIED_PREF, false);
-    if (enabled === wasApplied) {
-      return;
-    }
-
-    const strictPrivacy = Services.prefs.getBoolPref(
-      "zen.hydrogen.strict-privacy",
-      true
-    );
-    const HYDROGEN_PREFS = {
-      "toolkit.cosmeticAnimations.enabled": { type: "bool", value: false },
-      "browser.tabs.hoverPreview.enabled": { type: "bool", value: false },
-      "browser.sessionhistory.max_total_viewers": { type: "int", value: 0 },
-      "browser.sessionstore.restore_on_demand": { type: "bool", value: true },
-      "browser.sessionstore.restore_tabs_lazily": { type: "bool", value: true },
-      "browser.tabs.min_inactive_duration_before_unload": {
-        type: "int",
-        value: 120000,
-      },
-      "zen.tabs.auto-unload-idle": { type: "bool", value: true },
-      "privacy.trackingprotection.enabled": { type: "bool", value: true },
-      "privacy.trackingprotection.socialtracking.enabled": {
-        type: "bool",
-        value: true,
-      },
-      ...(strictPrivacy
-        ? {
-            "privacy.globalprivacycontrol.enabled": {
-              type: "bool",
-              value: true,
-            },
-            "privacy.donottrackheader.enabled": { type: "bool", value: true },
-          }
-        : {}),
-      "network.prefetch-next": { type: "bool", value: false },
-      "network.dns.disablePrefetch": { type: "bool", value: true },
-      "zen.watermark.enabled": { type: "bool", value: false },
-    };
-
-    try {
-      if (enabled) {
-        const snapshot = {};
-        for (const [key, spec] of Object.entries(HYDROGEN_PREFS)) {
-          const hadUserVal = Services.prefs.prefHasUserValue(key);
-          snapshot[key] = {
-            hadUserVal,
-            type: spec.type,
-            value: hadUserVal
-              ? spec.type === "int"
-                ? Services.prefs.getIntPref(key, 0)
-                : Services.prefs.getBoolPref(key, false)
-              : null,
-          };
-          if (spec.type === "int") {
-            Services.prefs.setIntPref(key, spec.value);
-          } else {
-            Services.prefs.setBoolPref(key, spec.value);
-          }
-        }
-        Services.prefs.setStringPref(SAVED_PREF, JSON.stringify(snapshot));
-        Services.prefs.setBoolPref(APPLIED_PREF, true);
-        Services.obs.notifyObservers(null, "child-mmu-request");
-        this.#unloadIdleTabsNow();
-      } else {
-        const raw = Services.prefs.getStringPref(SAVED_PREF, "");
-        if (raw) {
-          const snapshot = JSON.parse(raw);
-          for (const [key, entry] of Object.entries(snapshot)) {
-            if (!entry.hadUserVal) {
-              Services.prefs.clearUserPref(key);
-            } else if (entry.type === "int") {
-              Services.prefs.setIntPref(key, entry.value);
-            } else {
-              Services.prefs.setBoolPref(key, entry.value);
-            }
-          }
-          Services.prefs.clearUserPref(SAVED_PREF);
-        }
-        Services.prefs.setBoolPref(APPLIED_PREF, false);
-      }
-    } catch (e) {
-      console.error("Velo Hydrogen Mode pref sync error:", e);
-    }
-  }
-
   #collectIdleCandidateTabs() {
     const now = Date.now();
-    const hydrogenMode = Services.prefs.getBoolPref(
-      "zen.hydrogen.enabled",
-      false
-    );
-    const keepWarmCount = hydrogenMode ? 2 : 3;
+    const keepWarmCount = 3;
     const maxIdleMs = Services.prefs.getIntPref(
       "browser.tabs.min_inactive_duration_before_unload",
-      hydrogenMode ? 120000 : 300000
+      300000
     );
     const allTabs = Array.from(gBrowser?.tabs || []);
     const activeWs = window.gZenWorkspaces?.activeWorkspace || "";
@@ -1802,9 +1694,6 @@ class ZenStartup {
   }
 
   async #createUpdateAnimation() {
-    if (Services.prefs.getBoolPref("zen.hydrogen.enabled", false)) {
-      return;
-    }
     checkForZenUpdates();
     return await createWindowUpdateAnimation();
   }
@@ -1814,9 +1703,6 @@ class ZenStartup {
    * update sweep animation in this window.
    */
   playWindowSweepAnimation() {
-    if (Services.prefs.getBoolPref("zen.hydrogen.enabled", false)) {
-      return;
-    }
     return playWindowSweepAnimation();
   }
 }

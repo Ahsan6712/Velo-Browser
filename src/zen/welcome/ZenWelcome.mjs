@@ -776,9 +776,9 @@
       },
       {
         id: "hydrogen-mode",
-        titleText: "Choose Your Engine & Mode",
+        titleText: "Choose Velo Normal or Velo Hydrogen",
         descriptionTexts: [
-          "Normal Mode runs on the Mozilla Gecko engine with Liquid Glass and the Rust Fast Engine. Hydrogen Mode runs on the Helium-powered Chromium engine (with Velo branding, Favorites, Pinned Tabs, and Spaces). You can switch anytime from Setup in the menu bar.",
+          "Velo Normal runs on Mozilla Gecko. Velo Hydrogen runs on Chromium. You can switch anytime from Setup in the menu bar.",
         ],
         buttons: [kNextButton],
         render(content) {
@@ -786,7 +786,7 @@
             createOption({
               id: "zen-welcome-standard-mode",
               group: "zen-welcome-hydrogen-mode",
-              text: "Normal Mode — Gecko Engine (Recommended)",
+              text: "Velo Normal (Gecko Engine — Recommended)",
               checked: !gChoices.hydrogenMode,
             })
           );
@@ -794,7 +794,7 @@
             createOption({
               id: "zen-welcome-hydrogen-mode",
               group: "zen-welcome-hydrogen-mode",
-              text: "Hydrogen Mode — Chromium Engine (Helium-Powered)",
+              text: "Velo Hydrogen (Chromium Engine)",
               checked: gChoices.hydrogenMode,
             })
           );
@@ -803,15 +803,13 @@
           gChoices.hydrogenMode = Boolean(
             content.querySelector("#zen-welcome-hydrogen-mode")?.checked
           );
-          Services.prefs.setBoolPref(
-            "zen.hydrogen.enabled",
-            gChoices.hydrogenMode
-          );
           Services.prefs.setStringPref(
             "zen.hydrogen.engine",
             gChoices.hydrogenMode ? "chromium" : "gecko"
           );
-          window.gZenControlPanel?.syncRootAttributes?.();
+          if (gChoices.hydrogenMode) {
+            window.gZenHydrogen?.launchChromiumEngine?.();
+          }
         },
       },
       {

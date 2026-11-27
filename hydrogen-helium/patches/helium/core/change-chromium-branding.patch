@@ -9,14 +9,14 @@
 -PRODUCT_INSTALLER_SHORTNAME=Chromium Installer
 -COPYRIGHT=Copyright @LASTCHANGE_YEAR@ The Chromium Authors. All rights reserved.
 -MAC_BUNDLE_ID=org.chromium.Chromium
-+COMPANY_FULLNAME=The Helium Authors
-+COMPANY_SHORTNAME=The Helium Authors
-+PRODUCT_FULLNAME=Helium
-+PRODUCT_SHORTNAME=Helium
-+PRODUCT_INSTALLER_FULLNAME=Helium Installer
-+PRODUCT_INSTALLER_SHORTNAME=Helium Installer
-+COPYRIGHT=Copyright @LASTCHANGE_YEAR@ The Helium Authors. All rights reserved.
-+MAC_BUNDLE_ID=net.imput.helium
++COMPANY_FULLNAME=NOS Creative
++COMPANY_SHORTNAME=NOS Creative
++PRODUCT_FULLNAME=Velo Hydrogen
++PRODUCT_SHORTNAME=Velo Hydrogen
++PRODUCT_INSTALLER_FULLNAME=Velo Hydrogen Installer
++PRODUCT_INSTALLER_SHORTNAME=Velo Hydrogen Installer
++COPYRIGHT=Copyright @LASTCHANGE_YEAR@ NOS Creative & The Helium Authors. All rights reserved.
++MAC_BUNDLE_ID=com.noscreative.velo.hydrogen
  MAC_CREATOR_CODE=Cr24
 -MAC_TEAM_ID=
 +MAC_TEAM_ID=S4Q33XPHB4
@@ -51,7 +51,7 @@
 -#else
 -  NOTREACHED();
 -#endif
-+  const char* product_name = "Helium";
++  const char* product_name = "Velo Hydrogen";
  
  #if BUILDFLAG(IS_ANDROID)
    std::string_view version = version_info::GetVersionNumber();

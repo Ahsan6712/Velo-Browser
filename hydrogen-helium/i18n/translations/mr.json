@@ -1,18 +1,18 @@
 [
   {
     "name": "IDS_SETTINGS_PERFORMANCE_MEMORY_SAVER_MODE_SETTING_DESCRIPTION",
-    "source": "Helium frees up memory from inactive tabs. This gives active tabs and other apps more computer resources and keeps Helium fast. Your inactive tabs automatically become active again when you go back to them.",
-    "message": "Helium न वापरल्या जाणाऱ्या (निष्क्रिय) टॅबमधून मेमरी मोकळी करतो. यामुळे सध्या चालू असलेल्या टॅबला आणि इतर अ‍ॅप्सना जास्त कॉम्प्युटर रिसोर्सेस (संसाधने) मिळतात आणि Helium वेगाने चालतो. जेव्हा तुम्ही परत त्या निष्क्रिय टॅबवर जाता, तेव्हा ते आपोआप पुन्हा चालू (सक्रिय) होतात."
+    "source": "Velo Hydrogen frees up memory from inactive tabs. This gives active tabs and other apps more computer resources and keeps Velo Hydrogen fast. Your inactive tabs automatically become active again when you go back to them.",
+    "message": "Velo Hydrogen न वापरल्या जाणाऱ्या (निष्क्रिय) टॅबमधून मेमरी मोकळी करतो. यामुळे सध्या चालू असलेल्या टॅबला आणि इतर अ‍ॅप्सना जास्त कॉम्प्युटर रिसोर्सेस (संसाधने) मिळतात आणि Velo Hydrogen वेगाने चालतो. जेव्हा तुम्ही परत त्या निष्क्रिय टॅबवर जाता, तेव्हा ते आपोआप पुन्हा चालू (सक्रिय) होतात."
   },
   {
     "name": "IDS_SETTINGS_PERFORMANCE_BATTERY_SAVER_MODE_SETTING_DESCRIPTION",
-    "source": "Helium conserves battery power by limiting background activity and visual effects, such as smooth scrolling and video frame rates.",
-    "message": "Helium पार्श्वभूमी क्रियाकलाप आणि व्हिज्युअल इफेक्ट्स, जसे की स्मूथ स्क्रोलिंग आणि व्हिडिओ फ्रेम रेट्स, मर्यादित करून बॅटरी पॉवर वाचवतो."
+    "source": "Velo Hydrogen conserves battery power by limiting background activity and visual effects, such as smooth scrolling and video frame rates.",
+    "message": "Velo Hydrogen पार्श्वभूमी क्रियाकलाप आणि व्हिज्युअल इफेक्ट्स, जसे की स्मूथ स्क्रोलिंग आणि व्हिडिओ फ्रेम रेट्स, मर्यादित करून बॅटरी पॉवर वाचवतो."
   },
   {
     "name": "IDS_SETTINGS_PERFORMANCE_PRELOAD_TOGGLE_SUMMARY",
-    "source": "Helium preloads pages which makes browsing and searching faster.",
-    "message": "Helium पृष्ठे प्रीलोड करतो ज्यामुळे ब्राउझिंग आणि शोध वेगवान होतो."
+    "source": "Velo Hydrogen preloads pages which makes browsing and searching faster.",
+    "message": "Velo Hydrogen पृष्ठे प्रीलोड करतो ज्यामुळे ब्राउझिंग आणि शोध वेगवान होतो."
   },
   {
     "name": "IDS_SETTINGS_PERFORMANCE_TAB_DISCARDING_EXCEPTIONS_ADD_DIALOG_HELP",
@@ -31,8 +31,8 @@
   },
   {
     "name": "IDS_IMPORTED_FROM_BOOKMARK_FOLDER",
-    "source": "Imported from <ph name=\"BROWSER_NAME\">$1<ex>Helium</ex></ph>",
-    "message": "<ph name=\"BROWSER_NAME\">$1<ex>Helium</ex></ph> मधून आयात केलेले"
+    "source": "Imported from <ph name=\"BROWSER_NAME\">$1<ex>Velo Hydrogen</ex></ph>",
+    "message": "<ph name=\"BROWSER_NAME\">$1<ex>Velo Hydrogen</ex></ph> मधून आयात केलेले"
   },
   {
     "name": "IDS_EXTENSIONS_IMPORTER_LOCK_TITLE",
@@ -46,18 +46,18 @@
   },
   {
     "name": "IDS_SETTINGS_HELIUM_SERVICES",
-    "source": "Helium services",
-    "message": "Helium सेवा"
+    "source": "Velo Hydrogen services",
+    "message": "Velo Hydrogen सेवा"
   },
   {
     "name": "IDS_SETTINGS_HELIUM_SERVICES_DESCRIPTION",
-    "source": "Manage what Helium services are allowed in your browser",
-    "message": "तुमच्या ब्राउझरमध्ये कोणत्या Helium सेवांना अनुमती आहे ते व्यवस्थापित करा"
+    "source": "Manage what Velo Hydrogen services are allowed in your browser",
+    "message": "तुमच्या ब्राउझरमध्ये कोणत्या Velo Hydrogen सेवांना अनुमती आहे ते व्यवस्थापित करा"
   },
   {
     "name": "IDS_SETTINGS_HELIUM_SCHEMA_NOTICE_TITLE",
-    "source": "Updates to Helium services:",
-    "message": "Helium सेवांमधील अद्यतने:"
+    "source": "Updates to Velo Hydrogen services:",
+    "message": "Velo Hydrogen सेवांमधील अद्यतने:"
   },
   {
     "name": "IDS_SETTINGS_HELIUM_SCHEMA_NOTICE_DESCRIPTION",
@@ -71,23 +71,23 @@
   },
   {
     "name": "IDS_SETTINGS_HELIUM_SERVICES_TOGGLE",
-    "source": "Allow connecting to Helium services",
-    "message": "Helium सेवांशी जोडणीला अनुमती द्या"
+    "source": "Allow connecting to Velo Hydrogen services",
+    "message": "Velo Hydrogen सेवांशी जोडणीला अनुमती द्या"
   },
   {
     "name": "IDS_SETTINGS_HELIUM_SERVICES_TOGGLE_DESCRIPTION",
-    "source": "When enabled, Helium will be able to connect to anonymous web services to provide additional functionality. When disabled, additional features will not work.",
-    "message": "सक्षम असताना, Helium अतिरिक्त कार्यक्षमता प्रदान करण्यासाठी अनामित वेब सेवांशी जोडू शकेल. अक्षम असताना, अतिरिक्त वैशिष्ट्ये कार्य करणार नाहीत."
+    "source": "When enabled, Velo Hydrogen will be able to connect to anonymous web services to provide additional functionality. When disabled, additional features will not work.",
+    "message": "सक्षम असताना, Velo Hydrogen अतिरिक्त कार्यक्षमता प्रदान करण्यासाठी अनामित वेब सेवांशी जोडू शकेल. अक्षम असताना, अतिरिक्त वैशिष्ट्ये कार्य करणार नाहीत."
   },
   {
     "name": "IDS_SETTINGS_HELIUM_SERVICES_OVERRIDE",
-    "source": "Use your own instance of Helium services",
-    "message": "तुमचा स्वतःचा Helium सेवा इन्स्टन्स वापरा"
+    "source": "Use your own instance of Velo Hydrogen services",
+    "message": "तुमचा स्वतःचा Velo Hydrogen सेवा इन्स्टन्स वापरा"
   },
   {
     "name": "IDS_SETTINGS_HELIUM_SERVICES_OVERRIDE_DESCRIPTION",
-    "source": "You can host your own instance of Helium services and use it in your browser instead of the default one. HTTPS only.",
-    "message": "तुम्ही तुमचा स्वतःचा Helium सेवा इन्स्टन्स होस्ट करू शकता आणि डीफॉल्टऐवजी तुमच्या ब्राउझरमध्ये वापरू शकता. फक्त HTTPS."
+    "source": "You can host your own instance of Velo Hydrogen services and use it in your browser instead of the default one. HTTPS only.",
+    "message": "तुम्ही तुमचा स्वतःचा Velo Hydrogen सेवा इन्स्टन्स होस्ट करू शकता आणि डीफॉल्टऐवजी तुमच्या ब्राउझरमध्ये वापरू शकता. फक्त HTTPS."
   },
   {
     "name": "IDS_SETTINGS_HELIUM_SERVICES_OVERRIDE_DESCRIPTION_WARNING",
@@ -96,18 +96,18 @@
   },
   {
     "name": "IDS_SETTINGS_HELIUM_SERVICES_OVERRIDE_ARIA_LABEL",
-    "source": "Custom origin URL for Helium services",
-    "message": "Helium सेवांसाठी कस्टम ऑरिजिन URL"
+    "source": "Custom origin URL for Velo Hydrogen services",
+    "message": "Velo Hydrogen सेवांसाठी कस्टम ऑरिजिन URL"
   },
   {
     "name": "IDS_APPMENU_TOOLTIP_HELIUM_SERVICES_UPDATE",
-    "source": "Helium services have been updated. Please review the changes.",
-    "message": "Helium सेवा अद्यतनित झाल्या आहेत. कृपया बदलांचे पुनरावलोकन करा."
+    "source": "Velo Hydrogen services have been updated. Please review the changes.",
+    "message": "Velo Hydrogen सेवा अद्यतनित झाल्या आहेत. कृपया बदलांचे पुनरावलोकन करा."
   },
   {
     "name": "IDS_HELIUM_SERVICES_SCHEMA_MENU_ITEM",
-    "source": "Review Helium services updates",
-    "message": "Helium सेवा अद्यतनांचे पुनरावलोकन करा"
+    "source": "Review Velo Hydrogen services updates",
+    "message": "Velo Hydrogen सेवा अद्यतनांचे पुनरावलोकन करा"
   },
   {
     "name": "IDS_APP_MENU_BUTTON_HELIUM_SERVICES_UPDATE",
@@ -116,8 +116,8 @@
   },
   {
     "name": "IDS_SETTINGS_HELIUM_SERVICES_SETUP_PENDING_TEXT",
-    "source": "Helium services are not available until setup is complete to ensure your privacy and consent.",
-    "message": "तुमची गोपनीयता आणि संमती सुनिश्चित करण्यासाठी सेटअप पूर्ण होईपर्यंत Helium सेवा उपलब्ध नाहीत."
+    "source": "Velo Hydrogen services are not available until setup is complete to ensure your privacy and consent.",
+    "message": "तुमची गोपनीयता आणि संमती सुनिश्चित करण्यासाठी सेटअप पूर्ण होईपर्यंत Velo Hydrogen सेवा उपलब्ध नाहीत."
   },
   {
     "name": "IDS_SETTINGS_HELIUM_SERVICES_SETUP_PENDING_BUTTON",
@@ -156,8 +156,8 @@
   },
   {
     "name": "IDS_SETTINGS_HELIUM_SERVICES_EXT_PROXY_TOGGLE_DESCRIPTION",
-    "source": "When enabled, Helium will proxy extension downloads and updates to protect your privacy. When disabled, downloading and updating extensions will not work.",
-    "message": "सक्षम असताना, Helium तुमची गोपनीयता जपण्यासाठी एक्स्टेंशन डाउनलोड आणि अद्यतने प्रॉक्सी करेल. अक्षम असताना, एक्स्टेंशन डाउनलोड आणि अद्यतनित करणे कार्य करणार नाही."
+    "source": "When enabled, Velo Hydrogen will proxy extension downloads and updates to protect your privacy. When disabled, downloading and updating extensions will not work.",
+    "message": "सक्षम असताना, Velo Hydrogen तुमची गोपनीयता जपण्यासाठी एक्स्टेंशन डाउनलोड आणि अद्यतने प्रॉक्सी करेल. अक्षम असताना, एक्स्टेंशन डाउनलोड आणि अद्यतनित करणे कार्य करणार नाही."
   },
   {
     "name": "IDS_SETTINGS_HELIUM_SERVICES_BANGS_TOGGLE",
@@ -166,13 +166,13 @@
   },
   {
     "name": "IDS_SETTINGS_HELIUM_SERVICES_BANGS_TOGGLE_DESCRIPTION",
-    "source": "Helium will fetch a list of bangs that help you browse the Internet faster, such as !w or !gh. When disabled, bangs will not work.",
-    "message": "Helium bangs ची यादी आणेल जी तुम्हाला इंटरनेट अधिक वेगाने ब्राउझ करण्यात मदत करतात, जसे !w किंवा !gh. अक्षम असताना, bangs कार्य करणार नाहीत."
+    "source": "Velo Hydrogen will fetch a list of bangs that help you browse the Internet faster, such as !w or !gh. When disabled, bangs will not work.",
+    "message": "Velo Hydrogen bangs ची यादी आणेल जी तुम्हाला इंटरनेट अधिक वेगाने ब्राउझ करण्यात मदत करतात, जसे !w किंवा !gh. अक्षम असताना, bangs कार्य करणार नाहीत."
   },
   {
     "name": "IDS_SETTINGS_LANGUAGES_DICTIONARY_DOWNLOAD_FAILED_HELP_HELIUM",
-    "source": "Please check that Helium services are enabled (including spell check downloads) and make sure that the firewall is not blocking downloads from Helium servers.",
-    "message": "कृपया Helium सेवा सक्षम आहेत (स्पेल चेक डाउनलोडसह) याची खात्री करा आणि फायरवॉल Helium सर्व्हरवरून डाउनलोड अवरोधित करत नाही याची खात्री करा."
+    "source": "Please check that Velo Hydrogen services are enabled (including spell check downloads) and make sure that the firewall is not blocking downloads from Velo Hydrogen servers.",
+    "message": "कृपया Velo Hydrogen सेवा सक्षम आहेत (स्पेल चेक डाउनलोडसह) याची खात्री करा आणि फायरवॉल Velo Hydrogen सर्व्हरवरून डाउनलोड अवरोधित करत नाही याची खात्री करा."
   },
   {
     "name": "IDS_SETTINGS_HELIUM_SERVICES_SPELLCHECK_TOGGLE",
@@ -181,8 +181,8 @@
   },
   {
     "name": "IDS_SETTINGS_HELIUM_SERVICES_SPELLCHECK_TOGGLE_DESCRIPTION",
-    "source": "Helium will fetch dictionary files used for spell checking when requested. When disabled, spell checking will not work.",
-    "message": "Helium विनंती केल्यावर शब्दलेखन तपासणीसाठी वापरल्या जाणाऱ्या शब्दकोश फाइल्स आणेल. अक्षम असताना, शब्दलेखन तपासणी कार्य करणार नाही."
+    "source": "Velo Hydrogen will fetch dictionary files used for spell checking when requested. When disabled, spell checking will not work.",
+    "message": "Velo Hydrogen विनंती केल्यावर शब्दलेखन तपासणीसाठी वापरल्या जाणाऱ्या शब्दकोश फाइल्स आणेल. अक्षम असताना, शब्दलेखन तपासणी कार्य करणार नाही."
   },
   {
     "name": "IDS_SETTINGS_ABOUT_PAGE_BROWSER_VERSION",
@@ -196,8 +196,8 @@
   },
   {
     "name": "IDS_SETTINGS_HELIUM_SERVICES_UBO_DESCRIPTION",
-    "source": "Helium will fetch fresh filter lists for uBlock Origin. All requests to lists are proxied to protect your privacy. When disabled, default filter lists will be loaded from local storage, which are only updated along with Helium. Optional filter lists will be requested without proxying.",
-    "message": "Helium uBlock Origin साठी ताज्या फिल्टर याद्या आणेल. तुमची गोपनीयता जपण्यासाठी याद्यांच्या सर्व विनंत्या प्रॉक्सी केल्या जातात. अक्षम असताना, डीफॉल्ट फिल्टर याद्या स्थानिक स्टोरेजमधून लोड केल्या जातील, ज्या केवळ Helium सोबत अद्यतनित होतात. पर्यायी फिल्टर याद्या प्रॉक्सीशिवाय विनंती केल्या जातील."
+    "source": "Velo Hydrogen will fetch fresh filter lists for uBlock Origin. All requests to lists are proxied to protect your privacy. When disabled, default filter lists will be loaded from local storage, which are only updated along with Helium. Optional filter lists will be requested without proxying.",
+    "message": "Velo Hydrogen uBlock Origin साठी ताज्या फिल्टर याद्या आणेल. तुमची गोपनीयता जपण्यासाठी याद्यांच्या सर्व विनंत्या प्रॉक्सी केल्या जातात. अक्षम असताना, डीफॉल्ट फिल्टर याद्या स्थानिक स्टोरेजमधून लोड केल्या जातील, ज्या केवळ Velo Hydrogen सोबत अद्यतनित होतात. पर्यायी फिल्टर याद्या प्रॉक्सीशिवाय विनंती केल्या जातील."
   },
   {
     "name": "IDS_SETTINGS_NEW_TAB_NEXT_TO_ACTIVE_BUTTON",
@@ -211,8 +211,8 @@
   },
   {
     "name": "IDS_COMPONENTS_SVC_STATUS_ERROR_HELIUM_SERVICES",
-    "source": "Component updates are disabled. See Helium services in settings.",
-    "message": "घटक अद्यतने अक्षम आहेत. सेटिंग्जमधील Helium सेवा पहा."
+    "source": "Component updates are disabled. See Velo Hydrogen services in settings.",
+    "message": "घटक अद्यतने अक्षम आहेत. सेटिंग्जमधील Velo Hydrogen सेवा पहा."
   },
   {
     "name": "IDS_TAB_CXMENU_HIBERNATE",
@@ -231,8 +231,8 @@
   },
   {
     "name": "IDS_SETTINGS_SUGGEST_PREF_DESC_HELIUM",
-    "source": "When you type in the address bar, Helium sends what you type to your default search engine to get suggestions. This is off in Incognito.",
-    "message": "तुम्ही अॅड्रेस बारमध्ये टाइप करता तेव्हा, Helium सूचना मिळवण्यासाठी तुम्ही जे टाइप करता ते तुमच्या डीफॉल्ट शोध इंजिनला पाठवतो. गुप्त मोडमध्ये हे बंद असते."
+    "source": "When you type in the address bar, Velo Hydrogen sends what you type to your default search engine to get suggestions. This is off in Incognito.",
+    "message": "तुम्ही अॅड्रेस बारमध्ये टाइप करता तेव्हा, Velo Hydrogen सूचना मिळवण्यासाठी तुम्ही जे टाइप करता ते तुमच्या डीफॉल्ट शोध इंजिनला पाठवतो. गुप्त मोडमध्ये हे बंद असते."
   },
   {
     "name": "IDS_SETTINGS_SUGGEST_PREF_HELIUM",
@@ -261,8 +261,8 @@
   },
   {
     "name": "IDS_DOWNLOAD_BUBBLE_INTERRUPTED_SUBPAGE_SUMMARY_HELIUM_SERVICES_DISABLED",
-    "source": "Extension downloads are disabled. Enable this feature in Helium services settings and try again.",
-    "message": "एक्स्टेंशन डाउनलोड अक्षम आहेत. Helium सेवा सेटिंग्जमध्ये हे वैशिष्ट्य सक्षम करा आणि पुन्हा प्रयत्न करा."
+    "source": "Extension downloads are disabled. Enable this feature in Velo Hydrogen services settings and try again.",
+    "message": "एक्स्टेंशन डाउनलोड अक्षम आहेत. Velo Hydrogen सेवा सेटिंग्जमध्ये हे वैशिष्ट्य सक्षम करा आणि पुन्हा प्रयत्न करा."
   },
   {
     "name": "IDS_DOWNLOAD_BUBBLE_INTERRUPTED_EXTENSION_DL_DISABLED",
@@ -276,13 +276,13 @@
   },
   {
     "name": "IDS_NEW_TAB_OTR_SUBTITLE_HELIUM",
-    "source": "Helium will not save anything about your browsing in Incognito, but downloads and bookmarks will stick around. Your browsing won't leave any traces on this device, and other users won't be able to see your activity.",
-    "message": "Helium गुप्त मोडमध्ये तुमच्या ब्राउझिंगबद्दल काहीही जतन करणार नाही, परंतु डाउनलोड आणि बुकमार्क्स कायम राहतील. तुमचे ब्राउझिंग या डिव्हाइसवर कोणतेही ट्रेस सोडणार नाही आणि इतर वापरकर्त्यांना तुमची क्रियाकलाप दिसणार नाही."
+    "source": "Velo Hydrogen will not save anything about your browsing in Incognito, but downloads and bookmarks will stick around. Your browsing won't leave any traces on this device, and other users won't be able to see your activity.",
+    "message": "Velo Hydrogen गुप्त मोडमध्ये तुमच्या ब्राउझिंगबद्दल काहीही जतन करणार नाही, परंतु डाउनलोड आणि बुकमार्क्स कायम राहतील. तुमचे ब्राउझिंग या डिव्हाइसवर कोणतेही ट्रेस सोडणार नाही आणि इतर वापरकर्त्यांना तुमची क्रियाकलाप दिसणार नाही."
   },
   {
     "name": "IDS_EXTENSIONS_INSTALL_LOCATION_HELIUM",
-    "source": "Helium component",
-    "message": "Helium घटक"
+    "source": "Velo Hydrogen component",
+    "message": "Velo Hydrogen घटक"
   },
   {
     "name": "IDS_SETTINGS_BROWSER_LAYOUT",
@@ -366,8 +366,8 @@
   },
   {
     "name": "IDS_SETTINGS_DEFAULT_BROWSER_SECONDARY",
-    "source": "Helium cannot be set as default, because no <ph name=\"DESKTOP_FILENAME\">$1<ex>helium.desktop</ex></ph> file was found in any of: ~/.local/share/applications, /usr/share/applications, /usr/local/share/applications.",
-    "message": "Helium डीफॉल्ट म्हणून सेट करता येत नाही, कारण ~/.local/share/applications, /usr/share/applications, /usr/local/share/applications यापैकी कोणत्याही ठिकाणी <ph name=\"DESKTOP_FILENAME\">$1<ex>helium.desktop</ex></ph> फाइल सापडली नाही."
+    "source": "Velo Hydrogen cannot be set as default, because no <ph name=\"DESKTOP_FILENAME\">$1<ex>helium.desktop</ex></ph> file was found in any of: ~/.local/share/applications, /usr/share/applications, /usr/local/share/applications.",
+    "message": "Velo Hydrogen डीफॉल्ट म्हणून सेट करता येत नाही, कारण ~/.local/share/applications, /usr/share/applications, /usr/local/share/applications यापैकी कोणत्याही ठिकाणी <ph name=\"DESKTOP_FILENAME\">$1<ex>helium.desktop</ex></ph> फाइल सापडली नाही."
   },
   {
     "name": "IDS_SETTINGS_CHOOSE_CUSTOM_AVATAR_FILE",
@@ -426,8 +426,8 @@
   },
   {
     "name": "IDS_IMPORT_FULL_DISK_ACCESS_DIALOG_MESSAGE",
-    "source": "Helium needs Full Disk Access to import your Bookmarks from Safari.",
-    "message": "Safari मधून तुमचे बुकमार्क आयात करण्यासाठी Helium ला पूर्ण डिस्क अ‍ॅक्सेस आवश्यक आहे."
+    "source": "Velo Hydrogen needs Full Disk Access to import your Bookmarks from Safari.",
+    "message": "Safari मधून तुमचे बुकमार्क आयात करण्यासाठी Velo Hydrogen ला पूर्ण डिस्क अ‍ॅक्सेस आवश्यक आहे."
   },
   {
     "name": "IDS_IMPORT_FULL_DISK_ACCESS_DIALOG_LINK",
@@ -681,8 +681,8 @@
   },
   {
     "name": "IDS_SETTINGS_HELIUM_SERVICES_UPDATE_DESCRIPTION",
-    "source": "Helium will automatically check for updates and install them. This includes browser and component updates. We recommend keeping this setting enabled to ensure you get the latest features and security updates.",
-    "message": "Helium स्वयंचलितपणे अद्यतने तपासेल आणि ती स्थापित करेल. यात ब्राउझर आणि घटक अद्यतने समाविष्ट आहेत. तुम्हाला नवीनतम वैशिष्ट्ये आणि सुरक्षा अद्यतने मिळतील याची खात्री करण्यासाठी हे सेटिंग सक्षम ठेवण्याची आम्ही शिफारस करतो."
+    "source": "Velo Hydrogen will automatically check for updates and install them. This includes browser and component updates. We recommend keeping this setting enabled to ensure you get the latest features and security updates.",
+    "message": "Velo Hydrogen स्वयंचलितपणे अद्यतने तपासेल आणि ती स्थापित करेल. यात ब्राउझर आणि घटक अद्यतने समाविष्ट आहेत. तुम्हाला नवीनतम वैशिष्ट्ये आणि सुरक्षा अद्यतने मिळतील याची खात्री करण्यासाठी हे सेटिंग सक्षम ठेवण्याची आम्ही शिफारस करतो."
   },
   {
     "name": "IDS_SETTINGS_HELIUM_SERVICES_UPDATE",
@@ -691,8 +691,8 @@
   },
   {
     "name": "IDS_SETTINGS_HELIUM_SERVICES_UPDATE_DESCRIPTION",
-    "source": "Helium will automatically check for component updates and install them. We recommend keeping this setting enabled. On Linux, browser updates are handled by your distro's package manager. Please check for Helium package updates at least every week.",
-    "message": "Helium स्वयंचलितपणे घटक अद्यतने तपासेल आणि ती स्थापित करेल. हे सेटिंग सक्षम ठेवण्याची आम्ही शिफारस करतो. Linux वर, ब्राउझर अद्यतने तुमच्या डिस्ट्रोच्या पॅकेज व्यवस्थापकाद्वारे हाताळली जातात. कृपया Helium पॅकेज अद्यतने किमान दर आठवड्याला तपासा."
+    "source": "Velo Hydrogen will automatically check for component updates and install them. We recommend keeping this setting enabled. On Linux, browser updates are handled by your distro's package manager. Please check for Velo Hydrogen package updates at least every week.",
+    "message": "Velo Hydrogen स्वयंचलितपणे घटक अद्यतने तपासेल आणि ती स्थापित करेल. हे सेटिंग सक्षम ठेवण्याची आम्ही शिफारस करतो. Linux वर, ब्राउझर अद्यतने तुमच्या डिस्ट्रोच्या पॅकेज व्यवस्थापकाद्वारे हाताळली जातात. कृपया Velo Hydrogen पॅकेज अद्यतने किमान दर आठवड्याला तपासा."
   },
   {
     "name": "IDS_TAB_CXMENU_HIBERNATE_OTHER_TABS",
@@ -821,8 +821,8 @@
   },
   {
     "name": "IDS_SETTINGS_HELIUM_CRASH_REPORTING_DESCRIPTION",
-    "source": "Choose whether Helium can ask to send crash reports or send them automatically. Disabling reports will delete all pending reports.",
-    "message": "Helium क्रॅश अहवाल पाठवण्यास विचारू शकते किंवा ते आपोआप पाठवू शकते हे निवडा. अहवाल अक्षम केल्याने सर्व प्रलंबित अहवाल हटवले जातील."
+    "source": "Choose whether Velo Hydrogen can ask to send crash reports or send them automatically. Disabling reports will delete all pending reports.",
+    "message": "Velo Hydrogen क्रॅश अहवाल पाठवण्यास विचारू शकते किंवा ते आपोआप पाठवू शकते हे निवडा. अहवाल अक्षम केल्याने सर्व प्रलंबित अहवाल हटवले जातील."
   },
   {
     "name": "IDS_SETTINGS_HELIUM_CRASH_REPORTING_DISABLED",
@@ -846,13 +846,13 @@
   },
   {
     "name": "IDS_HELIUM_CRASH_REPORTING_DIALOG_DESCRIPTION",
-    "source": "Helium closed unexpectedly. A crash report could help us fix the issue you ran into and prevent it from happening again.",
-    "message": "Helium अनपेक्षितपणे बंद झाले. क्रॅश अहवाल तुम्हाला आलेली समस्या दुरुस्त करण्यात आणि ती पुन्हा होण्यापासून रोखण्यात आम्हाला मदत करू शकतो."
+    "source": "Velo Hydrogen closed unexpectedly. A crash report could help us fix the issue you ran into and prevent it from happening again.",
+    "message": "Velo Hydrogen अनपेक्षितपणे बंद झाले. क्रॅश अहवाल तुम्हाला आलेली समस्या दुरुस्त करण्यात आणि ती पुन्हा होण्यापासून रोखण्यात आम्हाला मदत करू शकतो."
   },
   {
     "name": "IDS_HELIUM_CRASH_REPORTING_DIALOG_PRIVACY",
-    "source": "A crash report may incidentally include some sensitive data present in Helium's memory at the time of crash.",
-    "message": "क्रॅश अहवालात क्रॅशच्या वेळी Helium च्या मेमरीमध्ये असलेला काही संवेदनशील डेटा अनवधानाने समाविष्ट होऊ शकतो."
+    "source": "A crash report may incidentally include some sensitive data present in Velo Hydrogen's memory at the time of crash.",
+    "message": "क्रॅश अहवालात क्रॅशच्या वेळी Velo Hydrogen च्या मेमरीमध्ये असलेला काही संवेदनशील डेटा अनवधानाने समाविष्ट होऊ शकतो."
   },
   {
     "name": "IDS_HELIUM_CRASH_REPORTING_DIALOG_OPTIONAL",
@@ -871,8 +871,8 @@
   },
   {
     "name": "IDS_CRASH_DISABLED_MESSAGE",
-    "source": "Crash reporting is disabled in Helium settings or by policy.",
-    "message": "Helium सेटिंग्जमध्ये किंवा धोरणानुसार क्रॅश अहवाल अक्षम केला आहे."
+    "source": "Crash reporting is disabled in Velo Hydrogen settings or by policy.",
+    "message": "Velo Hydrogen सेटिंग्जमध्ये किंवा धोरणानुसार क्रॅश अहवाल अक्षम केला आहे."
   },
   {
     "name": "IDS_CRASH_BUG_LINK_LABEL",
@@ -901,8 +901,8 @@
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_PAGE_TITLE",
-    "source": "Helium Setup",
-    "message": "Helium सेटअप"
+    "source": "Velo Hydrogen Setup",
+    "message": "Velo Hydrogen सेटअप"
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_BUTTON_USE_DEFAULTS",
@@ -916,18 +916,18 @@
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_PARTNER_TITLE",
-    "source": "Helium Partner",
-    "message": "Helium भागीदार"
+    "source": "Velo Hydrogen Partner",
+    "message": "Velo Hydrogen भागीदार"
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_PARTNER_TOOLTIP",
     "source": "Paying for this service will support the development of Helium.",
-    "message": "या सेवेसाठी पैसे भरल्याने Helium च्या विकासाला मदत होईल."
+    "message": "या सेवेसाठी पैसे भरल्याने Velo Hydrogen च्या विकासाला मदत होईल."
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_WELCOME_GREETING",
-    "source": "Meet Helium",
-    "message": "Helium ला भेटा"
+    "source": "Meet Velo Hydrogen",
+    "message": "Velo Hydrogen ला भेटा"
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_FINISH_TITLE",
@@ -936,8 +936,8 @@
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_SERVICES_TITLE",
-    "source": "Helium services",
-    "message": "Helium सेवा"
+    "source": "Velo Hydrogen services",
+    "message": "Velo Hydrogen सेवा"
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_SERVICES_SUBTITLE",
@@ -946,13 +946,13 @@
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_SERVICES_CONNECTION_TITLE",
-    "source": "Allow connecting to Helium services",
-    "message": "Helium सेवांशी कनेक्ट करण्याची परवानगी द्या"
+    "source": "Allow connecting to Velo Hydrogen services",
+    "message": "Velo Hydrogen सेवांशी कनेक्ट करण्याची परवानगी द्या"
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_SERVICES_CONNECTION_DESC",
-    "source": "Helium services provide additional functionality, such as: extension downloads, native !bangs, filter list updates, and browser updates. When disabled, none of these features will work, but Helium will not make any web requests.",
-    "message": "Helium सेवा अतिरिक्त कार्यक्षमता प्रदान करतात, जसे की: विस्तार डाउनलोड, नेटिव्ह !bangs, फिल्टर सूची अद्यतने आणि ब्राउझर अद्यतने. अक्षम केल्यावर, यापैकी कोणतेही वैशिष्ट्य कार्य करणार नाही, परंतु Helium कोणतीही वेब विनंती करणार नाही."
+    "source": "Velo Hydrogen services provide additional functionality, such as: extension downloads, native !bangs, filter list updates, and browser updates. When disabled, none of these features will work, but Velo Hydrogen will not make any web requests.",
+    "message": "Velo Hydrogen सेवा अतिरिक्त कार्यक्षमता प्रदान करतात, जसे की: विस्तार डाउनलोड, नेटिव्ह !bangs, फिल्टर सूची अद्यतने आणि ब्राउझर अद्यतने. अक्षम केल्यावर, यापैकी कोणतेही वैशिष्ट्य कार्य करणार नाही, परंतु Velo Hydrogen कोणतीही वेब विनंती करणार नाही."
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_SERVICES_BANGS_TITLE",
@@ -961,8 +961,8 @@
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_SERVICES_BANGS_DESC",
-    "source": "Helium will fetch a list of bangs that help you browse the Internet faster, such as !w or !gh. When disabled, bangs will not work.",
-    "message": "Helium अशा bangs ची सूची आणेल जी तुम्हाला इंटरनेट अधिक जलद ब्राउझ करण्यात मदत करतात, जसे की !w किंवा !gh. अक्षम केल्यावर, bangs कार्य करणार नाहीत."
+    "source": "Velo Hydrogen will fetch a list of bangs that help you browse the Internet faster, such as !w or !gh. When disabled, bangs will not work.",
+    "message": "Velo Hydrogen अशा bangs ची सूची आणेल जी तुम्हाला इंटरनेट अधिक जलद ब्राउझ करण्यात मदत करतात, जसे की !w किंवा !gh. अक्षम केल्यावर, bangs कार्य करणार नाहीत."
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_SERVICES_EXTENSIONS_TITLE",
@@ -971,8 +971,8 @@
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_SERVICES_EXTENSIONS_DESC",
-    "source": "When enabled, Helium will proxy extension downloads and updates to protect your privacy. When disabled, downloading and updating extensions will not work.",
-    "message": "सक्षम केल्यावर, तुमची गोपनीयता संरक्षित करण्यासाठी Helium विस्तार डाउनलोड आणि अद्यतने प्रॉक्सी करेल. अक्षम केल्यावर, विस्तार डाउनलोड आणि अद्यतनित करणे कार्य करणार नाही."
+    "source": "When enabled, Velo Hydrogen will proxy extension downloads and updates to protect your privacy. When disabled, downloading and updating extensions will not work.",
+    "message": "सक्षम केल्यावर, तुमची गोपनीयता संरक्षित करण्यासाठी Velo Hydrogen विस्तार डाउनलोड आणि अद्यतने प्रॉक्सी करेल. अक्षम केल्यावर, विस्तार डाउनलोड आणि अद्यतनित करणे कार्य करणार नाही."
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_SERVICES_UBLOCK_TITLE",
@@ -981,8 +981,8 @@
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_SERVICES_UBLOCK_DESC",
-    "source": "Helium will fetch fresh filter lists for uBlock Origin. All requests to lists are proxied to protect your privacy. When disabled, default filter lists will be loaded from local storage, which are only updated along with Helium. Optional filter lists will be requested without proxying.",
-    "message": "Helium uBlock Origin साठी नवीन फिल्टर सूची आणेल. तुमची गोपनीयता संरक्षित करण्यासाठी सूचींना केलेल्या सर्व विनंत्या प्रॉक्सी केल्या जातात. अक्षम केल्यावर, डीफॉल्ट फिल्टर सूची स्थानिक संचयनातून लोड केल्या जातील, ज्या फक्त Helium सोबतच अद्यतनित होतात. ऐच्छिक फिल्टर सूची प्रॉक्सीशिवाय विनंती केल्या जातील."
+    "source": "Velo Hydrogen will fetch fresh filter lists for uBlock Origin. All requests to lists are proxied to protect your privacy. When disabled, default filter lists will be loaded from local storage, which are only updated along with Helium. Optional filter lists will be requested without proxying.",
+    "message": "Velo Hydrogen uBlock Origin साठी नवीन फिल्टर सूची आणेल. तुमची गोपनीयता संरक्षित करण्यासाठी सूचींना केलेल्या सर्व विनंत्या प्रॉक्सी केल्या जातात. अक्षम केल्यावर, डीफॉल्ट फिल्टर सूची स्थानिक संचयनातून लोड केल्या जातील, ज्या फक्त Velo Hydrogen सोबतच अद्यतनित होतात. ऐच्छिक फिल्टर सूची प्रॉक्सीशिवाय विनंती केल्या जातील."
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_SERVICES_AUTOUPDATES_TITLE",
@@ -991,8 +991,8 @@
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_SERVICES_AUTOUPDATES_DESC",
-    "source": "Helium will automatically check for updates and install them. This includes browser and component updates. We recommend keeping this setting enabled to ensure you get the latest features and security updates.",
-    "message": "Helium आपोआप अद्यतनांसाठी तपासेल आणि ती स्थापित करेल. यात ब्राउझर आणि घटक अद्यतनांचा समावेश आहे. तुम्हाला नवीनतम वैशिष्ट्ये आणि सुरक्षा अद्यतने मिळावीत यासाठी आम्ही ही सेटिंग सक्षम ठेवण्याची शिफारस करतो."
+    "source": "Velo Hydrogen will automatically check for updates and install them. This includes browser and component updates. We recommend keeping this setting enabled to ensure you get the latest features and security updates.",
+    "message": "Velo Hydrogen आपोआप अद्यतनांसाठी तपासेल आणि ती स्थापित करेल. यात ब्राउझर आणि घटक अद्यतनांचा समावेश आहे. तुम्हाला नवीनतम वैशिष्ट्ये आणि सुरक्षा अद्यतने मिळावीत यासाठी आम्ही ही सेटिंग सक्षम ठेवण्याची शिफारस करतो."
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_SERVICES_AUTOUPDATES_TITLE_LINUX",
@@ -1001,8 +1001,8 @@
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_SERVICES_AUTOUPDATES_DESC_LINUX",
-    "source": "Helium will automatically check for component updates and install them. We recommend keeping this setting enabled. On Linux, browser updates are handled by your distro's package manager. Please check for Helium package updates at least every week.",
-    "message": "Helium आपोआप घटक अद्यतनांसाठी तपासेल आणि ती स्थापित करेल. आम्ही ही सेटिंग सक्षम ठेवण्याची शिफारस करतो. Linux वर, ब्राउझर अद्यतने तुमच्या डिस्ट्रोच्या पॅकेज व्यवस्थापकाद्वारे हाताळली जातात. कृपया किमान दर आठवड्याला Helium पॅकेज अद्यतनांसाठी तपासा."
+    "source": "Velo Hydrogen will automatically check for component updates and install them. We recommend keeping this setting enabled. On Linux, browser updates are handled by your distro's package manager. Please check for Velo Hydrogen package updates at least every week.",
+    "message": "Velo Hydrogen आपोआप घटक अद्यतनांसाठी तपासेल आणि ती स्थापित करेल. आम्ही ही सेटिंग सक्षम ठेवण्याची शिफारस करतो. Linux वर, ब्राउझर अद्यतने तुमच्या डिस्ट्रोच्या पॅकेज व्यवस्थापकाद्वारे हाताळली जातात. कृपया किमान दर आठवड्याला Velo Hydrogen पॅकेज अद्यतनांसाठी तपासा."
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_SERVICES_SPELLCHECK_TITLE",
@@ -1011,18 +1011,18 @@
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_SERVICES_SPELLCHECK_DESC",
-    "source": "Helium will fetch dictionary files used for spell checking when requested. When disabled, spell checking will not work.",
-    "message": "विनंती केल्यावर Helium शब्दलेखन तपासणीसाठी वापरल्या जाणाऱ्या शब्दकोश फाइल्स आणेल. अक्षम केल्यावर, शब्दलेखन तपासणी कार्य करणार नाही."
+    "source": "Velo Hydrogen will fetch dictionary files used for spell checking when requested. When disabled, spell checking will not work.",
+    "message": "विनंती केल्यावर Velo Hydrogen शब्दलेखन तपासणीसाठी वापरल्या जाणाऱ्या शब्दकोश फाइल्स आणेल. अक्षम केल्यावर, शब्दलेखन तपासणी कार्य करणार नाही."
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_SERVICES_INSTANCE_TITLE",
-    "source": "Use your own instance of Helium services",
-    "message": "Helium सेवांचे तुमचे स्वतःचे इन्स्टन्स वापरा"
+    "source": "Use your own instance of Velo Hydrogen services",
+    "message": "Velo Hydrogen सेवांचे तुमचे स्वतःचे इन्स्टन्स वापरा"
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_SERVICES_INSTANCE_DESC",
-    "source": "You can host your own instance of Helium services and use it in your browser instead of the pre-hosted server. If you have one, you can set it in Helium settings.",
-    "message": "तुम्ही Helium सेवांचे तुमचे स्वतःचे इन्स्टन्स होस्ट करू शकता आणि पूर्व-होस्ट केलेल्या सर्व्हरऐवजी तुमच्या ब्राउझरमध्ये ते वापरू शकता. तुमच्याकडे असल्यास, तुम्ही ते Helium सेटिंग्जमध्ये सेट करू शकता."
+    "source": "You can host your own instance of Velo Hydrogen services and use it in your browser instead of the pre-hosted server. If you have one, you can set it in Velo Hydrogen settings.",
+    "message": "तुम्ही Velo Hydrogen सेवांचे तुमचे स्वतःचे इन्स्टन्स होस्ट करू शकता आणि पूर्व-होस्ट केलेल्या सर्व्हरऐवजी तुमच्या ब्राउझरमध्ये ते वापरू शकता. तुमच्याकडे असल्यास, तुम्ही ते Velo Hydrogen सेटिंग्जमध्ये सेट करू शकता."
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_SEARCH_CATEGORIES_PRIVATE",
@@ -1042,7 +1042,7 @@
   {
     "name": "IDS_HELIUM_ONBOARDING_SEARCH_CATEGORIES_CUSTOM",
     "source": "A custom search engine. Its privacy wasn't verified by Helium.",
-    "message": "सानुकूल शोध इंजिन. त्याची गोपनीयता Helium ने सत्यापित केलेली नाही."
+    "message": "सानुकूल शोध इंजिन. त्याची गोपनीयता Velo Hydrogen ने सत्यापित केलेली नाही."
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_SEARCH_ENGINES_BING",
@@ -1056,18 +1056,18 @@
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_DEFAULT_BROWSER_TITLE",
-    "source": "Ready to switch to Helium?",
-    "message": "Helium वर स्विच करायला तयार आहात?"
+    "source": "Ready to switch to Velo Hydrogen?",
+    "message": "Velo Hydrogen वर स्विच करायला तयार आहात?"
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_DEFAULT_BROWSER_YES_DESC",
-    "source": "Make Helium my default browser.",
-    "message": "Helium ला माझा डीफॉल्ट ब्राउझर बनवा."
+    "source": "Make Velo Hydrogen my default browser.",
+    "message": "Velo Hydrogen ला माझा डीफॉल्ट ब्राउझर बनवा."
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_DEFAULT_BROWSER_NO_DESC",
-    "source": "Just trying Helium for now.",
-    "message": "आत्ता फक्त Helium वापरून पाहत आहे."
+    "source": "Just trying Velo Hydrogen for now.",
+    "message": "आत्ता फक्त Velo Hydrogen वापरून पाहत आहे."
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_PASSWORD_TITLE",
@@ -1096,8 +1096,8 @@
   },
   {
     "name": "IDS_SETTINGS_NOISE_LINK_DESCRIPTION",
-    "source": "Manage how Helium protects you against fingerprinting",
-    "message": "Helium तुमचे फिंगरप्रिंटिंगपासून संरक्षण कसे करते ते व्यवस्थापित करा"
+    "source": "Manage how Velo Hydrogen protects you against fingerprinting",
+    "message": "Velo Hydrogen तुमचे फिंगरप्रिंटिंगपासून संरक्षण कसे करते ते व्यवस्थापित करा"
   },
   {
     "name": "IDS_SETTINGS_NOISE_TOGGLE_DESCRIPTION",
@@ -1106,13 +1106,13 @@
   },
   {
     "name": "IDS_SETTINGS_NOISE_DESCRIPTION",
-    "source": "When fingerprinting protection is enabled, Helium adds noise to certain browser features to make it harder for sites to track and profile you. Each site sees consistent randomized information during your browsing session to reduce the chances of detection.",
-    "message": "फिंगरप्रिंटिंग संरक्षण सुरू असताना, साइट्सना तुमचा माग काढणे आणि प्रोफाइल तयार करणे अधिक कठीण व्हावे यासाठी Helium काही ब्राउझर वैशिष्ट्यांमध्ये नॉइज जोडते. ओळखले जाण्याची शक्यता कमी करण्यासाठी प्रत्येक साइटला तुमच्या ब्राउझिंग सत्रादरम्यान सुसंगत यादृच्छिक माहिती दिसते."
+    "source": "When fingerprinting protection is enabled, Velo Hydrogen adds noise to certain browser features to make it harder for sites to track and profile you. Each site sees consistent randomized information during your browsing session to reduce the chances of detection.",
+    "message": "फिंगरप्रिंटिंग संरक्षण सुरू असताना, साइट्सना तुमचा माग काढणे आणि प्रोफाइल तयार करणे अधिक कठीण व्हावे यासाठी Velo Hydrogen काही ब्राउझर वैशिष्ट्यांमध्ये नॉइज जोडते. ओळखले जाण्याची शक्यता कमी करण्यासाठी प्रत्येक साइटला तुमच्या ब्राउझिंग सत्रादरम्यान सुसंगत यादृच्छिक माहिती दिसते."
   },
   {
     "name": "IDS_SETTINGS_NOISE_DISCLAIMER",
-    "source": "Fingerprinting cannot be fully prevented, but Helium's analysis defenses make it harder to recover the original fingerprint.",
-    "message": "फिंगरप्रिंटिंग पूर्णपणे रोखता येत नाही, परंतु Helium चे विश्लेषण संरक्षण मूळ फिंगरप्रिंट परत मिळवणे अधिक कठीण करते."
+    "source": "Fingerprinting cannot be fully prevented, but Velo Hydrogen's analysis defenses make it harder to recover the original fingerprint.",
+    "message": "फिंगरप्रिंटिंग पूर्णपणे रोखता येत नाही, परंतु Velo Hydrogen चे विश्लेषण संरक्षण मूळ फिंगरप्रिंट परत मिळवणे अधिक कठीण करते."
   },
   {
     "name": "IDS_SETTINGS_NOISE_CUSTOM_DESCRIPTION",
@@ -1141,8 +1141,8 @@
   },
   {
     "name": "IDS_PAGE_INFO_HELIUM_NOISE_DESCRIPTION",
-    "source": "When fingerprinting protection is enabled, Helium adds noise to certain browser features to make it harder for sites to track and profile you.",
-    "message": "फिंगरप्रिंटिंग संरक्षण सुरू असताना, साइट्सना तुमचा माग काढणे आणि प्रोफाइल तयार करणे अधिक कठीण व्हावे यासाठी Helium काही ब्राउझर वैशिष्ट्यांमध्ये नॉइज जोडते."
+    "source": "When fingerprinting protection is enabled, Velo Hydrogen adds noise to certain browser features to make it harder for sites to track and profile you.",
+    "message": "फिंगरप्रिंटिंग संरक्षण सुरू असताना, साइट्सना तुमचा माग काढणे आणि प्रोफाइल तयार करणे अधिक कठीण व्हावे यासाठी Velo Hydrogen काही ब्राउझर वैशिष्ट्यांमध्ये नॉइज जोडते."
   },
   {
     "name": "IDS_PAGE_INFO_HELIUM_NOISE_BREAKAGE",
@@ -1151,8 +1151,8 @@
   },
   {
     "name": "IDS_PAGE_INFO_HELIUM_NOISE_GLOBALLY_DISABLED",
-    "source": "Fingerprinting protection is turned off in Helium settings.",
-    "message": "Helium सेटिंग्जमध्ये फिंगरप्रिंटिंग संरक्षण बंद केलेले आहे."
+    "source": "Fingerprinting protection is turned off in Velo Hydrogen settings.",
+    "message": "Velo Hydrogen सेटिंग्जमध्ये फिंगरप्रिंटिंग संरक्षण बंद केलेले आहे."
   },
   {
     "name": "IDS_PAGE_INFO_HELIUM_NOISE_SETTINGS_BUTTON",
@@ -1266,8 +1266,8 @@
   },
   {
     "name": "IDS_SETTINGS_NETWORK_AND_SECURITY_DESCRIPTION",
-    "source": "Manage how Helium connects to sites, what privacy signals are allowed, and more",
-    "message": "Helium साइटशी कसे कनेक्ट होते, कोणत्या गोपनीयता सिग्नलना परवानगी आहे आणि बरेच काही व्यवस्थापित करा"
+    "source": "Manage how Velo Hydrogen connects to sites, what privacy signals are allowed, and more",
+    "message": "Velo Hydrogen साइटशी कसे कनेक्ट होते, कोणत्या गोपनीयता सिग्नलना परवानगी आहे आणि बरेच काही व्यवस्थापित करा"
   },
   {
     "name": "IDS_SETTINGS_PRIVACY_SIGNALS_SECTION_TITLE",
@@ -1331,23 +1331,23 @@
   },
   {
     "name": "IDS_KEYCHAIN_STARTUP_ERROR",
-    "source": "Helium couldn't access the macOS Keychain. To protect your data, the browser will close. If prompted by macOS, allow access to Helium's encryption key. Quit any other copies of Helium, then reopen it.",
-    "message": "Helium ला macOS Keychain अ‍ॅक्सेस करता आले नाही. तुमचा डेटा सुरक्षित ठेवण्यासाठी ब्राउझर बंद होईल. macOS ने विचारल्यास, Helium च्या एन्क्रिप्शन कीचा अ‍ॅक्सेस द्या. Helium च्या इतर सर्व सुरू असलेल्या प्रती बंद करा, त्यानंतर ते पुन्हा उघडा."
+    "source": "Velo Hydrogen couldn't access the macOS Keychain. To protect your data, the browser will close. If prompted by macOS, allow access to Velo Hydrogen's encryption key. Quit any other copies of Velo Hydrogen, then reopen it.",
+    "message": "Velo Hydrogen ला macOS Keychain अ‍ॅक्सेस करता आले नाही. तुमचा डेटा सुरक्षित ठेवण्यासाठी ब्राउझर बंद होईल. macOS ने विचारल्यास, Velo Hydrogen च्या एन्क्रिप्शन कीचा अ‍ॅक्सेस द्या. Velo Hydrogen च्या इतर सर्व सुरू असलेल्या प्रती बंद करा, त्यानंतर ते पुन्हा उघडा."
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_WELCOME_BODY",
-    "source": "Configure Helium to match your taste and import data from other browsers. Make it feel like home or jump straight to browsing.",
-    "message": "तुमच्या आवडीनुसार Helium कॉन्फिगर करा आणि इतर ब्राउझरमधून डेटा इंपोर्ट करा. ते तुमच्या सोयीचे करून घ्या किंवा थेट ब्राउझिंग सुरू करा."
+    "source": "Configure Velo Hydrogen to match your taste and import data from other browsers. Make it feel like home or jump straight to browsing.",
+    "message": "तुमच्या आवडीनुसार Velo Hydrogen कॉन्फिगर करा आणि इतर ब्राउझरमधून डेटा इंपोर्ट करा. ते तुमच्या सोयीचे करून घ्या किंवा थेट ब्राउझिंग सुरू करा."
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_WELCOME_FOOTER",
-    "source": "If you use defaults, Helium services will be automatically enabled.",
-    "message": "तुम्ही डीफॉल्ट सेटिंग्ज वापरल्यास, Helium सेवा आपोआप सुरू होतील."
+    "source": "If you use defaults, Velo Hydrogen services will be automatically enabled.",
+    "message": "तुम्ही डीफॉल्ट सेटिंग्ज वापरल्यास, Velo Hydrogen सेवा आपोआप सुरू होतील."
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_FINISH_BODY",
     "source": "The setup is complete, thank you for choosing Helium. Time to enjoy the internet again.",
-    "message": "सेटअप पूर्ण झाले आहे, Helium निवडल्याबद्दल धन्यवाद. आता पुन्हा इंटरनेटचा आनंद घेण्याची वेळ आली आहे."
+    "message": "सेटअप पूर्ण झाले आहे, Velo Hydrogen निवडल्याबद्दल धन्यवाद. आता पुन्हा इंटरनेटचा आनंद घेण्याची वेळ आली आहे."
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_SEARCH_TITLE",
@@ -1361,13 +1361,13 @@
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_DEFAULT_BROWSER_SUBTITLE",
-    "source": "Better privacy, speed, and comfort. All in one click. Wanna make links open in Helium by default?",
-    "message": "अधिक चांगली गोपनीयता, वेग आणि सोय. सर्व काही एका क्लिकमध्ये. लिंक्स डीफॉल्टनुसार Helium मध्ये उघडाव्यात असे वाटते का?"
+    "source": "Better privacy, speed, and comfort. All in one click. Wanna make links open in Velo Hydrogen by default?",
+    "message": "अधिक चांगली गोपनीयता, वेग आणि सोय. सर्व काही एका क्लिकमध्ये. लिंक्स डीफॉल्टनुसार Velo Hydrogen मध्ये उघडाव्यात असे वाटते का?"
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_PASSWORD_SUBTITLE",
-    "source": "Helium doesn't have a built-in password manager. Would you like to install one from the Web Store?",
-    "message": "Helium मध्ये अंगभूत पासवर्ड व्यवस्थापक नाही. तुम्हाला Web Store मधून एखादा इंस्टॉल करायचा आहे का?"
+    "source": "Velo Hydrogen doesn't have a built-in password manager. Would you like to install one from the Web Store?",
+    "message": "Velo Hydrogen मध्ये अंगभूत पासवर्ड व्यवस्थापक नाही. तुम्हाला Web Store मधून एखादा इंस्टॉल करायचा आहे का?"
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_PASSWORD_MANAGERS_PROTON_PASS",
@@ -1381,8 +1381,8 @@
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_PASSWORD_MANAGERS_ONE_PASSWORD",
-    "source": "Popular, paid, and closed-source password manager. Offers data storage in Europe or US. May not work correctly with Helium without extra configuration.",
-    "message": "लोकप्रिय, सशुल्क आणि क्लोज्ड-सोर्स पासवर्ड व्यवस्थापक. युरोप किंवा अमेरिकेत डेटा संचयित करण्याची सोय देतो. अतिरिक्त कॉन्फिगरेशनशिवाय Helium सोबत योग्यरीत्या काम करेलच असे नाही."
+    "source": "Popular, paid, and closed-source password manager. Offers data storage in Europe or US. May not work correctly with Velo Hydrogen without extra configuration.",
+    "message": "लोकप्रिय, सशुल्क आणि क्लोज्ड-सोर्स पासवर्ड व्यवस्थापक. युरोप किंवा अमेरिकेत डेटा संचयित करण्याची सोय देतो. अतिरिक्त कॉन्फिगरेशनशिवाय Velo Hydrogen सोबत योग्यरीत्या काम करेलच असे नाही."
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_PASSWORD_MANAGERS_ICLOUD_PASSWORDS",

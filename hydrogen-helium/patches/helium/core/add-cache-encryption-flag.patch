@@ -22,7 +22,7 @@
 +     "Encrypts the HTTP cache on disk via a key stored by the operating "
 +     "system. On Linux, falls back to a plain key if no secure keystore is "
 +     "available. Beware, toggling this feature will clear the cache. "
-+     "Helium flag, Chromium feature.",
++     "Velo Hydrogen flag, Chromium feature.",
 +     kOsAll,
 +     SINGLE_VALUE_TYPE(helium::kEnableCacheEncryptionCommandLine)},
 +#endif

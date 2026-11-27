@@ -171,8 +171,8 @@
 +          // {
 +          //   2,
 +          //   "Push notifications are now available. When a website you've "
-+          //   "allowed to send notifications subscribes to them, Helium "
-+          //   "keeps a connection to the Helium push server to receive them."
++          //   "allowed to send notifications subscribes to them, Velo Hydrogen "
++          //   "keeps a connection to the Velo Hydrogen push server to receive them."
 +          // }
        });
  
@@ -365,7 +365,7 @@
 +constexpr net::NetworkTrafficAnnotationTag kTrafficAnnotation =
 +    net::DefineNetworkTrafficAnnotation("helium_web_push", R"(
 +        semantics {
-+          sender: "Helium Web Push"
++          sender: "Velo Hydrogen Web Push"
 +          description:
 +            "Keeps a WebSocket connection to an autopush-compatible push "
 +            "server, which delivers end-to-end encrypted push messages to "
@@ -379,13 +379,13 @@
 +            "application server key when subscribing."
 +          destination: OTHER
 +          destination_other:
-+            "The Helium push server, or a push server chosen by the user."
++            "The Velo Hydrogen push server, or a push server chosen by the user."
 +        }
 +        policy {
 +          cookies_allowed: NO
 +          setting:
 +            "Can be disabled in Settings > Privacy and security > "
-+            "Helium services."
++            "Velo Hydrogen services."
 +          policy_exception_justification: "Not implemented."
 +        })");
 +

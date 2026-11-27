@@ -148,7 +148,7 @@
            Please check with your network administrator to make sure that the firewall is not blocking downloads from Google servers.
          </message>
 +        <message name="IDS_SETTINGS_LANGUAGES_DICTIONARY_DOWNLOAD_FAILED_HELP_HELIUM" desc="Error message when spell dictionary download fails more than once possibly due to a network policy or configuration.">
-+          Please check that Helium services are enabled (including spell check downloads) and make sure that the firewall is not blocking downloads from Helium servers.
++          Please check that Velo Hydrogen services are enabled (including spell check downloads) and make sure that the firewall is not blocking downloads from Velo Hydrogen servers.
 +        </message>
        </if>
      </if>
@@ -161,7 +161,7 @@
 +      Allow downloading dictionary files for spell checking
 +    </message>
 +    <message name="IDS_SETTINGS_HELIUM_SERVICES_SPELLCHECK_TOGGLE_DESCRIPTION" desc="Description of the for enabling/disabling of downloading spellcheck files">
-+      Helium will fetch dictionary files used for spell checking when requested. When disabled, spell checking will not work.
++      Velo Hydrogen will fetch dictionary files used for spell checking when requested. When disabled, spell checking will not work.
 +    </message>
      <message name="IDS_SETTINGS_HELIUM_SERVICES_OVERRIDE" desc="Text input for overriding the Helium services server">
        Use your own instance of Helium services
