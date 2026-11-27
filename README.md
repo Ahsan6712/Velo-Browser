@@ -1,8 +1,8 @@
-# Velo Browser (`v1.0.0-Alpha 2`)
+# Velo Browser (`v1.0.0-Alpha 4`)
 
 **Velo** is a high-speed, distraction-free macOS browser built for pros by **NOS Creative**—combining a 10-module zero-dependency **Rust Fast Engine** (`zen_fast_engine`), native Liquid Glass styling, Chrome-style & Grid Tab Groups, and tuned Gecko performance.
 
-## What's New in `v1.0.0-Alpha 2`
+## What's New in `v1.0.0-Alpha 4`
 
 Major browser hot paths have been rewritten from JavaScript into safe, zero-dependency **Rust** (`libzen_fast_engine.dylib` via in-process arm64 C-ABI FFI + `zen_fast_engine.wasm`):
 
