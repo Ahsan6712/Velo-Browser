@@ -415,7 +415,11 @@ class ZenHydrogenController {
     };
 
     const wasEnabled = Services.prefs.getBoolPref("zen.hydrogen.enabled", false);
-    const curEngine = Services.prefs.getStringPref("zen.hydrogen.engine", "gecko");
+    const curEngine = Services.prefs.getStringPref(
+      "zen.hydrogen.engine",
+      wasEnabled ? "chromium" : "gecko"
+    );
+    const isHydrogenActive = wasEnabled || curEngine === "chromium";
     const detected = this.detectChromiumBinary();
 
     const overlay = h("div", { id: "velo-hydrogen-setup-overlay" });
@@ -426,17 +430,22 @@ class ZenHydrogenController {
       "aria-labelledby": "velo-hs-title",
     });
 
+    const headerBadge = h("span", {
+      id: "velo-hs-active-badge",
+      class: "velo-hs-badge",
+      text: isHydrogenActive
+        ? "Active: Hydrogen Mode (Chromium Engine)"
+        : "Active: Normal Mode (Gecko Engine)",
+    });
+
     const header = h("div", { class: "velo-hs-header" }, [
       h("div", { class: "velo-hs-title-wrap" }, [
-        h("h2", { id: "velo-hs-title", text: "Velo Hydrogen Mode Setup" }),
-        h("span", {
-          class: "velo-hs-badge",
-          text: "Helium-Powered · Setup Menu",
-        }),
+        h("h2", { id: "velo-hs-title", text: "Velo Engine & Mode Setup" }),
+        headerBadge,
       ]),
       h("p", {
         class: "velo-hs-subtitle",
-        text: "Configure Velo's ultra-light Helium-inspired browser mode (with Favorites, Pinned Tabs, and Spaces) or launch the dual-engine Chromium Helium build.",
+        text: "Normal Mode runs on Mozilla Gecko. Hydrogen Mode runs on the Helium-powered Chromium engine (with Velo branding, Favorites, Pinned Tabs & Spaces).",
       }),
     ]);
 
@@ -447,19 +456,19 @@ class ZenHydrogenController {
     });
 
     const engineSection = h("div", { class: "velo-hs-section" }, [
-      h("div", { class: "velo-hs-section-title", text: "Execution Engine" }),
+      h("div", { class: "velo-hs-section-title", text: "Browser Mode & Engine" }),
       h("div", { class: "velo-hs-engine-grid" }, [
         h("label", { class: "velo-hs-engine-card" }, [
           h("input", {
             type: "radio",
             name: "velo-hs-engine",
             value: "gecko",
-            checked: curEngine !== "chromium",
+            checked: !isHydrogenActive,
           }),
           h("div", { class: "velo-hs-engine-copy" }, [
-            h("strong", { text: "Built-in Velo Hydrogen (Gecko-Helium)" }),
+            h("strong", { text: "Normal Mode — Gecko Engine" }),
             h("span", {
-              text: "Skips 7 heavy optional Zen modules (~220 KB), applies Helium Indigo palette & minimal layout, keeps Favorites, Pinned Tabs & Spaces.",
+              text: "Mozilla Gecko engine with Liquid Glass, 10-module Rust Fast Engine, Spaces, Favorites, and Pinned Tabs.",
             }),
           ]),
         ]),
@@ -468,14 +477,14 @@ class ZenHydrogenController {
             type: "radio",
             name: "velo-hs-engine",
             value: "chromium",
-            checked: curEngine === "chromium",
+            checked: isHydrogenActive,
           }),
           h("div", { class: "velo-hs-engine-copy" }, [
-            h("strong", { text: "Velo Hydrogen Chromium Engine (Dual-Engine)" }),
+            h("strong", { text: "Hydrogen Mode — Chromium Engine (Helium)" }),
             h("span", {
               text: detected.found
-                ? `Detected: ${detected.path}`
-                : "Not installed yet — build from hydrogen-helium/scripts/build-velo-hydrogen.sh or specify .app path below.",
+                ? `Chromium binary detected: ${detected.path}`
+                : "Chromium engine (Helium) — build via hydrogen-helium/scripts/build-velo-hydrogen.sh or select .app path below (uses ultra-light Gecko-Helium fallback until installed).",
             }),
           ]),
         ]),
@@ -492,7 +501,7 @@ class ZenHydrogenController {
           id: "velo-hs-launch-chromium",
           type: "button",
           class: "velo-hs-btn",
-          text: "Launch Chromium Engine",
+          text: "Launch Chromium",
         }),
       ]),
     ]);
@@ -512,7 +521,6 @@ class ZenHydrogenController {
 
     const optionsSection = h("div", { class: "velo-hs-section" }, [
       h("div", { class: "velo-hs-section-title", text: "Hydrogen Options" }),
-      makeToggle("zen.hydrogen.enabled", "Enable Velo Hydrogen Mode", false),
       makeToggle("zen.tabs.horizontal-mode", "Horizontal Tabs (Top Bar)", false),
       makeToggle("zen.hydrogen.centered-urlbar", "Centered Minimal URL Bar", true),
       makeToggle(
@@ -582,27 +590,44 @@ class ZenHydrogenController {
     saveBtn.addEventListener("click", () => {
       const selectedEngine =
         dialog.querySelector('input[name="velo-hs-engine"]:checked')?.value || "gecko";
+      const nowEnabled = selectedEngine === "chromium";
       const pathVal = dialog.querySelector("#velo-hs-chromium-path")?.value?.trim() || "";
       Services.prefs.setStringPref("zen.hydrogen.engine", selectedEngine);
       Services.prefs.setStringPref("zen.hydrogen.chromium-app-path", pathVal);
+      Services.prefs.setBoolPref("zen.hydrogen.enabled", nowEnabled);
 
       for (const cb of dialog.querySelectorAll("input[data-pref]")) {
         const pref = cb.getAttribute("data-pref");
         Services.prefs.setBoolPref(pref, Boolean(cb.checked));
       }
 
-      const nowEnabled = Services.prefs.getBoolPref("zen.hydrogen.enabled", false);
+      headerBadge.textContent = nowEnabled
+        ? "Active: Hydrogen Mode (Chromium Engine)"
+        : "Active: Normal Mode (Gecko Engine)";
+
       window.gZenControlPanel?.syncRootAttributes?.();
       this.#syncAttributes();
 
-      if (selectedEngine === "chromium") {
-        this.launchChromiumEngine();
+      let launched = false;
+      if (nowEnabled) {
+        const latestDetected = this.detectChromiumBinary();
+        if (latestDetected.found) {
+          launched = this.launchChromiumEngine();
+        }
       }
 
-      if (nowEnabled !== wasEnabled) {
-        statusBanner.textContent = nowEnabled
-          ? "Hydrogen Mode applied. Restart Velo once to also skip the 7 optional startup modules (~220 KB)."
-          : "Hydrogen Mode disabled & prefs restored. Restart Velo if you want all optional modules reloaded.";
+      if (launched) {
+        closeModal();
+      } else if (nowEnabled !== wasEnabled || nowEnabled) {
+        if (nowEnabled) {
+          const latestDetected = this.detectChromiumBinary();
+          statusBanner.textContent = latestDetected.found
+            ? `Switched to Hydrogen Mode (Chromium Engine: ${latestDetected.path}).`
+            : "Switched to Hydrogen Mode (Chromium Engine). No Chromium .app binary found yet — build via hydrogen-helium/scripts/build-velo-hydrogen.sh; using ultra-light Gecko-Helium mode meanwhile.";
+        } else {
+          statusBanner.textContent =
+            "Switched to Normal Mode (Gecko Engine) & restored prior prefs.";
+        }
         statusBanner.classList.add("visible");
         saveBtn.textContent = "Done";
         saveBtn.onclick = closeModal;
