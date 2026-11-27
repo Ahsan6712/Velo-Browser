@@ -119,6 +119,9 @@ class ZenStartup {
       );
       const tabOrient = isHorizontalTabs ? "horizontal" : "vertical";
       document
+        .getElementById("tabbrowser-tabs")
+        ?.setAttribute("orient", tabOrient);
+      document
         .getElementById("tabbrowser-arrowscrollbox")
         ?.setAttribute("orient", tabOrient);
       for (const wsBox of document.querySelectorAll(".workspace-arrowscrollbox")) {
@@ -575,6 +578,9 @@ class ZenStartup {
         docEl.removeAttribute("zen-horizontal-tabs");
       }
       const nextOrient = horizontalTabs ? "horizontal" : "vertical";
+      document
+        .getElementById("tabbrowser-tabs")
+        ?.setAttribute("orient", nextOrient);
       document
         .getElementById("tabbrowser-arrowscrollbox")
         ?.setAttribute("orient", nextOrient);
