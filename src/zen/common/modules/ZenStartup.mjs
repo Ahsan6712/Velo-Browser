@@ -142,8 +142,7 @@ class ZenStartup {
     });
   }
 
-  async checkForManualUpdates(force = false, mockRelease = null) {
-    const CURRENT_TAG = "v1.0.0-Alpha.3";
+  async checkForManualUpdates(force = false, mockData = null) {
     try {
       const nowSec = Math.floor(Date.now() / 1000);
       const lastCheck = Services.prefs.getIntPref("zen.updates.last-check", 0);
@@ -152,35 +151,60 @@ class ZenStartup {
       }
       Services.prefs.setIntPref("zen.updates.last-check", nowSec);
 
-      let latest = mockRelease;
-      if (!latest) {
-        const resp = await fetch(
-          "https://api.github.com/repos/Ahsan6712/Velo-Browser/releases?per_page=3",
-          { headers: { Accept: "application/vnd.github+json" } }
-        );
-        if (!resp.ok) {
-          return null;
+      const curZen = Services.appinfo.version || "1.23.4b";
+      const curFf = AppConstants.ZEN_FIREFOX_VERSION || "158.0.1";
+
+      let zenLatest = mockData?.zen || null;
+      let ffLatest = mockData?.firefox || null;
+
+      if (!mockData) {
+        const [zenResp, ffResp] = await Promise.allSettled([
+          fetch("https://api.github.com/repos/zen-browser/desktop/releases/latest", {
+            headers: { Accept: "application/vnd.github+json" },
+          }),
+          fetch("https://product-details.mozilla.org/1.0/firefox_versions.json"),
+        ]);
+        if (zenResp.status === "fulfilled" && zenResp.value.ok) {
+          const z = await zenResp.value.json();
+          if (z?.tag_name) {
+            zenLatest = {
+              version: z.tag_name.replace(/^v/i, ""),
+              url: z.html_url || "https://github.com/zen-browser/desktop/releases",
+            };
+          }
         }
-        const releases = await resp.json();
-        latest = Array.isArray(releases)
-          ? releases.find(r => !r.draft && r.tag_name)
-          : null;
+        if (ffResp.status === "fulfilled" && ffResp.value.ok) {
+          const f = await ffResp.value.json();
+          if (f?.LATEST_FIREFOX_VERSION) {
+            ffLatest = {
+              version: f.LATEST_FIREFOX_VERSION,
+              url: `https://www.mozilla.org/en-US/firefox/${f.LATEST_FIREFOX_VERSION}/releasenotes/`,
+            };
+          }
+        }
       }
-      if (!latest?.tag_name || latest.tag_name === CURRENT_TAG) {
+
+      const updates = [];
+      if (zenLatest?.version && Services.vc.compare(zenLatest.version, curZen) > 0) {
+        updates.push({ label: `Zen ${zenLatest.version}`, url: zenLatest.url });
+      }
+      if (ffLatest?.version && Services.vc.compare(ffLatest.version, curFf) > 0) {
+        updates.push({ label: `Firefox ${ffLatest.version}`, url: ffLatest.url });
+      }
+      if (!updates.length) {
         return null;
       }
+
+      const key = updates.map(u => u.label).join(" + ");
       const dismissed = Services.prefs.getStringPref(
         "zen.updates.dismissed-tag",
         ""
       );
-      if (!force && dismissed === latest.tag_name) {
+      if (!force && dismissed === key) {
         return null;
       }
-      this.#showManualUpdatePopup(
-        latest.tag_name,
-        latest.html_url || "https://github.com/Ahsan6712/Velo-Browser/releases"
-      );
-      return latest.tag_name;
+      this.#showManualUpdatePopup(key, updates[0].url);
+      return key;
     } catch {
       return null;
     }
@@ -217,7 +241,7 @@ class ZenStartup {
     const downloadBtn = h("button", {
       type: "button",
       id: "velo-update-download-btn",
-      text: "Download Update",
+      text: "View Release",
       style:
         "padding:6px 12px;border-radius:8px;border:none;background:#38bdf8;color:#081018;font-weight:600;font-size:12px;cursor:pointer;",
     });
@@ -246,15 +270,15 @@ class ZenStartup {
       "div",
       {
         style:
-          "padding:14px 16px;min-width:260px;max-width:320px;display:flex;flex-direction:column;gap:8px;font-family:system-ui,-apple-system,sans-serif;",
+          "padding:14px 16px;min-width:260px;max-width:340px;display:flex;flex-direction:column;gap:8px;font-family:system-ui,-apple-system,sans-serif;",
       },
       [
         h("div", {
-          text: `Velo Update Available (${tag})`,
+          text: `Upstream Update: ${tag}`,
           style: "font-weight:700;font-size:13px;",
         }),
         h("div", {
-          text: "A new release is ready. Download manually to update without overwriting your Velo setup.",
+          text: "A newer Zen or Firefox base release is available. Review and update manually when ready.",
           style: "font-size:12px;opacity:0.82;line-height:1.4;",
         }),
         h(
