@@ -136,7 +136,146 @@ class ZenStartup {
       setTimeout(() => {
         ensureWasmReady();
       }, 600);
+      setTimeout(() => {
+        this.checkForManualUpdates(false);
+      }, 4000);
     });
+  }
+
+  async checkForManualUpdates(force = false, mockRelease = null) {
+    const CURRENT_TAG = "v1.0.0-Alpha.3";
+    try {
+      const nowSec = Math.floor(Date.now() / 1000);
+      const lastCheck = Services.prefs.getIntPref("zen.updates.last-check", 0);
+      if (!force && nowSec - lastCheck < 86400) {
+        return null;
+      }
+      Services.prefs.setIntPref("zen.updates.last-check", nowSec);
+
+      let latest = mockRelease;
+      if (!latest) {
+        const resp = await fetch(
+          "https://api.github.com/repos/Ahsan6712/Velo-Browser/releases?per_page=3",
+          { headers: { Accept: "application/vnd.github+json" } }
+        );
+        if (!resp.ok) {
+          return null;
+        }
+        const releases = await resp.json();
+        latest = Array.isArray(releases)
+          ? releases.find(r => !r.draft && r.tag_name)
+          : null;
+      }
+      if (!latest?.tag_name || latest.tag_name === CURRENT_TAG) {
+        return null;
+      }
+      const dismissed = Services.prefs.getStringPref(
+        "zen.updates.dismissed-tag",
+        ""
+      );
+      if (!force && dismissed === latest.tag_name) {
+        return null;
+      }
+      this.#showManualUpdatePopup(
+        latest.tag_name,
+        latest.html_url || "https://github.com/Ahsan6712/Velo-Browser/releases"
+      );
+      return latest.tag_name;
+    } catch {
+      return null;
+    }
+  }
+
+  #showManualUpdatePopup(tag, releaseUrl) {
+    document.getElementById("velo-update-popup")?.remove();
+    const HTML_NS = "http://www.w3.org/1999/xhtml";
+    const h = (tagName, attrs = {}, children = []) => {
+      const node = document.createElementNS(HTML_NS, tagName);
+      for (const [k, v] of Object.entries(attrs)) {
+        if (k === "text") {
+          node.textContent = v;
+        } else if (k === "style") {
+          node.setAttribute("style", v);
+        } else {
+          node.setAttribute(k, v);
+        }
+      }
+      for (const child of children) {
+        if (child) {
+          node.appendChild(child);
+        }
+      }
+      return node;
+    };
+
+    const popup = document.createXULElement("panel");
+    popup.id = "velo-update-popup";
+    popup.setAttribute("nonnative", "");
+    popup.setAttribute("type", "arrow");
+    popup.setAttribute("level", "top");
+
+    const downloadBtn = h("button", {
+      type: "button",
+      id: "velo-update-download-btn",
+      text: "Download Update",
+      style:
+        "padding:6px 12px;border-radius:8px;border:none;background:#38bdf8;color:#081018;font-weight:600;font-size:12px;cursor:pointer;",
+    });
+    downloadBtn.addEventListener("click", () => {
+      popup.hidePopup();
+      if (typeof window.openTrustedLinkIn === "function") {
+        window.openTrustedLinkIn(releaseUrl, "tab");
+      } else {
+        window.switchToTabHavingURI?.(releaseUrl, true);
+      }
+    });
+
+    const laterBtn = h("button", {
+      type: "button",
+      id: "velo-update-later-btn",
+      text: "Later",
+      style:
+        "padding:6px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.16);background:transparent;color:inherit;font-size:12px;cursor:pointer;",
+    });
+    laterBtn.addEventListener("click", () => {
+      Services.prefs.setStringPref("zen.updates.dismissed-tag", tag);
+      popup.hidePopup();
+    });
+
+    const box = h(
+      "div",
+      {
+        style:
+          "padding:14px 16px;min-width:260px;max-width:320px;display:flex;flex-direction:column;gap:8px;font-family:system-ui,-apple-system,sans-serif;",
+      },
+      [
+        h("div", {
+          text: `Velo Update Available (${tag})`,
+          style: "font-weight:700;font-size:13px;",
+        }),
+        h("div", {
+          text: "A new release is ready. Download manually to update without overwriting your Velo setup.",
+          style: "font-size:12px;opacity:0.82;line-height:1.4;",
+        }),
+        h(
+          "div",
+          {
+            style: "display:flex;gap:8px;justify-content:flex-end;margin-top:4px;",
+          },
+          [laterBtn, downloadBtn]
+        ),
+      ]
+    );
+
+    popup.appendChild(box);
+    const host =
+      document.getElementById("mainPopupSet") || document.documentElement;
+    host.appendChild(popup);
+    const anchor =
+      document.getElementById("zen-control-panel-button") ||
+      document.getElementById("zen-sidebar-foot-buttons") ||
+      window.gNavToolbox;
+    popup.openPopup(anchor, "before_start", 0, 0, false, false);
   }
 
   #ensureOrganizeTabsButtonInFooter() {
