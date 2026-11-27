@@ -1086,3 +1086,345 @@ zen-folder > .tab-group-container {
 .zen-cp-mini-btn:hover {
   background: light-dark(rgba(0, 0, 0, 0.1), rgba(255, 255, 255, 0.14));
 }
+
+/* ============================================================================
+ * Velo Alpha 6 — Hydrogen Mode (Helium-Inspired Zero-Bloat Flat Minimalism)
+ * ============================================================================ */
+:root[zen-hydrogen-mode="true"] {
+  --zen-element-separation: 0px !important;
+  --zen-border-radius: 0px !important;
+  --zen-webview-border-radius: 0px !important;
+  --zen-toolbar-height: 34px !important;
+  --zen-main-browser-background: light-dark(#f4f5f7, #111215) !important;
+  --zen-main-browser-background-toolbar: light-dark(#f4f5f7, #111215) !important;
+  --toolbar-bgcolor: light-dark(#f4f5f7, #111215) !important;
+  --lwt-accent-color: light-dark(#f4f5f7, #111215) !important;
+  --tab-selected-bgcolor: light-dark(#ffffff, #1e2026) !important;
+}
+
+:root[zen-hydrogen-mode="true"] *,
+:root[zen-hydrogen-mode="true"] *::before,
+:root[zen-hydrogen-mode="true"] *::after {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  transition: none !important;
+  animation: none !important;
+}
+
+:root[zen-hydrogen-mode="true"] .zen-browser-grain,
+:root[zen-hydrogen-mode="true"] #zen-browser-background::before,
+:root[zen-hydrogen-mode="true"] #zen-browser-background::after {
+  display: none !important;
+  opacity: 0 !important;
+  background-image: none !important;
+}
+
+:root[zen-hydrogen-mode="true"] #navigator-toolbox,
+:root[zen-hydrogen-mode="true"] #nav-bar,
+:root[zen-hydrogen-mode="true"] #PersonalToolbar,
+:root[zen-hydrogen-mode="true"] #zen-appcontent-navbar-container,
+:root[zen-hydrogen-mode="true"] #zen-main-app-wrapper {
+  background-image: none !important;
+  background-color: light-dark(#f4f5f7, #111215) !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+
+:root[zen-hydrogen-mode="true"] #nav-bar {
+  min-height: 34px !important;
+  padding-block: 2px !important;
+  border-bottom: 1px solid light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.08)) !important;
+}
+
+:root[zen-hydrogen-mode="true"] #urlbar-background {
+  background: light-dark(#ffffff, #1a1c21) !important;
+  border: 1px solid light-dark(rgba(0, 0, 0, 0.1), rgba(255, 255, 255, 0.1)) !important;
+  box-shadow: none !important;
+  border-radius: 6px !important;
+}
+
+:root[zen-hydrogen-mode="true"] #tabbrowser-tabpanels,
+:root[zen-hydrogen-mode="true"] .browserStack,
+:root[zen-hydrogen-mode="true"] .browserContainer {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  margin: 0 !important;
+}
+
+:root[zen-hydrogen-mode="true"] .tabbrowser-tab .tab-background {
+  background-image: none !important;
+  box-shadow: none !important;
+  border-radius: 6px !important;
+}
+
+:root[zen-hydrogen-mode="true"] .tabbrowser-tab[selected] .tab-background {
+  background-color: light-dark(#ffffff, #1e2026) !important;
+  border: 1px solid light-dark(rgba(0, 0, 0, 0.1), rgba(255, 255, 255, 0.11)) !important;
+}
+
+:root[zen-hydrogen-mode="true"] #zen-control-panel::part(content),
+:root[zen-hydrogen-mode="true"] .zen-cp-container {
+  background: light-dark(#f8f9fb, #16181d) !important;
+  border: 1px solid light-dark(rgba(0, 0, 0, 0.12), rgba(255, 255, 255, 0.12)) !important;
+  box-shadow: none !important;
+}
+
+/* ============================================================================
+ * Velo Alpha 6 — Horizontal Tabs Mode (Sleek Top Tab Strip)
+ * ============================================================================ */
+:root[zen-horizontal-tabs="true"] #browser {
+  flex-direction: column !important;
+}
+
+:root[zen-horizontal-tabs="true"] #zen-sidebar-splitter {
+  display: none !important;
+}
+
+:root[zen-horizontal-tabs="true"] #navigator-toolbox {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  order: -1 !important;
+  width: 100% !important;
+  min-width: 100% !important;
+  max-width: 100% !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  max-height: 38px !important;
+  padding: 0 8px !important;
+  margin: 0 !important;
+  border-right: none !important;
+  border-left: none !important;
+  border-bottom: 1px solid light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.09)) !important;
+  z-index: 10 !important;
+}
+
+:root[zen-horizontal-tabs="true"] #toolbar-menubar {
+  display: none !important;
+}
+
+:root[zen-horizontal-tabs="true"] #TabsToolbar {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  max-height: 38px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  gap: 4px !important;
+}
+
+:root[zen-horizontal-tabs="true"] #TabsToolbar-customization-target {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  flex: 1 1 auto !important;
+  width: auto !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  gap: 4px !important;
+}
+
+:root[zen-horizontal-tabs="true"] #zen-sidebar-top-buttons {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  flex: 0 0 auto !important;
+  width: auto !important;
+  min-width: 68px !important;
+  height: 100% !important;
+  padding: 0 4px 0 0 !important;
+  margin: 0 !important;
+  gap: 2px !important;
+}
+
+:root[zen-horizontal-tabs="true"] #tabbrowser-tabs {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  flex: 1 1 auto !important;
+  width: auto !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+}
+
+:root[zen-horizontal-tabs="true"] #zen-essentials {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  flex: 0 0 auto !important;
+  width: auto !important;
+  height: 100% !important;
+  gap: 3px !important;
+  padding: 0 4px 0 0 !important;
+  margin: 0 !important;
+}
+
+:root[zen-horizontal-tabs="true"] #zen-essentials:empty {
+  display: none !important;
+}
+
+:root[zen-horizontal-tabs="true"] #zen-tabs-wrapper {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+}
+
+:root[zen-horizontal-tabs="true"] #tabbrowser-arrowscrollbox {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  scrollbar-width: none !important;
+}
+
+:root[zen-horizontal-tabs="true"] zen-workspace:not([active="true"]) {
+  display: none !important;
+}
+
+:root[zen-horizontal-tabs="true"] zen-workspace[active="true"] {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  flex: 1 1 auto !important;
+  width: auto !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  gap: 4px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+:root[zen-horizontal-tabs="true"] zen-workspace[active="true"] .zen-current-workspace-indicator,
+:root[zen-horizontal-tabs="true"] #vertical-pinned-tabs-splitter {
+  display: none !important;
+}
+
+:root[zen-horizontal-tabs="true"] zen-workspace[active="true"] .workspace-arrowscrollbox {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  scrollbar-width: none !important;
+}
+
+:root[zen-horizontal-tabs="true"] .zen-workspace-pinned-tabs-section,
+:root[zen-horizontal-tabs="true"] .zen-workspace-normal-tabs-section,
+:root[zen-horizontal-tabs="true"] .zen-workspace-tabs-section {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  width: auto !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  gap: 3px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+:root[zen-horizontal-tabs="true"] .pinned-tabs-container-separator {
+  width: 1px !important;
+  min-width: 1px !important;
+  height: 18px !important;
+  min-height: 18px !important;
+  margin: 0 4px !important;
+}
+
+:root[zen-horizontal-tabs="true"] .tabbrowser-tab {
+  flex: 0 1 180px !important;
+  min-width: 108px !important;
+  max-width: 210px !important;
+  width: auto !important;
+  height: 28px !important;
+  min-height: 28px !important;
+  max-height: 28px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+:root[zen-horizontal-tabs="true"] .tabbrowser-tab[pinned],
+:root[zen-horizontal-tabs="true"] .tabbrowser-tab[zen-essential],
+:root[zen-horizontal-tabs="true"] .tabbrowser-tab[zen-favorite] {
+  flex: 0 0 30px !important;
+  min-width: 30px !important;
+  max-width: 30px !important;
+  width: 30px !important;
+  height: 28px !important;
+  justify-content: center !important;
+}
+
+:root[zen-horizontal-tabs="true"] .tabbrowser-tab[pinned] .tab-label-container,
+:root[zen-horizontal-tabs="true"] .tabbrowser-tab[pinned] .tab-close-button,
+:root[zen-horizontal-tabs="true"] .tabbrowser-tab[zen-essential] .tab-label-container,
+:root[zen-horizontal-tabs="true"] .tabbrowser-tab[zen-essential] .tab-close-button,
+:root[zen-horizontal-tabs="true"] .tabbrowser-tab[zen-favorite] .tab-label-container,
+:root[zen-horizontal-tabs="true"] .tabbrowser-tab[zen-favorite] .tab-close-button {
+  display: none !important;
+}
+
+:root[zen-horizontal-tabs="true"] tab-group {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  flex: 0 0 auto !important;
+  width: auto !important;
+  height: 30px !important;
+  gap: 2px !important;
+  margin: 0 3px !important;
+  padding: 0 3px !important;
+}
+
+:root[zen-horizontal-tabs="true"] tab-group .tab-group-label-container {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  margin: 0 2px 0 0 !important;
+}
+
+:root[zen-horizontal-tabs="true"] tab-group[collapsed] > .tabbrowser-tab,
+:root[zen-horizontal-tabs="true"] tab-group[collapsed] .tab-group-container {
+  display: none !important;
+}
+
+:root[zen-horizontal-tabs="true"] #zen-sidebar-foot-buttons {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  flex: 0 0 auto !important;
+  width: auto !important;
+  height: 100% !important;
+  gap: 2px !important;
+  padding: 0 2px 0 6px !important;
+  margin: 0 !important;
+  border: none !important;
+  background: transparent !important;
+}
+
+:root[zen-horizontal-tabs="true"] #zen-appcontent-wrapper {
+  width: 100% !important;
+  min-width: 100% !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+}

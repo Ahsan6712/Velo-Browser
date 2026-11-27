@@ -42,6 +42,9 @@ class ZenStartup {
   }
 
   get #shouldUseWatermark() {
+    if (Services.prefs.getBoolPref("zen.hydrogen.enabled", false)) {
+      return false;
+    }
     return (
       Services.prefs.getBoolPref("zen.watermark.enabled", false) &&
       gZenWorkspaces.shouldHaveWorkspaces
@@ -110,9 +113,17 @@ class ZenStartup {
       // Just in case we didn't get the right size.
       gZenUIManager.updateTabsToolbar();
       this.closeWatermark();
+      const isHorizontalTabs = Services.prefs.getBoolPref(
+        "zen.tabs.horizontal-mode",
+        false
+      );
+      const tabOrient = isHorizontalTabs ? "horizontal" : "vertical";
       document
         .getElementById("tabbrowser-arrowscrollbox")
-        .setAttribute("orient", "vertical");
+        ?.setAttribute("orient", tabOrient);
+      for (const wsBox of document.querySelectorAll(".workspace-arrowscrollbox")) {
+        wsBox.setAttribute("orient", tabOrient);
+      }
       this.isReady = true;
       this.#initialized.resolve();
 
@@ -541,6 +552,40 @@ class ZenStartup {
       } else {
         docEl.removeAttribute("zen-turbo-mode");
       }
+
+      const hydrogenMode = Services.prefs.getBoolPref(
+        "zen.hydrogen.enabled",
+        false
+      );
+      if (hydrogenMode) {
+        docEl.setAttribute("zen-hydrogen-mode", "true");
+      } else {
+        docEl.removeAttribute("zen-hydrogen-mode");
+      }
+      this.#applyHydrogenRuntimePrefs(hydrogenMode);
+
+      const horizontalTabs = Services.prefs.getBoolPref(
+        "zen.tabs.horizontal-mode",
+        false
+      );
+      const prevHorizontal = docEl.hasAttribute("zen-horizontal-tabs");
+      if (horizontalTabs) {
+        docEl.setAttribute("zen-horizontal-tabs", "true");
+      } else {
+        docEl.removeAttribute("zen-horizontal-tabs");
+      }
+      const nextOrient = horizontalTabs ? "horizontal" : "vertical";
+      document
+        .getElementById("tabbrowser-arrowscrollbox")
+        ?.setAttribute("orient", nextOrient);
+      for (const wsBox of document.querySelectorAll(".workspace-arrowscrollbox")) {
+        wsBox.setAttribute("orient", nextOrient);
+      }
+      if (prevHorizontal !== horizontalTabs) {
+        window.requestAnimationFrame(() => {
+          window.dispatchEvent(new window.Event("resize"));
+        });
+      }
     };
     syncRootAttributes();
 
@@ -551,6 +596,8 @@ class ZenStartup {
       "zen.folders.grid-tab-groups-expand-full",
       "zen.tabs.favorites.show-return-button",
       "zen.performance.turbo-mode",
+      "zen.hydrogen.enabled",
+      "zen.tabs.horizontal-mode",
     ];
     const prefObserver = () => syncRootAttributes();
     for (const p of observedPrefs) {
@@ -798,6 +845,12 @@ class ZenStartup {
           makeSwitchRow("Sidebar on right side", {
             pref: "zen.tabs.vertical.right-side",
           }),
+          makeSwitchRow("Horizontal tabs (top bar)", {
+            pref: "zen.tabs.horizontal-mode",
+          }),
+          makeSwitchRow("Hydrogen Mode (Ultra-Light)", {
+            pref: "zen.hydrogen.enabled",
+          }),
           makeSwitchRow("Turbo performance mode", {
             pref: "zen.performance.turbo-mode",
           }),
@@ -835,10 +888,16 @@ class ZenStartup {
       panel.appendChild(container);
       popupHost.appendChild(panel);
 
+      const FALSE_DEFAULT_PREFS = new Set([
+        "zen.folders.grid-tab-groups",
+        "zen.hydrogen.enabled",
+        "zen.tabs.horizontal-mode",
+      ]);
+
       const handleSwitchToggle = sw => {
         const prefName = sw.getAttribute("data-pref");
         if (prefName) {
-          const fallbackDef = prefName === "zen.folders.grid-tab-groups" ? false : true;
+          const fallbackDef = !FALSE_DEFAULT_PREFS.has(prefName);
           const nextVal = !Services.prefs.getBoolPref(prefName, fallbackDef);
           Services.prefs.setBoolPref(prefName, nextVal);
           if (prefName === "zen.tabs.favorites.show-return-button") {
@@ -866,7 +925,9 @@ class ZenStartup {
             prefName === "zen.folders.chrome-style-groups" ||
             prefName === "zen.folders.grid-tab-groups" ||
             prefName === "zen.folders.grid-tab-groups-expand-full" ||
-            prefName === "zen.performance.turbo-mode"
+            prefName === "zen.performance.turbo-mode" ||
+            prefName === "zen.hydrogen.enabled" ||
+            prefName === "zen.tabs.horizontal-mode"
           ) {
             syncRootAttributes();
           }
@@ -1305,7 +1366,12 @@ class ZenStartup {
 
       for (const sw of panel.querySelectorAll(".zen-cp-switch[data-pref]")) {
         const pref = sw.getAttribute("data-pref");
-        const fallbackDef = pref === "zen.folders.grid-tab-groups" ? false : true;
+        const fallbackDef =
+          pref === "zen.folders.grid-tab-groups" ||
+          pref === "zen.hydrogen.enabled" ||
+          pref === "zen.tabs.horizontal-mode"
+            ? false
+            : true;
         const val = Services.prefs.getBoolPref(pref, fallbackDef);
         sw.setAttribute("aria-checked", val ? "true" : "false");
         sw.classList.toggle("checked", val);
@@ -1410,12 +1476,19 @@ class ZenStartup {
             : sidebarBtn ||
               document.getElementById("zen-sidebar-foot-buttons") ||
               window.gNavToolbox;
+        const isHorizontal =
+          document.documentElement.hasAttribute("zen-horizontal-tabs");
         const isRightSide =
           document.documentElement.hasAttribute("zen-right-side");
+        const popupPosition = isHorizontal
+          ? "after_end"
+          : isRightSide
+            ? "before_end"
+            : "before_start";
         const nativeEvent = event instanceof window.Event ? event : null;
         panel.openPopup(
           anchor,
-          isRightSide ? "before_end" : "before_start",
+          popupPosition,
           0,
           0,
           false,
@@ -1437,11 +1510,89 @@ class ZenStartup {
     });
   }
 
+  #applyHydrogenRuntimePrefs(enabled) {
+    const APPLIED_PREF = "zen.hydrogen.runtime-applied";
+    const SAVED_PREF = "zen.hydrogen.saved-prefs";
+    const wasApplied = Services.prefs.getBoolPref(APPLIED_PREF, false);
+    if (enabled === wasApplied) {
+      return;
+    }
+
+    const HYDROGEN_PREFS = {
+      "toolkit.cosmeticAnimations.enabled": { type: "bool", value: false },
+      "browser.tabs.hoverPreview.enabled": { type: "bool", value: false },
+      "browser.sessionhistory.max_total_viewers": { type: "int", value: 0 },
+      "browser.tabs.min_inactive_duration_before_unload": {
+        type: "int",
+        value: 120000,
+      },
+      "zen.tabs.auto-unload-idle": { type: "bool", value: true },
+      "privacy.trackingprotection.enabled": { type: "bool", value: true },
+      "privacy.trackingprotection.socialtracking.enabled": {
+        type: "bool",
+        value: true,
+      },
+      "network.prefetch-next": { type: "bool", value: false },
+      "network.dns.disablePrefetch": { type: "bool", value: true },
+      "zen.watermark.enabled": { type: "bool", value: false },
+    };
+
+    try {
+      if (enabled) {
+        const snapshot = {};
+        for (const [key, spec] of Object.entries(HYDROGEN_PREFS)) {
+          const hadUserVal = Services.prefs.prefHasUserValue(key);
+          snapshot[key] = {
+            hadUserVal,
+            type: spec.type,
+            value: hadUserVal
+              ? spec.type === "int"
+                ? Services.prefs.getIntPref(key, 0)
+                : Services.prefs.getBoolPref(key, false)
+              : null,
+          };
+          if (spec.type === "int") {
+            Services.prefs.setIntPref(key, spec.value);
+          } else {
+            Services.prefs.setBoolPref(key, spec.value);
+          }
+        }
+        Services.prefs.setStringPref(SAVED_PREF, JSON.stringify(snapshot));
+        Services.prefs.setBoolPref(APPLIED_PREF, true);
+        Services.obs.notifyObservers(null, "child-mmu-request");
+        this.#unloadIdleTabsNow();
+      } else {
+        const raw = Services.prefs.getStringPref(SAVED_PREF, "");
+        if (raw) {
+          const snapshot = JSON.parse(raw);
+          for (const [key, entry] of Object.entries(snapshot)) {
+            if (!entry.hadUserVal) {
+              Services.prefs.clearUserPref(key);
+            } else if (entry.type === "int") {
+              Services.prefs.setIntPref(key, entry.value);
+            } else {
+              Services.prefs.setBoolPref(key, entry.value);
+            }
+          }
+          Services.prefs.clearUserPref(SAVED_PREF);
+        }
+        Services.prefs.setBoolPref(APPLIED_PREF, false);
+      }
+    } catch (e) {
+      console.error("Velo Hydrogen Mode pref sync error:", e);
+    }
+  }
+
   #collectIdleCandidateTabs() {
     const now = Date.now();
+    const hydrogenMode = Services.prefs.getBoolPref(
+      "zen.hydrogen.enabled",
+      false
+    );
+    const keepWarmCount = hydrogenMode ? 2 : 3;
     const maxIdleMs = Services.prefs.getIntPref(
       "browser.tabs.min_inactive_duration_before_unload",
-      300000
+      hydrogenMode ? 120000 : 300000
     );
     const allTabs = Array.from(gBrowser?.tabs || []);
     const activeWs = window.gZenWorkspaces?.activeWorkspace || "";
@@ -1449,7 +1600,7 @@ class ZenStartup {
     const rustPayload = {
       nowMs: now,
       minInactiveMs: maxIdleMs,
-      keepWarmCount: 3,
+      keepWarmCount,
       tabs: allTabs.map((tab, id) => ({
         id,
         lastAccessed: tab?.lastAccessed || 0,
@@ -1493,7 +1644,7 @@ class ZenStartup {
       return lastAccessed > 0 && now - lastAccessed > maxIdleMs;
     });
     candidates.sort((a, b) => (b.lastAccessed || 0) - (a.lastAccessed || 0));
-    return candidates.slice(3);
+    return candidates.slice(keepWarmCount);
   }
 
   #dedupeTabsNow() {
@@ -1632,6 +1783,9 @@ class ZenStartup {
   }
 
   async #createUpdateAnimation() {
+    if (Services.prefs.getBoolPref("zen.hydrogen.enabled", false)) {
+      return;
+    }
     checkForZenUpdates();
     return await createWindowUpdateAnimation();
   }
@@ -1641,6 +1795,9 @@ class ZenStartup {
    * update sweep animation in this window.
    */
   playWindowSweepAnimation() {
+    if (Services.prefs.getBoolPref("zen.hydrogen.enabled", false)) {
+      return;
+    }
     return playWindowSweepAnimation();
   }
 }
