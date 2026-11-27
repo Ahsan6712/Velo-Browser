@@ -6,6 +6,8 @@
 
 # Upstream Gecko / Zen forked browser UI glue
 *.css linguist-vendored
+hydrogen-helium/* linguist-vendored
+hydrogen-helium/** linguist-vendored
 src/browser/* linguist-vendored
 src/browser/** linguist-vendored
 src/toolkit/* linguist-vendored
