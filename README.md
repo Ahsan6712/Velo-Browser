@@ -1,9 +1,14 @@
-# Velo Browser (`v1.0.0-Alpha 5`)
+# Velo Browser (`v1.0.0-Alpha 6`)
 
 **Velo** is a high-speed, distraction-free macOS browser built for pros by **NOS Creative**—combining a 10-module zero-dependency **Rust Fast Engine** (`zen_fast_engine`), ultra-light **Hydrogen Mode**, live **Horizontal Tabs**, native Liquid Glass styling, Chrome-style & Grid Tab Groups, and tuned Gecko performance.
 
-## What's New in `v1.0.0-Alpha 5`
+## What's New in `v1.0.0-Alpha 6`
 
+- **Stability, Security & Crash Hardening**:
+  - Null-safe notification deck layout and `try/catch` startup resilience in `ZenStartup` so unexpected startup errors never hang window readiness or leave the watermark stuck.
+  - Window `unload` lifecycle cleanup for the Auto Memory Guard timer (`_memoryGuardTimer`) and `ZenUpdates` idle animation callbacks to prevent closed-window timer/DOM crashes.
+  - HTTPS + allowlisted-domain (`github.com`, `www.mozilla.org`) validation, strict Firefox version-string sanitization, and 10-second `AbortSignal.timeout` on upstream update checks.
+  - Strict `ctypes` FFI input validation (`size_t` limit clamping, `Int64` finiteness checks, `JSON.stringify` guards) in `ZenFastEngine` and strict CRX2/CRX3 ZIP-magic + non-finite JSON number guards in `crx_bridge.rs`.
 - **Hydrogen Mode (`zen.hydrogen.enabled`)**: Helium-inspired ultra-light performance mode that skips loading 7 optional Zen modules (`~220.6 KB` of unused JS: Mods, Glance, Tab Renamer, View Splitter, Emoji Picker, Download Animation, Share Manager) at startup with zero-error Proxy stubs, strips all `backdrop-filter`/blur/shadow/animation overhead for flat minimal chrome, and applies aggressive 2-minute idle tab eviction + privacy defaults (cleanly restored when toggled off).
 - **Horizontal Tabs (`zen.tabs.horizontal-mode`)**: Live switch in the Velo Control Panel (`⌥⇧P`) that transforms the sidebar into a sleek `38px` top horizontal tab strip with compact pinned/favorite icon tiles, inline Chrome-style tab group headers, and inline quick controls — works in both Normal and Hydrogen modes with zero restart.
 

@@ -1088,22 +1088,18 @@ zen-folder > .tab-group-container {
 }
 
 /* ============================================================================
- * Velo Hydrogen Mode (Helium-Powered Design System + Setup Modal)
- * Incorporates Helium Ref/Neutral tonal palette (GPL-3.0, imputnet/helium)
+ * Velo Alpha 6 — Hydrogen Mode (Helium-Inspired Zero-Bloat Flat Minimalism)
  * ============================================================================ */
 :root[zen-hydrogen-mode="true"] {
-  --zen-primary-color: light-dark(#516bec, #7087ff) !important;
   --zen-element-separation: 0px !important;
   --zen-border-radius: 0px !important;
   --zen-webview-border-radius: 0px !important;
   --zen-toolbar-height: 34px !important;
-  --zen-toolbox-padding: 3px !important;
-  --zen-main-browser-background: light-dark(#f6f7f9, #121414) !important;
-  --zen-main-browser-background-toolbar: light-dark(#f6f7f9, #121414) !important;
-  --toolbar-bgcolor: light-dark(#f6f7f9, #121414) !important;
-  --lwt-accent-color: light-dark(#f6f7f9, #121414) !important;
-  --tab-selected-bgcolor: light-dark(#ffffff, #1e2020) !important;
-  --zen-colors-border: light-dark(rgba(0, 0, 0, 0.09), #292a2a) !important;
+  --zen-main-browser-background: light-dark(#f4f5f7, #111215) !important;
+  --zen-main-browser-background-toolbar: light-dark(#f4f5f7, #111215) !important;
+  --toolbar-bgcolor: light-dark(#f4f5f7, #111215) !important;
+  --lwt-accent-color: light-dark(#f4f5f7, #111215) !important;
+  --tab-selected-bgcolor: light-dark(#ffffff, #1e2026) !important;
 }
 
 :root[zen-hydrogen-mode="true"] *,
@@ -1129,7 +1125,7 @@ zen-folder > .tab-group-container {
 :root[zen-hydrogen-mode="true"] #zen-appcontent-navbar-container,
 :root[zen-hydrogen-mode="true"] #zen-main-app-wrapper {
   background-image: none !important;
-  background-color: light-dark(#f6f7f9, #121414) !important;
+  background-color: light-dark(#f4f5f7, #111215) !important;
   box-shadow: none !important;
   filter: none !important;
 }
@@ -1137,25 +1133,14 @@ zen-folder > .tab-group-container {
 :root[zen-hydrogen-mode="true"] #nav-bar {
   min-height: 34px !important;
   padding-block: 2px !important;
-  border-bottom: 1px solid light-dark(rgba(0, 0, 0, 0.09), #292a2a) !important;
+  border-bottom: 1px solid light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.08)) !important;
 }
 
 :root[zen-hydrogen-mode="true"] #urlbar-background {
-  background: light-dark(#ffffff, #1a1c1c) !important;
-  border: 1px solid light-dark(rgba(0, 0, 0, 0.11), #2f3131) !important;
+  background: light-dark(#ffffff, #1a1c21) !important;
+  border: 1px solid light-dark(rgba(0, 0, 0, 0.1), rgba(255, 255, 255, 0.1)) !important;
   box-shadow: none !important;
   border-radius: 6px !important;
-}
-
-:root[zen-hydrogen-mode="true"][zen-hydrogen-centered-urlbar="true"] #nav-bar #urlbar-container {
-  max-width: 680px !important;
-  margin-inline: auto !important;
-}
-
-:root[zen-hydrogen-mode="true"][zen-hydrogen-keep-workspace-features="true"] #zen-workspaces-button,
-:root[zen-hydrogen-mode="true"][zen-hydrogen-keep-workspace-features="true"] #zen-essentials,
-:root[zen-hydrogen-mode="true"][zen-hydrogen-keep-workspace-features="true"] .zen-workspace-pinned-tabs-section {
-  opacity: 1 !important;
 }
 
 :root[zen-hydrogen-mode="true"] #tabbrowser-tabpanels,
@@ -1173,209 +1158,15 @@ zen-folder > .tab-group-container {
 }
 
 :root[zen-hydrogen-mode="true"] .tabbrowser-tab[selected] .tab-background {
-  background-color: light-dark(#ffffff, #1e2020) !important;
-  border: 1px solid light-dark(rgba(81, 107, 236, 0.35), rgba(112, 135, 255, 0.4)) !important;
+  background-color: light-dark(#ffffff, #1e2026) !important;
+  border: 1px solid light-dark(rgba(0, 0, 0, 0.1), rgba(255, 255, 255, 0.11)) !important;
 }
 
 :root[zen-hydrogen-mode="true"] #zen-control-panel::part(content),
 :root[zen-hydrogen-mode="true"] .zen-cp-container {
-  background: light-dark(#f8f9fb, #161818) !important;
-  border: 1px solid light-dark(rgba(0, 0, 0, 0.12), #2f3131) !important;
+  background: light-dark(#f8f9fb, #16181d) !important;
+  border: 1px solid light-dark(rgba(0, 0, 0, 0.12), rgba(255, 255, 255, 0.12)) !important;
   box-shadow: none !important;
-}
-
-/* Hydrogen Mode Setup Modal (accessible exclusively from Menu Bar Setup) */
-#velo-hydrogen-setup-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 2147483640;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
-  background: rgba(10, 12, 14, 0.62);
-}
-
-#velo-hydrogen-setup-dialog {
-  width: min(560px, 100%);
-  max-height: 90vh;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 20px 22px;
-  border-radius: 12px;
-  background: light-dark(#ffffff, #161818);
-  color: light-dark(#161818, #eef0f4);
-  border: 1px solid light-dark(rgba(0, 0, 0, 0.12), #2f3131);
-  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.45);
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
-}
-
-.velo-hs-header {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.velo-hs-title-wrap {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-#velo-hs-title {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-}
-
-.velo-hs-badge {
-  padding: 2px 8px;
-  border-radius: 999px;
-  font-size: 10.5px;
-  font-weight: 700;
-  color: light-dark(#3551d2, #bac3ff);
-  background: light-dark(rgba(81, 107, 236, 0.12), rgba(112, 135, 255, 0.16));
-  border: 1px solid light-dark(rgba(81, 107, 236, 0.25), rgba(112, 135, 255, 0.3));
-}
-
-.velo-hs-subtitle {
-  margin: 0;
-  font-size: 12px;
-  line-height: 1.45;
-  opacity: 0.78;
-}
-
-.velo-hs-status {
-  display: none;
-  padding: 9px 11px;
-  border-radius: 8px;
-  font-size: 11.5px;
-  line-height: 1.4;
-  background: light-dark(rgba(81, 107, 236, 0.1), rgba(112, 135, 255, 0.14));
-  border: 1px solid light-dark(rgba(81, 107, 236, 0.3), rgba(112, 135, 255, 0.35));
-}
-
-.velo-hs-status.visible {
-  display: block;
-}
-
-.velo-hs-section {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 12px;
-  border-radius: 9px;
-  background: light-dark(#f6f7f9, #121414);
-  border: 1px solid light-dark(rgba(0, 0, 0, 0.08), #292a2a);
-}
-
-.velo-hs-section-title {
-  font-size: 10.5px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  opacity: 0.65;
-}
-
-.velo-hs-engine-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 8px;
-}
-
-.velo-hs-engine-card {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 10px 11px;
-  border-radius: 8px;
-  cursor: pointer;
-  background: light-dark(#ffffff, #1a1c1c);
-  border: 1px solid light-dark(rgba(0, 0, 0, 0.09), #2f3131);
-}
-
-.velo-hs-engine-card:has(input:checked) {
-  border-color: light-dark(#516bec, #7087ff);
-  background: light-dark(rgba(81, 107, 236, 0.06), rgba(112, 135, 255, 0.09));
-}
-
-.velo-hs-engine-copy {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  font-size: 11.5px;
-}
-
-.velo-hs-engine-copy span {
-  opacity: 0.72;
-  font-size: 11px;
-  line-height: 1.35;
-}
-
-.velo-hs-path-row {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-
-.velo-hs-input {
-  flex: 1;
-  min-width: 0;
-  padding: 6px 9px;
-  border-radius: 6px;
-  font-size: 11.5px;
-  color: inherit;
-  background: light-dark(#ffffff, #1a1c1c);
-  border: 1px solid light-dark(rgba(0, 0, 0, 0.14), #38393a);
-}
-
-.velo-hs-toggle-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 3px 0;
-  font-size: 12px;
-  cursor: pointer;
-}
-
-.velo-hs-checkbox {
-  width: 16px;
-  height: 16px;
-  accent-color: light-dark(#516bec, #7087ff);
-  cursor: pointer;
-}
-
-.velo-hs-footer {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  padding-top: 4px;
-}
-
-.velo-hs-btn {
-  padding: 7px 14px;
-  border-radius: 7px;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  color: inherit;
-  background: light-dark(rgba(0, 0, 0, 0.06), #242626);
-  border: 1px solid light-dark(rgba(0, 0, 0, 0.12), #38393a);
-}
-
-.velo-hs-btn.primary {
-  color: #ffffff;
-  background: light-dark(#516bec, #516bec);
-  border-color: light-dark(#3551d2, #7087ff);
-}
-
-.velo-hs-btn:hover {
-  opacity: 0.92;
 }
 
 /* ============================================================================

@@ -37,10 +37,10 @@ pub fn parse_crx_header(bytes: &[u8]) -> Result<CrxHeaderInfo, &'static str> {
         3 => {
             let header_size = u32::from_le_bytes([bytes[8], bytes[9], bytes[10], bytes[11]]) as usize;
             let zip_offset = 12usize.checked_add(header_size).ok_or("CRX3 header overflow")?;
-            if zip_offset > bytes.len() {
+            if zip_offset + 4 > bytes.len() {
                 return Err("CRX3 header exceeds buffer length");
             }
-            if zip_offset + 4 <= bytes.len() && &bytes[zip_offset..zip_offset + 4] != b"PK\x03\x04" {
+            if &bytes[zip_offset..zip_offset + 4] != b"PK\x03\x04" {
                 return Err("CRX3 payload is not a valid ZIP archive");
             }
             Ok(CrxHeaderInfo {
@@ -57,8 +57,11 @@ pub fn parse_crx_header(bytes: &[u8]) -> Result<CrxHeaderInfo, &'static str> {
                 .checked_add(sig_len)
                 .ok_or("CRX2 header overflow")?;
             let zip_offset = 16usize.checked_add(header_size).ok_or("CRX2 offset overflow")?;
-            if zip_offset > bytes.len() {
+            if zip_offset + 4 > bytes.len() {
                 return Err("CRX2 header exceeds buffer length");
+            }
+            if &bytes[zip_offset..zip_offset + 4] != b"PK\x03\x04" {
+                return Err("CRX2 payload is not a valid ZIP archive");
             }
             Ok(CrxHeaderInfo {
                 format_version: 2,
@@ -100,7 +103,9 @@ fn serialize_json_value(out: &mut String, val: &JsonValue) {
         JsonValue::Null => out.push_str("null"),
         JsonValue::Bool(b) => out.push_str(if *b { "true" } else { "false" }),
         JsonValue::Number(n) => {
-            if n.fract() == 0.0 && n.abs() < 1e15 {
+            if !n.is_finite() {
+                out.push_str("null");
+            } else if n.fract() == 0.0 && n.abs() < 1e15 {
                 let _ = write!(out, "{}", *n as i64);
             } else {
                 let _ = write!(out, "{}", n);

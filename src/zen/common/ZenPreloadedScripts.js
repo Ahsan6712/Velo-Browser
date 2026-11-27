@@ -14,17 +14,9 @@
 
   const hydrogenMode = Services.prefs.getBoolPref("zen.hydrogen.enabled", false);
   const horizontalTabs = Services.prefs.getBoolPref("zen.tabs.horizontal-mode", false);
-  const hydrogenCenteredUrlbar = Services.prefs.getBoolPref("zen.hydrogen.centered-urlbar", true);
-  const hydrogenKeepWorkspace = Services.prefs.getBoolPref("zen.hydrogen.keep-workspace-features", true);
   if (document?.documentElement) {
     if (hydrogenMode) {
       document.documentElement.setAttribute("zen-hydrogen-mode", "true");
-      if (hydrogenCenteredUrlbar) {
-        document.documentElement.setAttribute("zen-hydrogen-centered-urlbar", "true");
-      }
-      if (hydrogenKeepWorkspace) {
-        document.documentElement.setAttribute("zen-hydrogen-keep-workspace-features", "true");
-      }
     }
     if (horizontalTabs) {
       document.documentElement.setAttribute("zen-horizontal-tabs", "true");
@@ -60,7 +52,6 @@
     "chrome://browser/content/zen-components/ZenEmojiPicker.mjs",
     "chrome://browser/content/zen-components/ZenDownloadAnimation.mjs",
     "resource:///modules/zen/share/ZenShareManager.mjs",
-    "chrome://browser/content/zen-components/ZenHydrogenMode.mjs",
   ];
 
   const skippedModules = [];

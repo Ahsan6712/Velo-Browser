@@ -265,11 +265,15 @@ export async function organizeTabsFast(payload) {
  * Loads the tab search snapshot once into resident native Rust memory.
  */
 export function loadSearchIndexFast(tabRecords) {
-  if (!initNativeSync() || !fnLoadIndex) {
+  if (!Array.isArray(tabRecords) || !initNativeSync() || !fnLoadIndex) {
     return false;
   }
   try {
-    fnLoadIndex(JSON.stringify(tabRecords));
+    const json = JSON.stringify(tabRecords);
+    if (typeof json !== "string") {
+      return false;
+    }
+    fnLoadIndex(json);
     return true;
   } catch (err) {
     console.warn("ZenFastEngine loadSearchIndexFast error:", err);
@@ -281,11 +285,15 @@ export function loadSearchIndexFast(tabRecords) {
  * Queries the resident native Rust search index using ONLY the query string.
  */
 export function querySearchIndexFast(query, limit = 18) {
-  if (!query || !initNativeSync() || !fnQueryIndex) {
+  if (typeof query !== "string" || !query || !initNativeSync() || !fnQueryIndex) {
     return null;
   }
   try {
-    return readAndFreeJson(fnQueryIndex(query, limit), null);
+    const numLimit = Number(limit);
+    const safeLimit = Number.isFinite(numLimit)
+      ? Math.max(1, Math.min(1000, Math.floor(numLimit)))
+      : 18;
+    return readAndFreeJson(fnQueryIndex(query, safeLimit), null);
   } catch (err) {
     console.warn("ZenFastEngine querySearchIndexFast error:", err);
     return null;
@@ -425,12 +433,14 @@ export function extractSessionEntryFast(tabStateJson) {
  * Formats a relative timestamp in Rust (`Just now`, `3 minutes ago`, etc.).
  */
 export function formatRelativeTimeFast(timestampMs, nowMs = Date.now()) {
+  const safeTs = Number.isFinite(timestampMs) ? Math.trunc(timestampMs) : 0;
+  const safeNow = Number.isFinite(nowMs) ? Math.trunc(nowMs) : Date.now();
   if (initNativeSync() && fnFormatRelativeTime) {
     try {
       const formatted = readAndFreeString(
         fnFormatRelativeTime(
-          ctypes.Int64(Math.trunc(timestampMs || 0)),
-          ctypes.Int64(Math.trunc(nowMs))
+          ctypes.Int64(safeTs),
+          ctypes.Int64(safeNow)
         ),
         ""
       );
@@ -439,7 +449,7 @@ export function formatRelativeTimeFast(timestampMs, nowMs = Date.now()) {
       }
     } catch {}
   }
-  const sec = Math.floor(Math.max(0, nowMs - timestampMs) / 1000);
+  const sec = Math.floor(Math.max(0, safeNow - safeTs) / 1000);
   if (sec < 60) {
     return "Just now";
   }

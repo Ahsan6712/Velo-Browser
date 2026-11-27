@@ -73,9 +73,12 @@ class ZenStartup {
       const deckTemplate =
         document.getElementById("tab-notification-deck-template") ||
         document.getElementById("tab-notification-deck");
+      const browserEl = document.getElementById("browser");
 
       // overlap and interaction issues with vertical tabs
-      document.getElementById("browser").prepend(deckTemplate);
+      if (deckTemplate && browserEl) {
+        browserEl.prepend(deckTemplate);
+      }
 
       gZenWorkspaces.init().then(() => {
         gZenUIManager.init();
@@ -102,58 +105,64 @@ class ZenStartup {
 
   delayedStartupFinished() {
     gZenWorkspaces.promiseInitialized.then(async () => {
-      await delayedStartupPromise;
-      await SessionStore.promiseAllWindowsRestored;
-      gZenCompactModeManager.init();
-      // Fix for https://github.com/zen-browser/desktop/issues/7605, specially in compact mode
-      if (gURLBar.hasAttribute("breakout-extend")) {
-        gURLBar.focus();
-      }
-      // A bit of a hack to make sure the tabs toolbar is updated.
-      // Just in case we didn't get the right size.
-      gZenUIManager.updateTabsToolbar();
-      this.closeWatermark();
-      const isHorizontalTabs = Services.prefs.getBoolPref(
-        "zen.tabs.horizontal-mode",
-        false
-      );
-      const tabOrient = isHorizontalTabs ? "horizontal" : "vertical";
-      document
-        .getElementById("tabbrowser-tabs")
-        ?.setAttribute("orient", tabOrient);
-      document
-        .getElementById("tabbrowser-arrowscrollbox")
-        ?.setAttribute("orient", tabOrient);
-      for (const wsBox of document.querySelectorAll(".workspace-arrowscrollbox")) {
-        wsBox.setAttribute("orient", tabOrient);
-      }
-      this.isReady = true;
-      this.#initialized.resolve();
+      try {
+        await delayedStartupPromise;
+        await SessionStore.promiseAllWindowsRestored;
+        gZenCompactModeManager.init();
+        // Fix for https://github.com/zen-browser/desktop/issues/7605, specially in compact mode
+        if (gURLBar.hasAttribute("breakout-extend")) {
+          gURLBar.focus();
+        }
+        // A bit of a hack to make sure the tabs toolbar is updated.
+        // Just in case we didn't get the right size.
+        gZenUIManager.updateTabsToolbar();
+        this.closeWatermark();
+        const isHorizontalTabs = Services.prefs.getBoolPref(
+          "zen.tabs.horizontal-mode",
+          false
+        );
+        const tabOrient = isHorizontalTabs ? "horizontal" : "vertical";
+        document
+          .getElementById("tabbrowser-tabs")
+          ?.setAttribute("orient", tabOrient);
+        document
+          .getElementById("tabbrowser-arrowscrollbox")
+          ?.setAttribute("orient", tabOrient);
+        for (const wsBox of document.querySelectorAll(".workspace-arrowscrollbox")) {
+          wsBox.setAttribute("orient", tabOrient);
+        }
+        this.isReady = true;
+        this.#initialized.resolve();
 
-      setTimeout(() => {
-        // Wait for the natural PlacesToolbar rebuild before invalidating, so
-        // the two async rebuilds don't interleave and duplicate bookmarks.
-        // promiseRebuilt() returns undefined when no rebuild is in flight.
-        const rebuilt =
-          document
-            .getElementById("PlacesToolbar")
-            ?._placesView?.promiseRebuilt() ?? Promise.resolve();
-        rebuilt
-          .catch(console.error)
-          .then(() => gZenWorkspaces._invalidateBookmarkContainers());
-      });
+        setTimeout(() => {
+          // Wait for the natural PlacesToolbar rebuild before invalidating, so
+          // the two async rebuilds don't interleave and duplicate bookmarks.
+          // promiseRebuilt() returns undefined when no rebuild is in flight.
+          const rebuilt =
+            document
+              .getElementById("PlacesToolbar")
+              ?._placesView?.promiseRebuilt() ?? Promise.resolve();
+          rebuilt
+            .catch(console.error)
+            .then(() => gZenWorkspaces._invalidateBookmarkContainers());
+        });
 
-      this.#ensureOrganizeTabsButtonInFooter();
-      this.#initControlPanel();
-      window.gZenHydrogen?.init?.();
-      this.#initAutoMemoryGuard();
-      window.gZenFastEngine = { ensureWasmReady, isWasmReady };
-      setTimeout(() => {
-        ensureWasmReady();
-      }, 600);
-      setTimeout(() => {
-        this.checkForManualUpdates(false);
-      }, 4000);
+        this.#ensureOrganizeTabsButtonInFooter();
+        this.#initControlPanel();
+        this.#initAutoMemoryGuard();
+        window.gZenFastEngine = { ensureWasmReady, isWasmReady };
+        setTimeout(() => {
+          ensureWasmReady();
+        }, 600);
+        setTimeout(() => {
+          this.checkForManualUpdates(false);
+        }, 4000);
+      } catch (e) {
+        console.error("ZenStartup: delayedStartupFinished failed", e);
+        this.closeWatermark();
+        this.isReady = true;
+        this.#initialized.resolve();
+      }
     });
   }
 
@@ -173,11 +182,18 @@ class ZenStartup {
       let ffLatest = mockData?.firefox || null;
 
       if (!mockData) {
+        const timeoutSignal =
+          typeof AbortSignal?.timeout === "function"
+            ? AbortSignal.timeout(10000)
+            : undefined;
         const [zenResp, ffResp] = await Promise.allSettled([
           fetch("https://api.github.com/repos/zen-browser/desktop/releases/latest", {
             headers: { Accept: "application/vnd.github+json" },
+            signal: timeoutSignal,
           }),
-          fetch("https://product-details.mozilla.org/1.0/firefox_versions.json"),
+          fetch("https://product-details.mozilla.org/1.0/firefox_versions.json", {
+            signal: timeoutSignal,
+          }),
         ]);
         if (zenResp.status === "fulfilled" && zenResp.value.ok) {
           const z = await zenResp.value.json();
@@ -190,10 +206,15 @@ class ZenStartup {
         }
         if (ffResp.status === "fulfilled" && ffResp.value.ok) {
           const f = await ffResp.value.json();
-          if (f?.LATEST_FIREFOX_VERSION) {
+          const ffVer =
+            typeof f?.LATEST_FIREFOX_VERSION === "string" &&
+            /^[0-9]+(\.[0-9a-zA-Z]+)*$/.test(f.LATEST_FIREFOX_VERSION)
+              ? f.LATEST_FIREFOX_VERSION
+              : null;
+          if (ffVer) {
             ffLatest = {
-              version: f.LATEST_FIREFOX_VERSION,
-              url: `https://www.mozilla.org/en-US/firefox/${f.LATEST_FIREFOX_VERSION}/releasenotes/`,
+              version: ffVer,
+              url: `https://www.mozilla.org/en-US/firefox/${ffVer}/releasenotes/`,
             };
           }
         }
@@ -262,10 +283,21 @@ class ZenStartup {
     });
     downloadBtn.addEventListener("click", () => {
       popup.hidePopup();
+      let safeUrl = "https://github.com/zen-browser/desktop/releases";
+      try {
+        const parsed = new URL(releaseUrl);
+        if (
+          parsed.protocol === "https:" &&
+          (parsed.hostname === "github.com" ||
+            parsed.hostname === "www.mozilla.org")
+        ) {
+          safeUrl = parsed.href;
+        }
+      } catch {}
       if (typeof window.openTrustedLinkIn === "function") {
-        window.openTrustedLinkIn(releaseUrl, "tab");
+        window.openTrustedLinkIn(safeUrl, "tab");
       } else {
-        window.switchToTabHavingURI?.(releaseUrl, true);
+        window.switchToTabHavingURI?.(safeUrl, true);
       }
     });
 
@@ -854,6 +886,9 @@ class ZenStartup {
           }),
           makeSwitchRow("Horizontal tabs (top bar)", {
             pref: "zen.tabs.horizontal-mode",
+          }),
+          makeSwitchRow("Hydrogen Mode (Ultra-Light)", {
+            pref: "zen.hydrogen.enabled",
           }),
           makeSwitchRow("Turbo performance mode", {
             pref: "zen.performance.turbo-mode",
@@ -1522,16 +1557,10 @@ class ZenStartup {
       return;
     }
 
-    const strictPrivacy = Services.prefs.getBoolPref(
-      "zen.hydrogen.strict-privacy",
-      true
-    );
     const HYDROGEN_PREFS = {
       "toolkit.cosmeticAnimations.enabled": { type: "bool", value: false },
       "browser.tabs.hoverPreview.enabled": { type: "bool", value: false },
       "browser.sessionhistory.max_total_viewers": { type: "int", value: 0 },
-      "browser.sessionstore.restore_on_demand": { type: "bool", value: true },
-      "browser.sessionstore.restore_tabs_lazily": { type: "bool", value: true },
       "browser.tabs.min_inactive_duration_before_unload": {
         type: "int",
         value: 120000,
@@ -1542,15 +1571,6 @@ class ZenStartup {
         type: "bool",
         value: true,
       },
-      ...(strictPrivacy
-        ? {
-            "privacy.globalprivacycontrol.enabled": {
-              type: "bool",
-              value: true,
-            },
-            "privacy.donottrackheader.enabled": { type: "bool", value: true },
-          }
-        : {}),
       "network.prefetch-next": { type: "bool", value: false },
       "network.dns.disablePrefetch": { type: "bool", value: true },
       "zen.watermark.enabled": { type: "bool", value: false },
@@ -1715,6 +1735,11 @@ class ZenStartup {
     // cleanly if they aren't selected, favorited, playing audio, or in PiP.
     this._memoryGuardTimer = setInterval(() => {
       try {
+        if (window.closed) {
+          clearInterval(this._memoryGuardTimer);
+          this._memoryGuardTimer = null;
+          return;
+        }
         if (!Services.prefs.getBoolPref("zen.tabs.auto-unload-idle", true)) {
           return;
         }
@@ -1726,6 +1751,16 @@ class ZenStartup {
         // Ignore transient tab state errors
       }
     }, 120000);
+    window.addEventListener(
+      "unload",
+      () => {
+        if (this._memoryGuardTimer) {
+          clearInterval(this._memoryGuardTimer);
+          this._memoryGuardTimer = null;
+        }
+      },
+      { once: true }
+    );
   }
 
   openWatermark() {

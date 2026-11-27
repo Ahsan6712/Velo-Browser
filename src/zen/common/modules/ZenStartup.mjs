@@ -145,7 +145,6 @@ class ZenStartup {
 
       this.#ensureOrganizeTabsButtonInFooter();
       this.#initControlPanel();
-      window.gZenHydrogen?.init?.();
       this.#initAutoMemoryGuard();
       window.gZenFastEngine = { ensureWasmReady, isWasmReady };
       setTimeout(() => {
@@ -855,6 +854,9 @@ class ZenStartup {
           makeSwitchRow("Horizontal tabs (top bar)", {
             pref: "zen.tabs.horizontal-mode",
           }),
+          makeSwitchRow("Hydrogen Mode (Ultra-Light)", {
+            pref: "zen.hydrogen.enabled",
+          }),
           makeSwitchRow("Turbo performance mode", {
             pref: "zen.performance.turbo-mode",
           }),
@@ -1522,16 +1524,10 @@ class ZenStartup {
       return;
     }
 
-    const strictPrivacy = Services.prefs.getBoolPref(
-      "zen.hydrogen.strict-privacy",
-      true
-    );
     const HYDROGEN_PREFS = {
       "toolkit.cosmeticAnimations.enabled": { type: "bool", value: false },
       "browser.tabs.hoverPreview.enabled": { type: "bool", value: false },
       "browser.sessionhistory.max_total_viewers": { type: "int", value: 0 },
-      "browser.sessionstore.restore_on_demand": { type: "bool", value: true },
-      "browser.sessionstore.restore_tabs_lazily": { type: "bool", value: true },
       "browser.tabs.min_inactive_duration_before_unload": {
         type: "int",
         value: 120000,
@@ -1542,15 +1538,6 @@ class ZenStartup {
         type: "bool",
         value: true,
       },
-      ...(strictPrivacy
-        ? {
-            "privacy.globalprivacycontrol.enabled": {
-              type: "bool",
-              value: true,
-            },
-            "privacy.donottrackheader.enabled": { type: "bool", value: true },
-          }
-        : {}),
       "network.prefetch-next": { type: "bool", value: false },
       "network.dns.disablePrefetch": { type: "bool", value: true },
       "zen.watermark.enabled": { type: "bool", value: false },
