@@ -7,6 +7,10 @@ import checkForZenUpdates, {
   playWindowSweepAnimation,
 } from "chrome://browser/content/ZenUpdates.mjs";
 import {
+  openPatchInstaller,
+  rollbackLastPatch,
+} from "chrome://browser/content/zen-components/ZenPatchUpdater.mjs";
+import {
   ensureWasmReady,
   extractHostFast,
   findDuplicateTabsFast,
@@ -885,6 +889,12 @@ class ZenStartup {
           h("button", {
             type: "button",
             class: "zen-cp-action-btn",
+            "data-action": "install-patch",
+            text: "Patch (.zip)",
+          }),
+          h("button", {
+            type: "button",
+            class: "zen-cp-action-btn",
             "data-action": "open-settings",
             text: "All Settings",
           }),
@@ -1297,6 +1307,9 @@ class ZenStartup {
           } else if (action === "split-view") {
             panel.hidePopup();
             document.getElementById("cmd_zenNewEmptySplit")?.doCommand();
+          } else if (action === "install-patch") {
+            panel.hidePopup();
+            openPatchInstaller(window);
           } else if (action === "open-settings") {
             panel.hidePopup();
             if (typeof window.openPreferences === "function") {
