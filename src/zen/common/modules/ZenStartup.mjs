@@ -253,16 +253,18 @@ class ZenStartup {
     const downloadBtn = h("button", {
       type: "button",
       id: "velo-update-download-btn",
-      text: "View Release",
+      text: "Open Settings → About",
       style:
         "padding:6px 12px;border-radius:8px;border:none;background:#38bdf8;color:#081018;font-weight:600;font-size:12px;cursor:pointer;",
     });
     downloadBtn.addEventListener("click", () => {
       popup.hidePopup();
-      if (typeof window.openTrustedLinkIn === "function") {
-        window.openTrustedLinkIn(releaseUrl, "tab");
-      } else {
-        window.switchToTabHavingURI?.(releaseUrl, true);
+      if (typeof window.openPreferences === "function") {
+        window.openPreferences("paneGeneral-updates");
+      } else if (typeof window.switchToTabHavingURI === "function") {
+        window.switchToTabHavingURI("about:preferences#general", true);
+      } else if (typeof window.openTrustedLinkIn === "function") {
+        window.openTrustedLinkIn("about:preferences#general", "tab");
       }
     });
 

@@ -33,12 +33,49 @@
   const kAdBlockerId = "uBlock0@raymondhill.net";
 
   const gChoices = {
+    importedData: false,
+    colorsCustomized: false,
+    searchEngine: "",
     setDefaultBrowser: false,
     essentials: new Set(),
     blockAds: true,
     veloEdition: "pro",
     importArc: false,
   };
+
+  const kStepLabels = {
+    import: "Import",
+    colors: "Colors",
+    search: "Search",
+    "block-ads": "Privacy",
+    essentials: "Apps",
+    "default-browser": "Default",
+    "velo-edition": "Edition",
+    finish: "Ready",
+  };
+
+  const kVeloLogoSVG = `
+    <html:svg class="velo-brand-mark" viewBox="0 0 64 64" width="28" height="28" aria-hidden="true">
+      <html:defs>
+        <html:linearGradient id="veloBrandBg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+          <html:stop offset="0" stop-color="#171F38"/>
+          <html:stop offset="1" stop-color="#050810"/>
+        </html:linearGradient>
+        <html:linearGradient id="veloLeftBlade" x1="16" y1="16" x2="34" y2="48" gradientUnits="userSpaceOnUse">
+          <html:stop offset="0" stop-color="#59C7FF"/>
+          <html:stop offset="1" stop-color="#1F6BF5"/>
+        </html:linearGradient>
+        <html:linearGradient id="veloRightBlade" x1="48" y1="16" x2="30" y2="48" gradientUnits="userSpaceOnUse">
+          <html:stop offset="0" stop-color="#D1FAFF"/>
+          <html:stop offset="0.5" stop-color="#3DD1FF"/>
+          <html:stop offset="1" stop-color="#298FFA"/>
+        </html:linearGradient>
+      </html:defs>
+      <html:rect x="2" y="2" width="60" height="60" rx="15" fill="url(#veloBrandBg)" stroke="rgba(255,255,255,0.16)" stroke-width="1.5"/>
+      <html:path d="M16 18 C18.5 17 22 17 24.5 18 L35 46 C33.5 48.5 30.5 48.5 29.2 47 Z" fill="url(#veloLeftBlade)"/>
+      <html:path d="M48 18 C45.5 17 42 17 39.5 18 L29 46 C30.5 48.5 33.5 48.5 34.8 47 Z" fill="url(#veloRightBlade)"/>
+    </html:svg>
+  `;
 
   let _adBlocker;
 
@@ -88,13 +125,25 @@
                     src="chrome://browser/content/zen-videos/welcome-background.mp4"></html:video>
       <html:div id="zen-welcome">
         <html:div id="zen-welcome-start">
+          <html:div class="velo-welcome-start-badge">
+            ${kVeloLogoSVG}
+            <html:span class="velo-brand-wordmark">Velo</html:span>
+          </html:div>
           <html:h1 id="zen-welcome-title"></html:h1>
           <button class="footer-button primary" id="zen-welcome-start-button">
           </button>
         </html:div>
         <html:div id="zen-welcome-pages">
           <html:div id="zen-welcome-page-sidebar">
-            <html:button id="zen-welcome-back" data-l10n-id="zen-welcome-back"></html:button>
+            <html:div class="velo-welcome-sidebar-top">
+              <html:div class="velo-brand-header">
+                ${kVeloLogoSVG}
+                <html:span class="velo-brand-wordmark">Velo</html:span>
+                <html:span class="velo-brand-pill">Setup</html:span>
+              </html:div>
+              <html:button id="zen-welcome-back" data-l10n-id="zen-welcome-back"></html:button>
+            </html:div>
+            <html:div id="velo-welcome-stepper" class="velo-welcome-stepper" aria-label="Setup progress"></html:div>
             <html:div id="zen-welcome-page-sidebar-content"></html:div>
             <html:div id="zen-welcome-page-sidebar-buttons"></html:div>
           </html:div>
@@ -289,9 +338,33 @@
       this.#exit(this.textContainer, { x: [0, -80 * direction] });
       this.#exit(this.contentContainer, {});
       this.backButton.toggleAttribute("disabled", index === 0);
+      this.#renderStepper(index);
       this.updateButtons();
       this.#renderText(page, direction);
       this.#renderContent(page);
+    }
+
+    #renderStepper(activeIndex) {
+      const stepper = document.getElementById("velo-welcome-stepper");
+      if (!stepper) {
+        return;
+      }
+      const frag = document.createDocumentFragment();
+      this.#pages.forEach((p, idx) => {
+        if (p.skip?.()) {
+          return;
+        }
+        const pill = document.createElement("span");
+        pill.className = "velo-step-pill";
+        if (idx < activeIndex) {
+          pill.classList.add("completed");
+        } else if (idx === activeIndex) {
+          pill.classList.add("active");
+        }
+        pill.textContent = kStepLabels[p.id] || p.id;
+        frag.appendChild(pill);
+      });
+      stepper.replaceChildren(frag);
     }
 
     #exit(container, keyframes) {
@@ -417,7 +490,7 @@
       }
       gZenFolders.createFolder(tabsToGroup, {
         renameFolder: false,
-        label: "zen basics",
+        label: "Velo Basics",
       });
     }
 
@@ -556,7 +629,10 @@
           );
         },
         commit(content) {
-          if (content.querySelector("#zen-welcome-import-yes").checked) {
+          gChoices.importedData = Boolean(
+            content.querySelector("#zen-welcome-import-yes")?.checked
+          );
+          if (gChoices.importedData) {
             MigrationUtils.showMigrationWizard(window, {
               isStartupMigration: true,
             });
@@ -569,6 +645,7 @@
         descriptions: ["zen-welcome-workspace-colors-description"],
         buttons: [kNextButton],
         render(content) {
+          gChoices.colorsCustomized = true;
           removeVideoBackground();
           const anchor = document.createElement("div");
           anchor.id = "zen-welcome-workspace-colors-anchor";
@@ -612,6 +689,7 @@
           const engineStore = new ZenSearchEngineStore();
           await engineStore.init();
           const defaultEngine = await lazy.SearchService.getDefault();
+          gChoices.searchEngine = defaultEngine?.name || "Default";
           for (const engine of engineStore.getEngines()) {
             const iconWrapper = document.createElement("div");
             iconWrapper.className = "engine-icon-wrapper";
@@ -634,9 +712,10 @@
             });
             option
               .querySelector("input")
-              .addEventListener("change", () =>
-                engineStore.setDefaultEngine(engine)
-              );
+              .addEventListener("change", () => {
+                gChoices.searchEngine = engine.name;
+                engineStore.setDefaultEngine(engine);
+              });
             content.appendChild(option);
           }
         },
@@ -777,43 +856,122 @@
       },
       {
         id: "velo-edition",
-        titleText: "Choose Your Velo Edition (One-Time Setup)",
+        titleText: "Choose Your Velo Version",
         descriptionTexts: [
-          "Pick the engine tailored to how you work. Velo Pro runs on Mozilla Gecko, Velo Fast runs on Chromium, and Velo Light runs on macOS WebKit.",
+          "Your earlier setup choices are ready. Pick the Velo edition you want to use — Velo Pro is ready right now with no extra download required.",
         ],
         buttons: [kNextButton],
         render(content) {
-          content.appendChild(
-            createOption({
+          // Reflect prior setup steps (Import, Colors, Search, Privacy, Essentials, Default Browser)
+          const summary = document.createElement("div");
+          summary.className = "velo-setup-summary";
+          const summaryItems = [
+            `Search: ${gChoices.searchEngine || "Default"}`,
+            `Shield: ${gChoices.blockAds ? "On" : "Off"}`,
+            `Apps: ${gChoices.essentials.size} pinned`,
+            `Default: ${gChoices.setDefaultBrowser ? "Yes" : "Later"}`,
+          ];
+          if (gChoices.importedData) {
+            summaryItems.unshift("Data: Imported");
+          }
+          for (const itemText of summaryItems) {
+            const chip = document.createElement("span");
+            chip.className = "velo-summary-chip";
+            chip.textContent = itemText;
+            summary.appendChild(chip);
+          }
+          content.appendChild(summary);
+
+          const getStatus = ed =>
+            window.gZenVeloFeatures?.getVeloEditionStatus?.(ed) || {
+              edition: ed,
+              installed: ed === "pro",
+              active: ed === "pro",
+              statusLabel: ed === "pro" ? "Active · Included" : "Not Installed · Optional",
+            };
+
+          const editions = [
+            {
+              key: "pro",
               id: "zen-welcome-velo-pro",
-              group: "zen-welcome-velo-edition",
-              text: "Velo Pro — Firefox / Gecko Engine (Liquid Glass, MV2 uBlock Origin & Split View)",
-              checked: gChoices.veloEdition === "pro",
-            })
-          );
-          content.appendChild(
-            createOption({
+              name: "Velo Pro",
+              detail: "Gecko Engine · Liquid Glass, Spaces, Grid Tab Groups & uBlock Origin",
+              status: getStatus("pro"),
+            },
+            {
+              key: "fast",
               id: "zen-welcome-velo-fast",
-              group: "zen-welcome-velo-edition",
-              text: "Velo Fast — Chromium Engine (Maximum Web-App Speed & Chrome MV3)",
-              checked: gChoices.veloEdition === "fast",
-            })
-          );
-          content.appendChild(
-            createOption({
+              name: "Velo Fast",
+              detail: "Chromium Engine · Maximum Web-App Speed & Chrome Web Store",
+              status: getStatus("fast"),
+            },
+            {
+              key: "light",
               id: "zen-welcome-velo-light",
+              name: "Velo Light",
+              detail: "macOS WebKit Engine · ~2 MB Rust Binary & Sleeping Tabs",
+              status: getStatus("light"),
+            },
+          ];
+
+          const statusNote = document.createElement("div");
+          statusNote.className = "velo-edition-note";
+
+          const updateNote = selectedKey => {
+            const picked = editions.find(e => e.key === selectedKey) || editions[0];
+            if (picked.status.active) {
+              statusNote.textContent =
+                "Velo Pro is active and ready — click Next to start browsing with your setup.";
+            } else if (picked.status.installed) {
+              statusNote.textContent = `${picked.name} is installed on this Mac and will open when you continue.`;
+            } else {
+              statusNote.textContent = `${picked.name} is not downloaded yet. Your preference will be saved and you'll continue seamlessly in Velo Pro without downloading anything.`;
+            }
+          };
+
+          for (const ed of editions) {
+            const badge = document.createElement("span");
+            badge.className = `velo-edition-badge ${
+              ed.status.active
+                ? "is-active"
+                : ed.status.installed
+                  ? "is-installed"
+                  : "is-optional"
+            }`;
+            badge.textContent = ed.status.statusLabel;
+
+            const option = createOption({
+              id: ed.id,
               group: "zen-welcome-velo-edition",
-              text: "Velo Light — macOS WebKit Engine (~2 MB Rust Binary & Zero-Process Sleeping Tabs)",
-              checked: gChoices.veloEdition === "light",
-            })
-          );
-          content.appendChild(
-            createOption({
-              id: "zen-welcome-import-arc",
-              text: "Bring Spaces, Pins & Bookmarks over from Arc / Chrome",
-              checked: gChoices.importArc,
-            })
-          );
+              text: `${ed.name} — ${ed.detail}`,
+              checked: gChoices.veloEdition === ed.key,
+              extra: badge,
+            });
+            option.classList.add("velo-edition-option");
+            option.querySelector("input").addEventListener("change", () => {
+              gChoices.veloEdition = ed.key;
+              updateNote(ed.key);
+            });
+            content.appendChild(option);
+          }
+
+          updateNote(gChoices.veloEdition);
+          content.appendChild(statusNote);
+
+          const arcLabel = document.createElement("label");
+          arcLabel.className = "zen-welcome-option velo-import-checkbox";
+          arcLabel.setAttribute("for", "zen-welcome-import-arc");
+          const arcInput = document.createElement("input");
+          arcInput.type = "checkbox";
+          arcInput.id = "zen-welcome-import-arc";
+          arcInput.checked = gChoices.importArc;
+          const arcCheck = document.createElement("span");
+          arcCheck.className = "zen-welcome-option-radio no-squircles";
+          const arcText = document.createElement("span");
+          arcText.className = "zen-welcome-option-label";
+          arcText.textContent = "Also bring Spaces, Pins & Bookmarks over from Arc / Chrome";
+          arcLabel.append(arcInput, arcCheck, arcText);
+          content.appendChild(arcLabel);
         },
         commit(content) {
           if (content.querySelector("#zen-welcome-velo-fast")?.checked) {
@@ -830,8 +988,12 @@
           if (gChoices.importArc) {
             window.gZenVeloFeatures?.importFromArcOrChrome?.();
           }
-          if (gChoices.veloEdition === "fast" || gChoices.veloEdition === "light") {
-            window.gZenVeloFeatures?.launchVeloEdition?.(gChoices.veloEdition);
+          // Never assume Velo Fast or Velo Light was downloaded; only launch if actually installed.
+          if (
+            (gChoices.veloEdition === "fast" || gChoices.veloEdition === "light") &&
+            window.gZenVeloFeatures?.isVeloEditionInstalled?.(gChoices.veloEdition)
+          ) {
+            window.gZenVeloFeatures.launchVeloEdition(gChoices.veloEdition);
           }
         },
       },

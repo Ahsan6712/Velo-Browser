@@ -336,7 +336,16 @@ class ZenVeloFeaturesController {
     return { importedSpaces, importedPins, importedBookmarks };
   }
 
-  launchVeloEdition(edition) {
+  getVeloEditionStatus(edition) {
+    if (edition === "pro") {
+      return {
+        edition: "pro",
+        installed: true,
+        active: true,
+        appPath: "/Applications/Velo.app",
+        statusLabel: "Active · Included",
+      };
+    }
     const appPath =
       edition === "fast"
         ? "/Applications/Velo Fast.app"
@@ -344,25 +353,52 @@ class ZenVeloFeaturesController {
           ? "/Applications/Velo Light.app"
           : null;
     if (!appPath) {
-      return false;
+      return {
+        edition,
+        installed: false,
+        active: false,
+        appPath: null,
+        statusLabel: "Unavailable",
+      };
     }
+    let installed = false;
     try {
       const target = Cc["@mozilla.org/file/local;1"].createInstance(Ci.nsIFile);
       target.initWithPath(appPath);
-      if (!target.exists()) {
-        return false;
-      }
+      installed = target.exists();
+    } catch {
+      installed = false;
+    }
+    return {
+      edition,
+      installed,
+      active: false,
+      appPath,
+      statusLabel: installed ? "Installed" : "Not Installed · Optional",
+    };
+  }
+
+  isVeloEditionInstalled(edition) {
+    return this.getVeloEditionStatus(edition).installed;
+  }
+
+  launchVeloEdition(edition) {
+    const status = this.getVeloEditionStatus(edition);
+    if (!status.appPath || !status.installed || status.active) {
+      return { launched: false, installed: status.installed };
+    }
+    try {
       const opener = Cc["@mozilla.org/file/local;1"].createInstance(Ci.nsIFile);
       opener.initWithPath("/usr/bin/open");
       const proc = Cc["@mozilla.org/process/util;1"].createInstance(
         Ci.nsIProcess
       );
       proc.init(opener);
-      const args = ["-a", appPath];
+      const args = ["-a", status.appPath];
       proc.run(false, args, args.length);
-      return true;
+      return { launched: true, installed: true };
     } catch {
-      return false;
+      return { launched: false, installed: status.installed };
     }
   }
 
