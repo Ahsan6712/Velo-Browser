@@ -142,7 +142,6 @@ class ZenStartup {
 
       this.#ensureOrganizeTabsButtonInFooter();
       this.#initControlPanel();
-      window.gZenHydrogen?.init?.();
       this.#initAutoMemoryGuard();
       window.gZenFastEngine = { ensureWasmReady, isWasmReady };
       setTimeout(() => {
@@ -868,6 +867,24 @@ class ZenStartup {
           h("button", {
             type: "button",
             class: "zen-cp-action-btn",
+            "data-action": "zap-element",
+            text: "Zap (⇧⌘H)",
+          }),
+          h("button", {
+            type: "button",
+            class: "zen-cp-action-btn",
+            "data-action": "keep-awake",
+            text: "Keep Awake",
+          }),
+          h("button", {
+            type: "button",
+            class: "zen-cp-action-btn",
+            "data-action": "import-arc",
+            text: "Arc Import",
+          }),
+          h("button", {
+            type: "button",
+            class: "zen-cp-action-btn",
             "data-action": "open-settings",
             text: "All Settings",
           }),
@@ -914,7 +931,6 @@ class ZenStartup {
             prefName === "zen.folders.grid-tab-groups" ||
             prefName === "zen.folders.grid-tab-groups-expand-full" ||
             prefName === "zen.performance.turbo-mode" ||
-            prefName === "zen.hydrogen.enabled" ||
             prefName === "zen.tabs.horizontal-mode"
           ) {
             syncRootAttributes();
@@ -1279,6 +1295,36 @@ class ZenStartup {
           } else if (action === "split-view") {
             panel.hidePopup();
             document.getElementById("cmd_zenNewEmptySplit")?.doCommand();
+          } else if (action === "zap-element") {
+            panel.hidePopup();
+            window.gZenVeloFeatures?.toggleElementZapper?.();
+          } else if (action === "keep-awake") {
+            const locked = window.gZenVeloFeatures?.toggleCurrentSiteAwake?.();
+            actionBtn.textContent = locked ? "★ Awake On" : "Awake Off";
+            setTimeout(() => {
+              if (actionBtn.isConnected) {
+                actionBtn.textContent = "Keep Awake";
+              }
+            }, 1500);
+          } else if (action === "import-arc") {
+            actionBtn.textContent = "Importing…";
+            Promise.resolve(
+              window.gZenVeloFeatures?.importFromArcOrChrome?.()
+            ).then(res => {
+              if (actionBtn.isConnected) {
+                const total =
+                  (res?.importedSpaces || 0) +
+                  (res?.importedPins || 0) +
+                  (res?.importedBookmarks || 0);
+                actionBtn.textContent =
+                  total > 0 ? `Imported ${total}` : "Nothing Found";
+                setTimeout(() => {
+                  if (actionBtn.isConnected) {
+                    actionBtn.textContent = "Arc Import";
+                  }
+                }, 1800);
+              }
+            });
           } else if (action === "open-settings") {
             panel.hidePopup();
             if (typeof window.openPreferences === "function") {
@@ -1356,7 +1402,6 @@ class ZenStartup {
         const pref = sw.getAttribute("data-pref");
         const fallbackDef =
           pref === "zen.folders.grid-tab-groups" ||
-          pref === "zen.hydrogen.enabled" ||
           pref === "zen.tabs.horizontal-mode"
             ? false
             : true;
@@ -1592,7 +1637,10 @@ class ZenStartup {
   }
 
   #unloadIdleTabsNow() {
-    const toUnload = this.#collectIdleCandidateTabs();
+    const toUnload = this.#collectIdleCandidateTabs().filter(tab => {
+      const spec = tab?.linkedBrowser?.currentURI?.spec || "";
+      return !window.gZenVeloFeatures?.isHostAwakeLocked?.(spec);
+    });
     if (toUnload.length > 0) {
       gBrowser.explicitUnloadTabs(toUnload);
     }

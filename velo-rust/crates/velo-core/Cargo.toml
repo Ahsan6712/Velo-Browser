@@ -1,0 +1,9 @@
+[package]
+name = "velo-core"
+version = "1.1.0"
+edition = "2021"
+description = "Shared zero-dependency Rust core powering Velo Pro (Gecko), Velo Fast (Chromium), and Velo Light (WebKit)"
+
+[lib]
+name = "velo_core"
+crate-type = ["rlib", "cdylib"]

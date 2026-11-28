@@ -36,7 +36,8 @@
     setDefaultBrowser: false,
     essentials: new Set(),
     blockAds: true,
-    hydrogenMode: Services.prefs.getBoolPref("zen.hydrogen.enabled", false),
+    veloEdition: "pro",
+    importArc: false,
   };
 
   let _adBlocker;
@@ -775,40 +776,62 @@
         },
       },
       {
-        id: "hydrogen-mode",
-        titleText: "Choose Velo Normal or Velo Hydrogen",
+        id: "velo-edition",
+        titleText: "Choose Your Velo Edition (One-Time Setup)",
         descriptionTexts: [
-          "Velo Normal runs on Mozilla Gecko. Velo Hydrogen runs on Chromium. You can switch anytime from Setup in the menu bar.",
+          "Pick the engine tailored to how you work. Velo Pro runs on Mozilla Gecko, Velo Fast runs on Chromium, and Velo Light runs on macOS WebKit.",
         ],
         buttons: [kNextButton],
         render(content) {
           content.appendChild(
             createOption({
-              id: "zen-welcome-standard-mode",
-              group: "zen-welcome-hydrogen-mode",
-              text: "Velo Normal (Gecko Engine — Recommended)",
-              checked: !gChoices.hydrogenMode,
+              id: "zen-welcome-velo-pro",
+              group: "zen-welcome-velo-edition",
+              text: "Velo Pro — Firefox / Gecko Engine (Liquid Glass, MV2 uBlock Origin & Split View)",
+              checked: gChoices.veloEdition === "pro",
             })
           );
           content.appendChild(
             createOption({
-              id: "zen-welcome-hydrogen-mode",
-              group: "zen-welcome-hydrogen-mode",
-              text: "Velo Hydrogen (Chromium Engine)",
-              checked: gChoices.hydrogenMode,
+              id: "zen-welcome-velo-fast",
+              group: "zen-welcome-velo-edition",
+              text: "Velo Fast — Chromium Engine (Maximum Web-App Speed & Chrome MV3)",
+              checked: gChoices.veloEdition === "fast",
+            })
+          );
+          content.appendChild(
+            createOption({
+              id: "zen-welcome-velo-light",
+              group: "zen-welcome-velo-edition",
+              text: "Velo Light — macOS WebKit Engine (~2 MB Rust Binary & Zero-Process Sleeping Tabs)",
+              checked: gChoices.veloEdition === "light",
+            })
+          );
+          content.appendChild(
+            createOption({
+              id: "zen-welcome-import-arc",
+              text: "Bring Spaces, Pins & Bookmarks over from Arc / Chrome",
+              checked: gChoices.importArc,
             })
           );
         },
         commit(content) {
-          gChoices.hydrogenMode = Boolean(
-            content.querySelector("#zen-welcome-hydrogen-mode")?.checked
+          if (content.querySelector("#zen-welcome-velo-fast")?.checked) {
+            gChoices.veloEdition = "fast";
+          } else if (content.querySelector("#zen-welcome-velo-light")?.checked) {
+            gChoices.veloEdition = "light";
+          } else {
+            gChoices.veloEdition = "pro";
+          }
+          gChoices.importArc = Boolean(
+            content.querySelector("#zen-welcome-import-arc")?.checked
           );
-          Services.prefs.setStringPref(
-            "zen.hydrogen.engine",
-            gChoices.hydrogenMode ? "chromium" : "gecko"
-          );
-          if (gChoices.hydrogenMode) {
-            window.gZenHydrogen?.launchChromiumEngine?.();
+          Services.prefs.setStringPref("velo.setup.edition", gChoices.veloEdition);
+          if (gChoices.importArc) {
+            window.gZenVeloFeatures?.importFromArcOrChrome?.();
+          }
+          if (gChoices.veloEdition === "fast" || gChoices.veloEdition === "light") {
+            window.gZenVeloFeatures?.launchVeloEdition?.(gChoices.veloEdition);
           }
         },
       },

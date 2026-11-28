@@ -1,0 +1,8 @@
+[package]
+name = "velo-light"
+version = "1.1.0"
+edition = "2021"
+description = "Velo Light — ~2 MB ultra-minimalist macOS WebKit browser written in pure Rust"
+
+[dependencies]
+velo-core = { path = "../velo-core" }

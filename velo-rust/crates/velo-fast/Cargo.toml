@@ -1,0 +1,8 @@
+[package]
+name = "velo-fast"
+version = "1.1.0"
+edition = "2021"
+description = "Velo Fast — Pure Rust Chromium/Helium patcher, PAK v5 binary rebrander, domain substitutor, and bundle builder"
+
+[dependencies]
+velo-core = { path = "../velo-core" }
