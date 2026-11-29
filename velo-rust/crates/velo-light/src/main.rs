@@ -582,6 +582,31 @@ menu_action!(act_reload, |st| unsafe {
     }
 });
 
+menu_action!(act_open_update_wizard, |_st| {
+    let exe_dir = env::current_exe()
+        .ok()
+        .and_then(|p| p.parent().map(|d| d.to_path_buf()));
+    let helper = exe_dir
+        .as_ref()
+        .map(|d| d.join("../Helpers/Velo Updater.app/Contents/MacOS/velo-updater"))
+        .filter(|p| p.exists())
+        .unwrap_or_else(|| PathBuf::from("/Applications/Velo Light.app/Contents/Helpers/Velo Updater.app/Contents/MacOS/velo-updater"));
+    if helper.exists() {
+        let _ = std::process::Command::new(helper)
+            .args(["--edition", "light"])
+            .spawn();
+    }
+});
+
+menu_action!(act_rollback_patch, |st| {
+    let backup_root = st.data_dir.join("velo-patch-backups");
+    let app_bundle = PathBuf::from("/Applications/Velo Light.app");
+    if velo_core::patch_updater::rollback_latest_backup(&app_bundle, &backup_root).is_ok() {
+        velo_core::patch_updater::spawn_app_restart(&app_bundle, Some("velo-light"));
+        std::process::exit(0);
+    }
+});
+
 unsafe extern "C" fn on_window_did_resize(_self: Id, _cmd: Sel, _notif: Id) {
     APP.with(|cell| {
         if let Some(st) = cell.borrow_mut().as_mut() {
@@ -632,6 +657,8 @@ unsafe fn register_controller_class() -> Class {
         ("actBack:", act_back as *const std::ffi::c_void),
         ("actForward:", act_forward as *const std::ffi::c_void),
         ("actReload:", act_reload as *const std::ffi::c_void),
+        ("actOpenUpdateWizard:", act_open_update_wizard as *const std::ffi::c_void),
+        ("actRollbackPatch:", act_rollback_patch as *const std::ffi::c_void),
     ] {
         class_addMethod(pair, sel(sel_name), func, void_id.as_ptr());
     }
@@ -705,6 +732,35 @@ unsafe fn build_menubar(app: Id, controller: Id) {
     add_entry("Reload", "actReload:", "r", Some(CMD));
 
     msg1_void(tabs_item, sel("setSubmenu:"), tabs_menu);
+
+    // Update Menu -> Opens Velo Update Wizard / Rollback
+    let update_item = msg0(msg0(cls("NSMenuItem"), sel("alloc")), sel("init"));
+    msg1_void(menubar, sel("addItem:"), update_item);
+    let update_menu = msg1_id(
+        msg0(cls("NSMenu"), sel("alloc")),
+        sel("initWithTitle:"),
+        nsstring("Update"),
+    );
+    let wiz_item = msg3_menu_item(
+        msg0(cls("NSMenuItem"), sel("alloc")),
+        sel("initWithTitle:action:keyEquivalent:"),
+        nsstring("Check for Updates & Patches…"),
+        sel("actOpenUpdateWizard:"),
+        nsstring(""),
+    );
+    msg1_void(wiz_item, sel("setTarget:"), controller);
+    let rb_item = msg3_menu_item(
+        msg0(cls("NSMenuItem"), sel("alloc")),
+        sel("initWithTitle:action:keyEquivalent:"),
+        nsstring("Rollback Last Patch"),
+        sel("actRollbackPatch:"),
+        nsstring(""),
+    );
+    msg1_void(rb_item, sel("setTarget:"), controller);
+    msg1_void(update_menu, sel("addItem:"), wiz_item);
+    msg1_void(update_menu, sel("addItem:"), rb_item);
+    msg1_void(update_item, sel("setSubmenu:"), update_menu);
+
     msg1_void(app, sel("setMainMenu:"), menubar);
 }
 

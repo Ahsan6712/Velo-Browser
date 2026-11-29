@@ -3,6 +3,7 @@
 pub mod arc_import;
 pub mod curtain;
 pub mod json;
+pub mod patch_updater;
 pub mod session;
 pub mod shield;
 

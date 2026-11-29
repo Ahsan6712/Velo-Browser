@@ -6,6 +6,7 @@ import checkForZenUpdates, {
   createWindowUpdateAnimation,
   playWindowSweepAnimation,
 } from "chrome://browser/content/ZenUpdates.mjs";
+import { openPatchInstaller } from "chrome://browser/content/zen-components/ZenPatchUpdater.mjs";
 import {
   ensureWasmReady,
   extractHostFast,
@@ -885,6 +886,12 @@ class ZenStartup {
           h("button", {
             type: "button",
             class: "zen-cp-action-btn",
+            "data-action": "install-patch",
+            text: "Update Wizard",
+          }),
+          h("button", {
+            type: "button",
+            class: "zen-cp-action-btn",
             "data-action": "open-settings",
             text: "All Settings",
           }),
@@ -1325,6 +1332,9 @@ class ZenStartup {
                 }, 1800);
               }
             });
+          } else if (action === "install-patch") {
+            panel.hidePopup();
+            openPatchInstaller(window);
           } else if (action === "open-settings") {
             panel.hidePopup();
             if (typeof window.openPreferences === "function") {

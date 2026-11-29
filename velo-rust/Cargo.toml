@@ -4,6 +4,7 @@ members = [
   "crates/velo-core",
   "crates/velo-light",
   "crates/velo-fast",
+  "crates/velo-updater",
 ]
 
 [profile.release]

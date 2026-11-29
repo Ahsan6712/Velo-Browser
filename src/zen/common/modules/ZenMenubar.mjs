@@ -2,6 +2,12 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
+import {
+  openExternalUpdater,
+  openPatchInstaller,
+  rollbackLastPatch,
+} from "chrome://browser/content/zen-components/ZenPatchUpdater.mjs";
+
 const WINDOW_SCHEME_PREF = "zen.view.window.scheme";
 const WINDOW_SCHEME_MAPPING = {
   dark: 0,
@@ -11,14 +17,68 @@ const WINDOW_SCHEME_MAPPING = {
 
 export class nsZenMenuBar {
   constructor() {
-    this.#init();
+    window.addEventListener(
+      "ZenKeyboardShortcutsReady",
+      () => {
+        this.#init();
+      },
+      { once: true }
+    );
   }
 
   #init() {
     this.#initViewMenu();
     this.#initSpacesMenu();
+    this.#initUpdateMenu();
     this.#initAppMenu();
     this.#hideWindowRestoreMenus();
+  }
+
+  #initUpdateMenu() {
+    const menubar = document.getElementById("main-menubar");
+    if (!menubar || document.getElementById("velo-update-menubar")) {
+      return;
+    }
+    const updateMenu = document.createXULElement("menu");
+    updateMenu.id = "velo-update-menubar";
+    updateMenu.setAttribute("label", "Update");
+    updateMenu.setAttribute("accesskey", "U");
+
+    const popup = document.createXULElement("menupopup");
+    const addItem = (id, label, onCmd) => {
+      const mi = document.createXULElement("menuitem");
+      mi.id = id;
+      mi.setAttribute("label", label);
+      mi.addEventListener("command", onCmd);
+      popup.appendChild(mi);
+    };
+
+    addItem("velo-update-wizard-item", "Open Velo Update Wizard…", () => {
+      openPatchInstaller(window);
+    });
+    addItem("velo-update-check-item", "Check GitHub for Latest Patch…", () => {
+      openPatchInstaller(window, null, { autoCheck: true });
+    });
+    addItem("velo-update-local-item", "Install Local Patch (.zip)…", () => {
+      openPatchInstaller(window, null, { pickLocal: true });
+    });
+    popup.appendChild(document.createXULElement("menuseparator"));
+    addItem("velo-update-fast-item", "Update Velo Fast / Velo Light…", () => {
+      openExternalUpdater("fast");
+    });
+    addItem("velo-update-rollback-item", "Rollback Last Patch", () => {
+      rollbackLastPatch(window).catch(err => {
+        openPatchInstaller(window, null, { statusMessage: err.message });
+      });
+    });
+
+    updateMenu.appendChild(popup);
+    const helpMenu = document.getElementById("helpMenu");
+    if (helpMenu && helpMenu.parentElement === menubar) {
+      menubar.insertBefore(updateMenu, helpMenu);
+    } else {
+      menubar.appendChild(updateMenu);
+    }
   }
 
   #initViewMenu() {

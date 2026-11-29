@@ -54,7 +54,7 @@ function init() {
   ]);
   let versionIdKey = "base";
   let versionAttributes = {
-    version: `Velo Pro 1.1.0 (Gecko ${AppConstants.ZEN_FIREFOX_VERSION} · Rust Engine)`,
+    version: `Velo Pro 1.1.0-Alpha 5 (Gecko ${AppConstants.ZEN_FIREFOX_VERSION} · Rust Engine)`,
   };
 
   let arch = Services.sysinfo.get("arch");

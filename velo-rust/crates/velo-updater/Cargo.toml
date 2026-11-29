@@ -1,0 +1,8 @@
+[package]
+name = "velo-updater"
+version = "1.1.0"
+edition = "2021"
+description = "Velo Update Wizard — Native macOS 3-step .zip Patch Updater & Rollback Wizard for Velo Pro, Velo Fast, and Velo Light"
+
+[dependencies]
+velo-core = { path = "../velo-core" }
