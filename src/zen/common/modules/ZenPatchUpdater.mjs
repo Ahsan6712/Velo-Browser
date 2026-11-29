@@ -3,23 +3,17 @@
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
 /**
- * Velo Patch Updater
- * Downloads (or loads offline) a self-contained `.zip` patch containing:
- *   - `patch.json`      (deterministic machine-readable file operations + sha256)
- *   - `instructions.md` (human-readable patch instructions)
- *   - `changelog.md`    (summary of what changed and where)
- *   - `code/`           (replacement/new files or patch payloads)
- *
- * Displays a temporary updating overlay with a loading bar, percentage readout,
- * and download byte progress, backs up existing files for 1-click rollback,
- * applies changes across `omni://`, `app://`, and `profile://` targets,
- * re-signs Velo.app on macOS, and restarts Velo.
+ * Velo Update Wizard (`ZenPatchUpdater.mjs`)
+ * Dedicated 3-step Update & Rollback Wizard accessible via Menu Bar -> Update:
+ *   Step 1: Select Patch (Check GitHub Latest, HTTPS URL, or Local .zip offline)
+ *   Step 2: Review & Verify (Inspect patch.json, changelog.md, instructions.md & SHA-256)
+ *   Step 3: Install & Restart (Live progress bar, %, byte progress, backup, codesign, restart)
  */
 
 const HTML_NS = "http://www.w3.org/1999/xhtml";
 const BACKUP_DIR_NAME = "velo-patch-backups";
 const GITHUB_RELEASES_API =
-  "https://api.github.com/repos/Ahsan6712/Velo-Browser/releases?per_page=5";
+  "https://api.github.com/repos/Ahsan6712/Velo-Browser/releases?per_page=20";
 
 function sanitizeRelPath(rel) {
   if (typeof rel !== "string" || !rel) {
@@ -90,16 +84,38 @@ function shellQuote(s) {
 
 function getAppBundlePath() {
   const greDir = Services.dirsvc.get("GreD", Ci.nsIFile);
-  // GreD is typically .../Velo.app/Contents/Resources
-  const contentsDir = greDir.parent;
-  const appDir = contentsDir?.parent;
+  const appDir = greDir.parent?.parent;
   if (appDir?.path?.endsWith(".app")) {
     return appDir.path;
   }
   return null;
 }
 
-function createUpdaterOverlay(win) {
+export function openExternalUpdater(edition = "fast") {
+  const candidates = [
+    "/Applications/Velo Updater.app/Contents/MacOS/velo-updater",
+    "/Applications/Velo Fast.app/Contents/Helpers/Velo Updater.app/Contents/MacOS/velo-updater",
+    "/Applications/Velo Light.app/Contents/Helpers/Velo Updater.app/Contents/MacOS/velo-updater",
+  ];
+  for (const binPath of candidates) {
+    try {
+      const f = Cc["@mozilla.org/file/local;1"].createInstance(Ci.nsIFile);
+      f.initWithPath(binPath);
+      if (f.exists()) {
+        const proc = Cc["@mozilla.org/process/util;1"].createInstance(
+          Ci.nsIProcess
+        );
+        proc.init(f);
+        const args = ["--edition", String(edition || "fast")];
+        proc.run(false, args, args.length);
+        return true;
+      }
+    } catch {}
+  }
+  return false;
+}
+
+function createWizardOverlay(win) {
   const doc = win.document;
   doc.getElementById("velo-patch-updater-overlay")?.remove();
 
@@ -120,10 +136,20 @@ function createUpdaterOverlay(win) {
     return el;
   };
 
+  const pillStyle = active =>
+    `flex:1;text-align:center;padding:6px 8px;border-radius:8px;font-size:11px;font-weight:600;` +
+    (active
+      ? "background:rgba(56,189,248,0.16);color:#38bdf8;border:1px solid rgba(56,189,248,0.38);"
+      : "background:rgba(128,128,128,0.12);color:inherit;opacity:0.7;border:1px solid transparent;");
+
+  const step1Pill = h("div", { text: "1. Select Patch", style: pillStyle(true) });
+  const step2Pill = h("div", { text: "2. Review & Verify", style: pillStyle(false) });
+  const step3Pill = h("div", { text: "3. Install & Restart", style: pillStyle(false) });
+
   const stageEl = h("div", {
     id: "velo-patch-stage",
-    text: "Ready to download or select a Velo patch (.zip).",
-    style: "font-size:12px;opacity:0.85;",
+    text: "Choose a Velo patch archive (.zip) or check GitHub for the latest update.",
+    style: "font-size:12px;opacity:0.86;",
   });
 
   const pctEl = h("div", {
@@ -157,15 +183,15 @@ function createUpdaterOverlay(win) {
   const changelogBox = h("pre", {
     id: "velo-patch-changelog",
     style:
-      "display:none;max-height:130px;overflow:auto;margin:4px 0 0;padding:8px 10px;border-radius:8px;background:rgba(0,0,0,0.22);font-size:11px;line-height:1.4;white-space:pre-wrap;font-family:ui-monospace,SFMono-Regular,monospace;",
+      "display:none;max-height:175px;overflow:auto;margin:2px 0;padding:10px 12px;border-radius:9px;background:rgba(0,0,0,0.26);font-size:11px;line-height:1.45;white-space:pre-wrap;font-family:ui-monospace,SFMono-Regular,monospace;",
   });
 
   const urlInput = h("input", {
     type: "url",
     id: "velo-patch-url-input",
-    placeholder: "https://.../VELO-patch.zip",
+    placeholder: "https://.../VELO-patch.zip or /path/to/patch.zip",
     style:
-      "flex:1;min-width:0;padding:7px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.16);background:rgba(0,0,0,0.22);color:inherit;font-size:12px;",
+      "flex:1;min-width:0;padding:8px 10px;border-radius:8px;border:1px solid rgba(128,128,128,0.28);background:rgba(0,0,0,0.22);color:inherit;font-size:12px;",
   });
 
   const pickBtn = h("button", {
@@ -173,23 +199,39 @@ function createUpdaterOverlay(win) {
     id: "velo-patch-pick-btn",
     text: "Local .zip…",
     style:
-      "padding:7px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.06);color:inherit;font-size:12px;cursor:pointer;",
+      "padding:8px 10px;border-radius:8px;border:1px solid rgba(128,128,128,0.28);background:rgba(128,128,128,0.12);color:inherit;font-size:12px;cursor:pointer;",
   });
 
   const checkBtn = h("button", {
     type: "button",
     id: "velo-patch-check-btn",
-    text: "Fetch Latest",
+    text: "Check GitHub",
     style:
-      "padding:7px 10px;border-radius:8px;border:1px solid rgba(56,189,248,0.45);background:rgba(56,189,248,0.12);color:#38bdf8;font-size:12px;font-weight:600;cursor:pointer;",
+      "padding:8px 11px;border-radius:8px;border:1px solid rgba(56,189,248,0.45);background:rgba(56,189,248,0.12);color:#38bdf8;font-size:12px;font-weight:600;cursor:pointer;",
   });
 
-  const installBtn = h("button", {
+  const rollbackBtn = h("button", {
+    type: "button",
+    id: "velo-patch-rollback-btn",
+    text: "Rollback",
+    style:
+      "padding:8px 10px;border-radius:8px;border:1px solid rgba(128,128,128,0.28);background:transparent;color:inherit;font-size:12px;cursor:pointer;",
+  });
+
+  const backBtn = h("button", {
+    type: "button",
+    id: "velo-patch-back-btn",
+    text: "← Back",
+    style:
+      "display:none;padding:8px 11px;border-radius:8px;border:1px solid rgba(128,128,128,0.28);background:transparent;color:inherit;font-size:12px;cursor:pointer;",
+  });
+
+  const nextBtn = h("button", {
     type: "button",
     id: "velo-patch-install-btn",
-    text: "Download & Install",
+    text: "Next: Inspect Patch →",
     style:
-      "padding:7px 14px;border-radius:8px;border:none;background:#38bdf8;color:#081018;font-size:12px;font-weight:700;cursor:pointer;",
+      "padding:8px 14px;border-radius:8px;border:none;background:#38bdf8;color:#081018;font-size:12px;font-weight:700;cursor:pointer;",
   });
 
   const closeBtn = h("button", {
@@ -197,7 +239,7 @@ function createUpdaterOverlay(win) {
     id: "velo-patch-close-btn",
     text: "Close",
     style:
-      "padding:7px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.16);background:transparent;color:inherit;font-size:12px;cursor:pointer;",
+      "padding:8px 10px;border-radius:8px;border:1px solid rgba(128,128,128,0.28);background:transparent;color:inherit;font-size:12px;cursor:pointer;",
   });
 
   const controlsRow = h(
@@ -210,37 +252,44 @@ function createUpdaterOverlay(win) {
     "div",
     {
       style:
-        "display:flex;gap:8px;justify-content:flex-end;align-items:center;margin-top:4px;",
+        "display:flex;gap:8px;justify-content:space-between;align-items:center;margin-top:4px;",
     },
-    [closeBtn, checkBtn, installBtn]
+    [
+      h("div", { style: "display:flex;gap:6px;" }, [closeBtn, rollbackBtn, backBtn]),
+      h("div", { style: "display:flex;gap:6px;" }, [checkBtn, nextBtn]),
+    ]
   );
 
   const card = h(
     "div",
     {
       style:
-        "width:440px;max-width:92vw;padding:18px 20px;border-radius:14px;background:light-dark(#f8fafc,#16181f);color:light-dark(#0f172a,#f1f5f9);border:1px solid light-dark(rgba(0,0,0,0.12),rgba(255,255,255,0.14));box-shadow:0 22px 60px rgba(0,0,0,0.45);display:flex;flex-direction:column;gap:10px;font-family:system-ui,-apple-system,sans-serif;",
+        "width:500px;max-width:94vw;padding:20px 22px;border-radius:14px;background:light-dark(#f8fafc,#141720);color:light-dark(#0f172a,#f1f5f9);border:1px solid light-dark(rgba(0,0,0,0.12),rgba(255,255,255,0.14));box-shadow:0 22px 60px rgba(0,0,0,0.48);display:flex;flex-direction:column;gap:11px;font-family:system-ui,-apple-system,sans-serif;",
     },
     [
       h(
         "div",
         {
-          style:
-            "display:flex;justify-content:space-between;align-items:center;",
+          style: "display:flex;justify-content:space-between;align-items:center;",
         },
         [
           h("div", {
-            text: "Velo Patch Updater",
+            text: "Velo Update Wizard",
             style: "font-weight:700;font-size:15px;",
           }),
           pctEl,
         ]
       ),
+      h("div", { style: "display:flex;gap:6px;" }, [
+        step1Pill,
+        step2Pill,
+        step3Pill,
+      ]),
       stageEl,
       barTrack,
       bytesEl,
-      changelogBox,
       controlsRow,
+      changelogBox,
       actionsRow,
     ]
   );
@@ -250,12 +299,26 @@ function createUpdaterOverlay(win) {
     {
       id: "velo-patch-updater-overlay",
       style:
-        "position:fixed;inset:0;z-index:2147483647;background:rgba(8,10,15,0.58);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;",
+        "position:fixed;inset:0;z-index:2147483647;background:rgba(8,10,15,0.62);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;",
     },
     [card]
   );
 
   doc.documentElement.appendChild(overlay);
+
+  const setStep = step => {
+    step1Pill.setAttribute("style", pillStyle(step === 1));
+    step2Pill.setAttribute("style", pillStyle(step === 2));
+    step3Pill.setAttribute("style", pillStyle(step === 3));
+    controlsRow.style.display = step === 1 ? "flex" : "none";
+    checkBtn.style.display = step === 1 ? "inline-block" : "none";
+    rollbackBtn.style.display = step === 1 ? "inline-block" : "none";
+    backBtn.style.display = step === 2 ? "inline-block" : "none";
+    changelogBox.style.display = step >= 2 ? "block" : "none";
+    nextBtn.style.display = step === 3 ? "none" : "inline-block";
+    nextBtn.textContent =
+      step === 1 ? "Next: Inspect Patch →" : "Install & Restart Velo";
+  };
 
   const setProgress = (pct, stageText, bytesText = null) => {
     const clamped = Math.max(0, Math.min(100, Math.round(pct)));
@@ -273,20 +336,36 @@ function createUpdaterOverlay(win) {
     urlInput.disabled = busy;
     pickBtn.disabled = busy;
     checkBtn.disabled = busy;
-    installBtn.disabled = busy;
+    rollbackBtn.disabled = busy;
+    backBtn.disabled = busy;
+    nextBtn.disabled = busy;
     closeBtn.disabled = busy;
   };
 
-  closeBtn.addEventListener("click", () => overlay.remove());
+  const closeOverlay = () => {
+    win.removeEventListener("keydown", onEsc, true);
+    overlay.remove();
+  };
+  const onEsc = e => {
+    if (e.key === "Escape" && !nextBtn.disabled) {
+      e.preventDefault();
+      closeOverlay();
+    }
+  };
+  win.addEventListener("keydown", onEsc, true);
+  closeBtn.addEventListener("click", closeOverlay);
 
   return {
     overlay,
     urlInput,
     pickBtn,
     checkBtn,
-    installBtn,
+    rollbackBtn,
+    backBtn,
+    nextBtn,
     closeBtn,
     changelogBox,
+    setStep,
     setProgress,
     setBusy,
   };
@@ -303,7 +382,7 @@ async function downloadZipWithProgress(url, destPath, ui) {
     throw new Error("Only HTTPS patch URLs are permitted.");
   }
 
-  ui.setProgress(2, "Connecting to patch server…", parsed.hostname);
+  ui.setProgress(5, "Connecting to patch server…", parsed.hostname);
   const resp = await fetch(parsed.href, {
     signal:
       typeof AbortSignal?.timeout === "function"
@@ -379,59 +458,75 @@ function resolveTarget(target, omniStageDir, appBaseDir, profileDir) {
   throw new Error(`Unsupported target scheme: ${target}`);
 }
 
-export async function applyPatchZipFile(win, zipPath, ui) {
+async function inspectPatchZip(zipPath, ui) {
   const tmpBase = PathUtils.join(
     PathUtils.tempDir,
     `velo_patch_${Date.now()}`
   );
   const extractDir = PathUtils.join(tmpBase, "extracted");
-  const omniStageDir = PathUtils.join(tmpBase, "omni");
 
-  try {
-    ui.setProgress(50, "Extracting patch archive…");
-    await IOUtils.makeDirectory(extractDir, { createAncestors: true });
-    await runShell(
-      `/usr/bin/unzip -oq ${shellQuote(zipPath)} -d ${shellQuote(extractDir)}`
-    );
+  ui.setProgress(52, "Extracting patch archive…");
+  await IOUtils.makeDirectory(extractDir, { createAncestors: true });
+  await runShell(
+    `/usr/bin/unzip -oq ${shellQuote(zipPath)} -d ${shellQuote(extractDir)}`
+  );
 
-    const manifestPath = PathUtils.join(extractDir, "patch.json");
-    if (!(await IOUtils.exists(manifestPath))) {
-      throw new Error("Invalid patch .zip: missing patch.json.");
-    }
-    const manifest = await IOUtils.readJSON(manifestPath);
-    if (
-      manifest?.schemaVersion !== 1 ||
-      !Array.isArray(manifest.operations) ||
-      !manifest.operations.length
-    ) {
-      throw new Error("Invalid patch.json format or empty operations.");
-    }
+  const manifestPath = PathUtils.join(extractDir, "patch.json");
+  if (!(await IOUtils.exists(manifestPath))) {
+    await IOUtils.remove(tmpBase, { recursive: true, ignoreAbsent: true }).catch(() => {});
+    throw new Error("Invalid patch .zip: missing patch.json.");
+  }
+  const manifest = await IOUtils.readJSON(manifestPath);
+  if (
+    manifest?.schemaVersion !== 1 ||
+    !Array.isArray(manifest.operations) ||
+    !manifest.operations.length
+  ) {
+    await IOUtils.remove(tmpBase, { recursive: true, ignoreAbsent: true }).catch(() => {});
+    throw new Error("Invalid patch.json format or empty operations.");
+  }
 
-    const changelogPath = PathUtils.join(extractDir, "changelog.md");
-    if (await IOUtils.exists(changelogPath)) {
-      const clText = await IOUtils.readUTF8(changelogPath);
-      ui.changelogBox.textContent = clText.slice(0, 2000);
-      ui.changelogBox.style.display = "block";
-    }
-
-    ui.setProgress(62, "Verifying offline SHA-256 checksums…");
-    for (const op of manifest.operations) {
-      if (op.action === "replace" || op.action === "add") {
-        const srcRel = sanitizeRelPath(op.source);
-        if (!srcRel) {
-          throw new Error(`Unsafe source path in patch.json: ${op.source}`);
-        }
-        const srcAbs = PathUtils.join(extractDir, ...srcRel.split("/"));
-        const bytes = await IOUtils.read(srcAbs);
-        if (op.sha256) {
-          const actual = await sha256Hex(bytes);
-          if (actual.toLowerCase() !== String(op.sha256).toLowerCase()) {
-            throw new Error(`Checksum mismatch for ${srcRel}`);
-          }
+  ui.setProgress(62, "Verifying offline SHA-256 checksums…");
+  for (const op of manifest.operations) {
+    if (op.action === "replace" || op.action === "add") {
+      const srcRel = sanitizeRelPath(op.source);
+      if (!srcRel) {
+        throw new Error(`Unsafe source path in patch.json: ${op.source}`);
+      }
+      const srcAbs = PathUtils.join(extractDir, ...srcRel.split("/"));
+      const bytes = await IOUtils.read(srcAbs);
+      if (op.sha256) {
+        const actual = await sha256Hex(bytes);
+        if (actual.toLowerCase() !== String(op.sha256).toLowerCase()) {
+          throw new Error(`Offline SHA-256 mismatch for ${srcRel}`);
         }
       }
     }
+  }
 
+  const changelogPath = PathUtils.join(extractDir, "changelog.md");
+  const instructionsPath = PathUtils.join(extractDir, "instructions.md");
+  const clText = (await IOUtils.exists(changelogPath))
+    ? await IOUtils.readUTF8(changelogPath)
+    : "No changelog.md provided.";
+  const instText = (await IOUtils.exists(instructionsPath))
+    ? await IOUtils.readUTF8(instructionsPath)
+    : "";
+
+  return {
+    tmpBase,
+    extractDir,
+    manifest,
+    previewText: `${clText}${instText ? `\n\n---\n\n${instText}` : ""}`,
+  };
+}
+
+async function applyVerifiedPatch(win, prepared, ui) {
+  const { tmpBase, extractDir, manifest } = prepared;
+  const omniStageDir = PathUtils.join(tmpBase, "omni");
+
+  try {
+    ui.setStep(3);
     const greDir = Services.dirsvc.get("GreD", Ci.nsIFile).path;
     const omniJaPath = PathUtils.join(greDir, "browser", "omni.ja");
     const appBaseDir = getAppBundlePath() || greDir;
@@ -521,7 +616,7 @@ export async function applyPatchZipFile(win, zipPath, ui) {
   }
 }
 
-export async function rollbackLastPatch(win) {
+export async function rollbackLastPatch() {
   const backupsRoot = PathUtils.join(PathUtils.profileDir, BACKUP_DIR_NAME);
   if (!(await IOUtils.exists(backupsRoot))) {
     throw new Error("No patch backups found.");
@@ -563,30 +658,40 @@ export async function findLatestPatchUrl() {
     throw new Error(`GitHub check failed (HTTP ${resp.status}).`);
   }
   const releases = await resp.json();
-  for (const rel of releases) {
-    const asset = (rel.assets || []).find(a =>
-      String(a.name || "").endsWith("-patch.zip")
-    );
-    if (asset?.browser_download_url) {
-      return {
-        url: asset.browser_download_url,
-        name: asset.name,
-        tag: rel.tag_name,
-      };
-    }
+  const findAsset = rel =>
+    (rel.assets || []).find(a => String(a.name || "").endsWith("-patch.zip"));
+  const v10Release = releases.find(
+    rel => String(rel.tag_name || "").startsWith("v1.0.") && findAsset(rel)?.browser_download_url
+  );
+  const chosen =
+    v10Release || releases.find(rel => findAsset(rel)?.browser_download_url);
+  if (chosen) {
+    const asset = findAsset(chosen);
+    return {
+      url: asset.browser_download_url,
+      name: asset.name,
+      tag: chosen.tag_name,
+    };
   }
   return null;
 }
 
-export function openPatchInstaller(win, prefillUrl = null) {
-  const ui = createUpdaterOverlay(win);
+export function openPatchInstaller(win, prefillUrl = null, options = {}) {
+  const ui = createWizardOverlay(win);
   let selectedLocalPath = null;
+  let preparedPatch = null;
+  let downloadedTempZip = null;
+  let currentStep = 1;
 
+  ui.setStep(1);
   if (prefillUrl) {
     ui.urlInput.value = prefillUrl;
   }
+  if (options.statusMessage) {
+    ui.setProgress(0, options.statusMessage);
+  }
 
-  ui.pickBtn.addEventListener("click", () => {
+  const openFilePicker = () => {
     const fp = Cc["@mozilla.org/filepicker;1"].createInstance(Ci.nsIFilePicker);
     fp.init(win.browsingContext, "Select Velo Update Patch (.zip)", fp.modeOpen);
     fp.appendFilter("Velo Patch Archive (*.zip)", "*.zip");
@@ -597,9 +702,9 @@ export function openPatchInstaller(win, prefillUrl = null) {
         ui.setProgress(0, "Local patch selected (ready offline).", fp.file.leafName);
       }
     });
-  });
+  };
 
-  ui.checkBtn.addEventListener("click", async () => {
+  const checkGitHub = async () => {
     ui.setBusy(true);
     try {
       ui.setProgress(5, "Checking GitHub for latest Velo patch…");
@@ -609,48 +714,112 @@ export function openPatchInstaller(win, prefillUrl = null) {
       } else {
         selectedLocalPath = null;
         ui.urlInput.value = found.url;
-        ui.setProgress(10, `Found ${found.name} (${found.tag}). Ready to install.`);
+        ui.setProgress(
+          10,
+          `Found ${found.name} (${found.tag}). Click Next to inspect.`
+        );
       }
     } catch (e) {
       ui.setProgress(0, `Check failed: ${e.message}`);
     } finally {
       ui.setBusy(false);
     }
+  };
+
+  ui.pickBtn.addEventListener("click", openFilePicker);
+  ui.checkBtn.addEventListener("click", checkGitHub);
+
+  ui.rollbackBtn.addEventListener("click", async () => {
+    ui.setBusy(true);
+    ui.setStep(3);
+    ui.setProgress(60, "Restoring latest pre-patch backup…");
+    try {
+      await rollbackLastPatch();
+    } catch (e) {
+      ui.setStep(1);
+      ui.setProgress(0, `Rollback failed: ${e.message}`);
+      ui.setBusy(false);
+    }
   });
 
-  ui.installBtn.addEventListener("click", async () => {
-    const val = ui.urlInput.value.trim();
-    if (!val) {
-      ui.setProgress(0, "Enter a patch .zip URL or select a local .zip file.");
-      return;
+  ui.backBtn.addEventListener("click", async () => {
+    if (preparedPatch?.tmpBase) {
+      await IOUtils.remove(preparedPatch.tmpBase, {
+        recursive: true,
+        ignoreAbsent: true,
+      }).catch(() => {});
+      preparedPatch = null;
     }
-    ui.setBusy(true);
-    let tempZip = null;
-    try {
-      let zipToApply = selectedLocalPath;
-      if (!zipToApply && !val.startsWith("https://")) {
-        zipToApply = val;
+    currentStep = 1;
+    ui.setStep(1);
+    ui.setProgress(0, "Select a patch archive or check GitHub.");
+  });
+
+  ui.nextBtn.addEventListener("click", async () => {
+    if (currentStep === 1) {
+      const val = ui.urlInput.value.trim();
+      if (!val) {
+        ui.setProgress(0, "Enter an HTTPS patch URL or pick a local .zip file.");
+        return;
       }
-      if (!zipToApply) {
-        tempZip = PathUtils.join(
-          PathUtils.tempDir,
-          `velo_dl_${Date.now()}.zip`
+      ui.setBusy(true);
+      try {
+        let zipToInspect = selectedLocalPath;
+        if (!zipToInspect && !val.startsWith("https://")) {
+          zipToInspect = val;
+        }
+        if (!zipToInspect) {
+          downloadedTempZip = PathUtils.join(
+            PathUtils.tempDir,
+            `velo_dl_${Date.now()}.zip`
+          );
+          await downloadZipWithProgress(val, downloadedTempZip, ui);
+          zipToInspect = downloadedTempZip;
+        } else {
+          ui.setProgress(45, "Loaded local patch offline.", zipToInspect);
+        }
+
+        preparedPatch = await inspectPatchZip(zipToInspect, ui);
+        if (downloadedTempZip) {
+          await IOUtils.remove(downloadedTempZip, { ignoreAbsent: true }).catch(
+            () => {}
+          );
+          downloadedTempZip = null;
+        }
+
+        ui.changelogBox.textContent = preparedPatch.previewText;
+        currentStep = 2;
+        ui.setStep(2);
+        ui.setProgress(
+          65,
+          `Verified ${preparedPatch.manifest.patchId} (${preparedPatch.manifest.operations.length} file ops). Click Install & Restart Velo.`,
+          "Offline SHA-256 verified"
         );
-        await downloadZipWithProgress(val, tempZip, ui);
-        zipToApply = tempZip;
-      } else {
-        ui.setProgress(45, "Loaded local patch offline.", zipToApply);
+      } catch (e) {
+        ui.setStep(1);
+        ui.setProgress(0, `Inspect failed: ${e.message}`);
+      } finally {
+        ui.setBusy(false);
       }
-      await applyPatchZipFile(win, zipToApply, ui);
-    } catch (e) {
-      ui.setProgress(0, `Patch failed: ${e.message}`);
-      ui.setBusy(false);
-    } finally {
-      if (tempZip) {
-        await IOUtils.remove(tempZip, { ignoreAbsent: true }).catch(() => {});
+    } else if (currentStep === 2 && preparedPatch) {
+      ui.setBusy(true);
+      currentStep = 3;
+      try {
+        await applyVerifiedPatch(win, preparedPatch, ui);
+      } catch (e) {
+        currentStep = 1;
+        ui.setStep(1);
+        ui.setProgress(0, `Patch failed: ${e.message}`);
+        ui.setBusy(false);
       }
     }
   });
+
+  if (options.autoCheck) {
+    checkGitHub();
+  } else if (options.pickLocal) {
+    win.setTimeout(openFilePicker, 80);
+  }
 
   return ui;
 }

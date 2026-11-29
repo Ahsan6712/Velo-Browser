@@ -890,7 +890,7 @@ class ZenStartup {
             type: "button",
             class: "zen-cp-action-btn",
             "data-action": "install-patch",
-            text: "Patch (.zip)",
+            text: "Update Wizard",
           }),
           h("button", {
             type: "button",
