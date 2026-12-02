@@ -605,12 +605,46 @@ async function applyVerifiedPatch(win, prepared, ui) {
 
     ui.setProgress(100, "Patch installed! Restarting Velo…", "100% Complete");
     await new Promise(r => win.setTimeout(r, 700));
+    await clearMozillaUpdateCache();
     Services.appinfo.invalidateCachesOnRestart();
     Services.startup.quit(
       Ci.nsIAppStartup.eRestart | Ci.nsIAppStartup.eAttemptQuit
     );
   } finally {
     await IOUtils.remove(tmpBase, { recursive: true, ignoreAbsent: true }).catch(
+      () => {}
+    );
+  }
+}
+
+async function clearMozillaUpdateCache() {
+  const dirs = new Set();
+  try {
+    const updRoot = Services.dirsvc.get("UpdRootD", Ci.nsIFile)?.path;
+    if (updRoot) {
+      dirs.add(updRoot);
+    }
+  } catch {}
+  try {
+    if (Services.appinfo.OS === "Darwin") {
+      const home = Services.dirsvc.get("Home", Ci.nsIFile)?.path;
+      if (home) {
+        dirs.add(
+          PathUtils.join(
+            home,
+            "Library",
+            "Caches",
+            "Mozilla",
+            "updates",
+            "Applications",
+            "Velo"
+          )
+        );
+      }
+    }
+  } catch {}
+  for (const dir of dirs) {
+    await IOUtils.remove(dir, { recursive: true, ignoreAbsent: true }).catch(
       () => {}
     );
   }
@@ -640,6 +674,7 @@ export async function rollbackLastPatch() {
       `xattr -cr ${shellQuote(appBundle)} && codesign --force --deep --sign - ${shellQuote(appBundle)}`
     );
   }
+  await clearMozillaUpdateCache();
   Services.appinfo.invalidateCachesOnRestart();
   Services.startup.quit(
     Ci.nsIAppStartup.eRestart | Ci.nsIAppStartup.eAttemptQuit

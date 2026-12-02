@@ -1,9 +1,11 @@
-# Velo Browser (`v1.0.0-Alpha 6`)
+# Velo Browser (`v1.0.0-Beta 1`)
 
 **Velo** is a high-speed, distraction-free macOS browser built for pros by **NOS Creative**—combining a 10-module zero-dependency **Rust Fast Engine** (`zen_fast_engine`), ultra-light **Hydrogen Mode**, live **Horizontal Tabs**, native Liquid Glass styling, Chrome-style & Grid Tab Groups, and tuned Gecko performance.
 
-## What's New in `v1.0.0-Alpha 6`
+## What's New in `v1.0.0-Beta 1`
 
+- **Permanent Startup & Updater Fix (`distribution/policies.json` + `ZenStartup.mjs`)**: Permanently disables Mozilla's background `.mar` updater (`DisableAppUpdate: true`, `AppAutoUpdate: false`, `BackgroundAppUpdate: false`) and automatically purges any stale `~/Library/Caches/Mozilla/updates/Applications/Velo` cache on startup and before patch restarts so Velo never exits on a missing upstream `updater.app`.
+- **Menu Bar Update Wizard (`Update` → `Open Velo Update Wizard…`)**: Built-in 3-step `.zip` patch installer & rollback wizard (`Select Patch` → `Review & Verify` → `Install & Restart`) with offline SHA-256 verification and automatic browser relaunch.
 - **Hydrogen Mode (`zen.hydrogen.enabled`)**: Helium-inspired ultra-light performance mode that skips loading 7 optional Zen modules (`~220.6 KB` of unused JS: Mods, Glance, Tab Renamer, View Splitter, Emoji Picker, Download Animation, Share Manager) at startup with zero-error Proxy stubs, strips all `backdrop-filter`/blur/shadow/animation overhead for flat minimal chrome, and applies aggressive 2-minute idle tab eviction + privacy defaults (cleanly restored when toggled off).
 - **Horizontal Tabs (`zen.tabs.horizontal-mode`)**: Live switch in the Velo Control Panel (`⌥⇧P`) that transforms the sidebar into a sleek `38px` top horizontal tab strip with compact pinned/favorite icon tiles, inline Chrome-style tab group headers, and inline quick controls — works in both Normal and Hydrogen modes with zero restart.
 
