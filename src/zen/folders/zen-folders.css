@@ -658,10 +658,11 @@ zen-folder > .tab-group-container {
 }
 
 .zen-cp-container {
-  width: 344px;
-  max-height: 620px;
+  width: 356px;
+  max-height: 640px;
   overflow-y: auto;
-  padding: 12px;
+  scrollbar-width: thin;
+  padding: 14px;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -675,16 +676,17 @@ zen-folder > .tab-group-container {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 9px;
-  border-radius: 9px;
-  background: light-dark(rgba(0, 0, 0, 0.05), rgba(255, 255, 255, 0.07));
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: light-dark(rgba(0, 0, 0, 0.045), rgba(255, 255, 255, 0.065));
   border: 1px solid light-dark(rgba(0, 0, 0, 0.09), rgba(255, 255, 255, 0.12));
-  transition: border-color 0.14s ease, background-color 0.14s ease;
+  transition: border-color 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
 }
 
 .zen-cp-search-wrap:focus-within {
-  border-color: var(--zen-primary-color, #1a73e8);
-  background: light-dark(rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.1));
+  border-color: var(--zen-primary-color, light-dark(#0ea5e9, #38bdf8));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--zen-primary-color, #38bdf8) 22%, transparent);
+  background: light-dark(rgba(255, 255, 255, 0.94), rgba(255, 255, 255, 0.1));
 }
 
 .zen-cp-search-icon {
@@ -898,35 +900,38 @@ zen-folder > .tab-group-container {
 
 .zen-cp-action-btn {
   flex: 1;
-  border: 1px solid light-dark(rgba(0, 0, 0, 0.1), rgba(255, 255, 255, 0.14));
-  background: light-dark(rgba(0, 0, 0, 0.04), rgba(255, 255, 255, 0.07));
+  border: 1px solid light-dark(rgba(0, 0, 0, 0.1), rgba(255, 255, 255, 0.12));
+  background: light-dark(rgba(0, 0, 0, 0.035), rgba(255, 255, 255, 0.065));
   color: inherit;
-  border-radius: 7px;
-  padding: 5px 6px;
+  border-radius: 8px;
+  padding: 6px 8px;
   font-size: 11px;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
-  transition: background-color 0.12s ease, border-color 0.12s ease;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background-color 0.12s ease, border-color 0.12s ease, transform 0.08s ease;
 }
 
 .zen-cp-action-btn:hover {
-  background: light-dark(rgba(0, 0, 0, 0.09), rgba(255, 255, 255, 0.14));
+  background: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.13));
+  border-color: light-dark(rgba(0, 0, 0, 0.16), rgba(255, 255, 255, 0.2));
 }
 
 .zen-cp-action-btn.active {
-  background: color-mix(in srgb, var(--zen-primary-color, #4c9aff) 24%, transparent);
-  border-color: color-mix(in srgb, var(--zen-primary-color, #4c9aff) 55%, transparent);
+  background: color-mix(in srgb, var(--zen-primary-color, #38bdf8) 22%, transparent);
+  border-color: color-mix(in srgb, var(--zen-primary-color, #38bdf8) 55%, transparent);
 }
 
 .zen-cp-section {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 8px 10px;
+  padding: 9px 11px;
   border-radius: 10px;
-  background: light-dark(rgba(0, 0, 0, 0.03), rgba(255, 255, 255, 0.04));
-  border: 1px solid light-dark(rgba(0, 0, 0, 0.06), rgba(255, 255, 255, 0.07));
+  background: light-dark(rgba(0, 0, 0, 0.028), rgba(255, 255, 255, 0.038));
+  border: 1px solid light-dark(rgba(0, 0, 0, 0.07), rgba(255, 255, 255, 0.08));
 }
 
 .zen-cp-section-title {
@@ -1001,9 +1006,14 @@ zen-folder > .tab-group-container {
 }
 
 .zen-cp-footer-actions {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
-  padding-top: 2px;
+  padding-top: 4px;
+}
+
+.zen-cp-footer-actions > .zen-cp-action-btn:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
 }
 
 .zen-cp-segmented {
@@ -1617,8 +1627,8 @@ zen-folder > .tab-group-container {
   min-width: 0 !important;
   max-width: none !important;
   height: 38px !important;
-  gap: 3px !important;
-  padding: 0 !important;
+  gap: 4px !important;
+  padding: 0 2px !important;
   margin: 0 !important;
 }
 
@@ -1627,7 +1637,7 @@ zen-folder > .tab-group-container {
   min-width: 1px !important;
   height: 18px !important;
   min-height: 18px !important;
-  margin: 0 4px !important;
+  margin: 0 5px !important;
 }
 
 :root[zen-horizontal-tabs="true"] #navigator-toolbox .tabbrowser-tab {
@@ -1641,6 +1651,8 @@ zen-folder > .tab-group-container {
   margin: 0 !important;
   padding: 0 !important;
   align-self: center !important;
+  border-radius: 7px !important;
+  transition: background-color 0.12s ease !important;
   color: light-dark(#1a1c22, #e9ecf2) !important;
 }
 

@@ -137,10 +137,10 @@ function createWizardOverlay(win) {
   };
 
   const pillStyle = active =>
-    `flex:1;text-align:center;padding:6px 8px;border-radius:8px;font-size:11px;font-weight:600;` +
+    `flex:1;text-align:center;padding:6px 8px;border-radius:8px;font-size:11px;font-weight:600;transition:all 0.14s ease;` +
     (active
-      ? "background:rgba(56,189,248,0.16);color:#38bdf8;border:1px solid rgba(56,189,248,0.38);"
-      : "background:rgba(128,128,128,0.12);color:inherit;opacity:0.7;border:1px solid transparent;");
+      ? "background:light-dark(rgba(14,165,233,0.14),rgba(56,189,248,0.16));color:light-dark(#0284c7,#38bdf8);border:1px solid light-dark(rgba(14,165,233,0.36),rgba(56,189,248,0.38));"
+      : "background:light-dark(rgba(0,0,0,0.05),rgba(255,255,255,0.06));color:inherit;opacity:0.72;border:1px solid transparent;");
 
   const step1Pill = h("div", { text: "1. Select Patch", style: pillStyle(true) });
   const step2Pill = h("div", { text: "2. Review & Verify", style: pillStyle(false) });
@@ -156,7 +156,7 @@ function createWizardOverlay(win) {
     id: "velo-patch-pct",
     text: "0%",
     style:
-      "font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;color:#38bdf8;",
+      "font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;color:light-dark(#0284c7,#38bdf8);",
   });
 
   const bytesEl = h("div", {
@@ -168,14 +168,14 @@ function createWizardOverlay(win) {
   const barFill = h("div", {
     id: "velo-patch-bar-fill",
     style:
-      "height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#38bdf8,#818cf8);transition:width 0.18s ease;",
+      "height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,light-dark(#0ea5e9,#38bdf8),#6366f1);transition:width 0.18s ease;",
   });
 
   const barTrack = h(
     "div",
     {
       style:
-        "width:100%;height:8px;border-radius:999px;background:rgba(128,128,128,0.22);overflow:hidden;",
+        "width:100%;height:8px;border-radius:999px;background:light-dark(rgba(0,0,0,0.1),rgba(255,255,255,0.14));overflow:hidden;",
     },
     [barFill]
   );
@@ -183,7 +183,7 @@ function createWizardOverlay(win) {
   const changelogBox = h("pre", {
     id: "velo-patch-changelog",
     style:
-      "display:none;max-height:175px;overflow:auto;margin:2px 0;padding:10px 12px;border-radius:9px;background:rgba(0,0,0,0.26);font-size:11px;line-height:1.45;white-space:pre-wrap;font-family:ui-monospace,SFMono-Regular,monospace;",
+      "display:none;max-height:180px;overflow:auto;margin:2px 0;padding:10px 12px;border-radius:9px;border:1px solid light-dark(rgba(0,0,0,0.08),rgba(255,255,255,0.1));background:light-dark(rgba(0,0,0,0.04),rgba(0,0,0,0.28));font-size:11px;line-height:1.48;white-space:pre-wrap;font-family:ui-monospace,SFMono-Regular,monospace;",
   });
 
   const urlInput = h("input", {
@@ -191,7 +191,7 @@ function createWizardOverlay(win) {
     id: "velo-patch-url-input",
     placeholder: "https://.../VELO-patch.zip or /path/to/patch.zip",
     style:
-      "flex:1;min-width:0;padding:8px 10px;border-radius:8px;border:1px solid rgba(128,128,128,0.28);background:rgba(0,0,0,0.22);color:inherit;font-size:12px;",
+      "flex:1;min-width:0;padding:8px 10px;border-radius:8px;border:1px solid light-dark(rgba(0,0,0,0.14),rgba(255,255,255,0.16));background:light-dark(#fff,rgba(0,0,0,0.24));color:inherit;font-size:12px;outline:none;",
   });
 
   const pickBtn = h("button", {
@@ -199,7 +199,7 @@ function createWizardOverlay(win) {
     id: "velo-patch-pick-btn",
     text: "Local .zip…",
     style:
-      "padding:8px 10px;border-radius:8px;border:1px solid rgba(128,128,128,0.28);background:rgba(128,128,128,0.12);color:inherit;font-size:12px;cursor:pointer;",
+      "padding:8px 11px;border-radius:8px;border:1px solid light-dark(rgba(0,0,0,0.14),rgba(255,255,255,0.16));background:light-dark(rgba(0,0,0,0.05),rgba(255,255,255,0.08));color:inherit;font-size:12px;font-weight:600;cursor:pointer;",
   });
 
   const checkBtn = h("button", {
@@ -207,7 +207,7 @@ function createWizardOverlay(win) {
     id: "velo-patch-check-btn",
     text: "Check GitHub",
     style:
-      "padding:8px 11px;border-radius:8px;border:1px solid rgba(56,189,248,0.45);background:rgba(56,189,248,0.12);color:#38bdf8;font-size:12px;font-weight:600;cursor:pointer;",
+      "padding:8px 11px;border-radius:8px;border:1px solid light-dark(rgba(14,165,233,0.45),rgba(56,189,248,0.45));background:light-dark(rgba(14,165,233,0.1),rgba(56,189,248,0.12));color:light-dark(#0284c7,#38bdf8);font-size:12px;font-weight:600;cursor:pointer;",
   });
 
   const rollbackBtn = h("button", {
@@ -215,7 +215,7 @@ function createWizardOverlay(win) {
     id: "velo-patch-rollback-btn",
     text: "Rollback",
     style:
-      "padding:8px 10px;border-radius:8px;border:1px solid rgba(128,128,128,0.28);background:transparent;color:inherit;font-size:12px;cursor:pointer;",
+      "padding:8px 10px;border-radius:8px;border:1px solid light-dark(rgba(0,0,0,0.14),rgba(255,255,255,0.16));background:transparent;color:inherit;font-size:12px;cursor:pointer;",
   });
 
   const backBtn = h("button", {
@@ -223,7 +223,7 @@ function createWizardOverlay(win) {
     id: "velo-patch-back-btn",
     text: "← Back",
     style:
-      "display:none;padding:8px 11px;border-radius:8px;border:1px solid rgba(128,128,128,0.28);background:transparent;color:inherit;font-size:12px;cursor:pointer;",
+      "display:none;padding:8px 11px;border-radius:8px;border:1px solid light-dark(rgba(0,0,0,0.14),rgba(255,255,255,0.16));background:transparent;color:inherit;font-size:12px;cursor:pointer;",
   });
 
   const nextBtn = h("button", {
@@ -231,7 +231,7 @@ function createWizardOverlay(win) {
     id: "velo-patch-install-btn",
     text: "Next: Inspect Patch →",
     style:
-      "padding:8px 14px;border-radius:8px;border:none;background:#38bdf8;color:#081018;font-size:12px;font-weight:700;cursor:pointer;",
+      "padding:8px 14px;border-radius:8px;border:none;background:light-dark(#0ea5e9,#38bdf8);color:#06121a;font-size:12px;font-weight:700;cursor:pointer;",
   });
 
   const closeBtn = h("button", {
@@ -693,20 +693,20 @@ export async function findLatestPatchUrl() {
     throw new Error(`GitHub check failed (HTTP ${resp.status}).`);
   }
   const releases = await resp.json();
-  const findAsset = rel =>
-    (rel.assets || []).find(a => String(a.name || "").endsWith("-patch.zip"));
-  const v10Release = releases.find(
-    rel => String(rel.tag_name || "").startsWith("v1.0.") && findAsset(rel)?.browser_download_url
-  );
-  const chosen =
-    v10Release || releases.find(rel => findAsset(rel)?.browser_download_url);
-  if (chosen) {
-    const asset = findAsset(chosen);
-    return {
-      url: asset.browser_download_url,
-      name: asset.name,
-      tag: chosen.tag_name,
-    };
+  for (const rel of releases) {
+    if (!String(rel.tag_name || "").startsWith("v1.0.")) {
+      continue;
+    }
+    const asset = (rel.assets || []).find(a =>
+      String(a.name || "").endsWith("-patch.zip")
+    );
+    if (asset?.browser_download_url) {
+      return {
+        url: asset.browser_download_url,
+        name: asset.name,
+        tag: rel.tag_name,
+      };
+    }
   }
   return null;
 }

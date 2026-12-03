@@ -1,9 +1,11 @@
-# Velo Browser (`v1.0.0-Beta 1`)
+# Velo Browser (`v1.0.0-Beta 2`)
 
 **Velo** is a high-speed, distraction-free macOS browser built for pros by **NOS Creative**—combining a 10-module zero-dependency **Rust Fast Engine** (`zen_fast_engine`), ultra-light **Hydrogen Mode**, live **Horizontal Tabs**, native Liquid Glass styling, Chrome-style & Grid Tab Groups, and tuned Gecko performance.
 
-## What's New in `v1.0.0-Beta 1`
+## What's New in `v1.0.0-Beta 2`
 
+- **Unified UI Cleanup**: Polished Control Panel (`⌥⇧P`) with a 2-column footer action grid, crisp Liquid Glass borders, `#0ea5e9`/`#38bdf8` focus rings, refined Horizontal Tabs spacing, and adaptive light/dark Update Wizard styling.
+- **Strict `v1.0.*` Patch Track Filtering (`ZenPatchUpdater.mjs`)**: GitHub patch checks inside `1.0.0` strictly target `v1.0.*` releases so `1.0.0` never pulls `1.1.0` patches.
 - **Permanent Startup & Updater Fix (`distribution/policies.json` + `ZenStartup.mjs`)**: Permanently disables Mozilla's background `.mar` updater (`DisableAppUpdate: true`, `AppAutoUpdate: false`, `BackgroundAppUpdate: false`) and automatically purges any stale `~/Library/Caches/Mozilla/updates/Applications/Velo` cache on startup and before patch restarts so Velo never exits on a missing upstream `updater.app`.
 - **Menu Bar Update Wizard (`Update` → `Open Velo Update Wizard…`)**: Built-in 3-step `.zip` patch installer & rollback wizard (`Select Patch` → `Review & Verify` → `Install & Restart`) with offline SHA-256 verification and automatic browser relaunch.
 - **Hydrogen Mode (`zen.hydrogen.enabled`)**: Helium-inspired ultra-light performance mode that skips loading 7 optional Zen modules (`~220.6 KB` of unused JS: Mods, Glance, Tab Renamer, View Splitter, Emoji Picker, Download Animation, Share Manager) at startup with zero-error Proxy stubs, strips all `backdrop-filter`/blur/shadow/animation overhead for flat minimal chrome, and applies aggressive 2-minute idle tab eviction + privacy defaults (cleanly restored when toggled off).
