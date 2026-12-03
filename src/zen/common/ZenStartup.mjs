@@ -38,8 +38,49 @@ class ZenStartup {
   }
 
   init() {
+    this.#purgeStaleMozillaUpdateCache();
     this.openWatermark();
     this.#zenInitBrowserLayout();
+  }
+
+  #purgeStaleMozillaUpdateCache() {
+    try {
+      Services.prefs.setBoolPref("app.update.auto", false);
+      Services.prefs.setBoolPref("app.update.enabled", false);
+      Services.prefs.setBoolPref("app.update.service.enabled", false);
+    } catch {}
+    (async () => {
+      const dirs = new Set();
+      try {
+        const updRoot = Services.dirsvc.get("UpdRootD", Ci.nsIFile)?.path;
+        if (updRoot) {
+          dirs.add(updRoot);
+        }
+      } catch {}
+      try {
+        if (Services.appinfo.OS === "Darwin") {
+          const home = Services.dirsvc.get("Home", Ci.nsIFile)?.path;
+          if (home) {
+            dirs.add(
+              PathUtils.join(
+                home,
+                "Library",
+                "Caches",
+                "Mozilla",
+                "updates",
+                "Applications",
+                "Velo"
+              )
+            );
+          }
+        }
+      } catch {}
+      for (const dir of dirs) {
+        await IOUtils.remove(dir, { recursive: true, ignoreAbsent: true }).catch(
+          () => {}
+        );
+      }
+    })();
   }
 
   get #shouldUseWatermark() {

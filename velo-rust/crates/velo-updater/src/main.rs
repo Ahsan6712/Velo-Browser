@@ -87,7 +87,7 @@ fn fetch_latest_patch_url_curl() -> Result<(String, String), String> {
             "12",
             "-H",
             "Accept: application/vnd.github+json",
-            "https://api.github.com/repos/Ahsan6712/Velo-Browser/releases?per_page=8",
+            "https://api.github.com/repos/Ahsan6712/Velo-Browser/releases?per_page=20",
         ])
         .output()
         .map_err(|e| e.to_string())?;
@@ -99,6 +99,9 @@ fn fetch_latest_patch_url_curl() -> Result<(String, String), String> {
     let releases = root.as_array().ok_or("Expected release array")?;
     for rel in releases {
         let tag = rel.get("tag_name").and_then(|v| v.as_str()).unwrap_or("");
+        if !tag.starts_with("v1.1.") {
+            continue;
+        }
         if let Some(assets) = rel.get("assets").and_then(|v| v.as_array()) {
             for a in assets {
                 let name = a.get("name").and_then(|v| v.as_str()).unwrap_or("");
@@ -110,7 +113,7 @@ fn fetch_latest_patch_url_curl() -> Result<(String, String), String> {
             }
         }
     }
-    Err("No -patch.zip found in recent releases".to_owned())
+    Err("No v1.1.* -patch.zip found in recent releases".to_owned())
 }
 
 fn download_patch_curl(url: &str, dest: &PathBuf) -> Result<u64, String> {
