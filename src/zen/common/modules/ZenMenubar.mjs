@@ -3,9 +3,8 @@
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
 import {
-  openExternalUpdater,
+  openModeSwitcher,
   openPatchInstaller,
-  rollbackLastPatch,
 } from "chrome://browser/content/zen-components/ZenPatchUpdater.mjs";
 
 const WINDOW_SCHEME_PREF = "zen.view.window.scheme";
@@ -53,23 +52,18 @@ export class nsZenMenuBar {
       popup.appendChild(mi);
     };
 
-    addItem("velo-update-wizard-item", "Open Velo Update Wizard…", () => {
-      openPatchInstaller(window);
-    });
-    addItem("velo-update-check-item", "Check GitHub for Latest Patch…", () => {
+    addItem("velo-update-wizard-item", "Software Update…", () => {
       openPatchInstaller(window, null, { autoCheck: true });
     });
-    addItem("velo-update-local-item", "Install Local Patch (.zip)…", () => {
+    addItem("velo-update-local-item", "Install Update Package (.zip)…", () => {
       openPatchInstaller(window, null, { pickLocal: true });
     });
-    popup.appendChild(document.createXULElement("menuseparator"));
-    addItem("velo-update-fast-item", "Update Velo Fast / Velo Light…", () => {
-      openExternalUpdater("fast");
+    addItem("velo-update-rollback-item", "Restore Previous Version…", () => {
+      openPatchInstaller(window, null, { confirmRollback: true });
     });
-    addItem("velo-update-rollback-item", "Rollback Last Patch", () => {
-      rollbackLastPatch(window).catch(err => {
-        openPatchInstaller(window, null, { statusMessage: err.message });
-      });
+    popup.appendChild(document.createXULElement("menuseparator"));
+    addItem("velo-update-switch-mode-item", "Switch Velo Mode (Pro / Fast / Light)…", () => {
+      openModeSwitcher(window);
     });
 
     updateMenu.appendChild(popup);

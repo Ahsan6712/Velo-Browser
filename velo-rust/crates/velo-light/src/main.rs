@@ -19,7 +19,7 @@ use velo_core::session::{resolve_omnibox_input, SessionState};
 use velo_core::shield::ShieldStore;
 use webview_scripts::{PAGE_BRIDGE_JS, SHELL_HTML};
 
-pub const VERSION_STR: &str = "Velo Light 1.1.0 (WebKit · Rust Engine)";
+pub const VERSION_STR: &str = "Velo 1.1.0-Beta 1 (Light Mode · WebKit)";
 
 struct AppState {
     session: SessionState,
@@ -58,6 +58,17 @@ unsafe extern "C" fn on_rules_compiled(_block: *const GlobalBlock2, rule_list: I
     let _ = msg0(rule_list, sel("retain"));
     APP.with(|cell| {
         if let Some(st) = cell.borrow_mut().as_mut() {
+            let old = st.compiled_rule_list;
+            if !old.is_null() {
+                let ucc = msg0(st.page_config, sel("userContentController"));
+                msg1_void(ucc, sel("removeContentRuleList:"), old);
+                for &wv in st.webviews.values() {
+                    let cfg = msg0(wv, sel("configuration"));
+                    let wv_ucc = msg0(cfg, sel("userContentController"));
+                    msg1_void(wv_ucc, sel("removeContentRuleList:"), old);
+                }
+                msg0_void(old, sel("release"));
+            }
             st.compiled_rule_list = rule_list;
             let ucc = msg0(st.page_config, sel("userContentController"));
             msg1_void(ucc, sel("addContentRuleList:"), rule_list);
@@ -68,6 +79,17 @@ unsafe extern "C" fn on_rules_compiled(_block: *const GlobalBlock2, rule_list: I
             }
         }
     });
+}
+
+fn enclosing_app_bundle() -> PathBuf {
+    if let Ok(exe) = env::current_exe() {
+        if let Some(bundle) = exe.parent().and_then(|p| p.parent()).and_then(|p| p.parent()) {
+            if bundle.extension().and_then(|e| e.to_str()) == Some("app") {
+                return bundle.to_path_buf();
+            }
+        }
+    }
+    PathBuf::from("/Applications/Velo.app")
 }
 
 fn app_support_dir() -> PathBuf {
@@ -120,12 +142,13 @@ unsafe fn ensure_active_webview(st: &mut AppState) -> Id {
     );
     msg1_bool(wv, sel("setAllowsBackForwardNavigationGestures:"), true);
 
-    // Inject per-host Curtain CSS (`⇧⌘H` zapped selectors) if any exist
+    // Inject per-host Curtain CSS (`⇧⌘H` zapped selectors) scoped strictly to that host
+    let host = velo_core::shield::normalize_host(&url);
     let css = st.curtain.stylesheet_for_host(&url);
-    if !css.is_empty() {
-        let mut js = String::from(
-            "(() => { const s = document.createElement('style'); s.textContent = ",
-        );
+    if !host.is_empty() && !css.is_empty() {
+        let mut js = String::from("(() => { const h = ");
+        write_escaped_string(&mut js, &host);
+        js.push_str("; if (location.hostname !== h && !location.hostname.endsWith('.' + h)) return; if (document.getElementById('__velo_curtain')) return; const s = document.createElement('style'); s.id = '__velo_curtain'; s.textContent = ");
         write_escaped_string(&mut js, &css);
         js.push_str("; (document.head || document.documentElement).appendChild(s); })();");
         let ucc = msg0(msg0(wv, sel("configuration")), sel("userContentController"));
@@ -492,6 +515,7 @@ menu_action!(act_close_tab, |st| unsafe {
     // Release WebKit process immediately when closing or putting pin to sleep!
     if let Some(wv) = st.webviews.remove(&closed_id) {
         msg0_void(wv, sel("removeFromSuperview"));
+        msg0_void(wv, sel("release"));
     }
     let _ = is_pinned;
     st.session.close_or_sleep_active();
@@ -583,14 +607,8 @@ menu_action!(act_reload, |st| unsafe {
 });
 
 menu_action!(act_open_update_wizard, |_st| {
-    let exe_dir = env::current_exe()
-        .ok()
-        .and_then(|p| p.parent().map(|d| d.to_path_buf()));
-    let helper = exe_dir
-        .as_ref()
-        .map(|d| d.join("../Helpers/Velo Updater.app/Contents/MacOS/velo-updater"))
-        .filter(|p| p.exists())
-        .unwrap_or_else(|| PathBuf::from("/Applications/Velo Light.app/Contents/Helpers/Velo Updater.app/Contents/MacOS/velo-updater"));
+    let app_bundle = enclosing_app_bundle();
+    let helper = app_bundle.join("Contents/Helpers/Velo Updater.app/Contents/MacOS/velo-updater");
     if helper.exists() {
         let _ = std::process::Command::new(helper)
             .args(["--edition", "light"])
@@ -600,9 +618,18 @@ menu_action!(act_open_update_wizard, |_st| {
 
 menu_action!(act_rollback_patch, |st| {
     let backup_root = st.data_dir.join("velo-patch-backups");
-    let app_bundle = PathBuf::from("/Applications/Velo Light.app");
+    let app_bundle = enclosing_app_bundle();
     if velo_core::patch_updater::rollback_latest_backup(&app_bundle, &backup_root).is_ok() {
         velo_core::patch_updater::spawn_app_restart(&app_bundle, Some("velo-light"));
+        std::process::exit(0);
+    }
+});
+
+menu_action!(act_switch_mode, |_st| {
+    let app_bundle = enclosing_app_bundle();
+    let launcher = app_bundle.join("Contents/MacOS/velo-launcher");
+    if launcher.exists() {
+        let _ = std::process::Command::new(launcher).arg("--setup").spawn();
         std::process::exit(0);
     }
 });
@@ -659,6 +686,7 @@ unsafe fn register_controller_class() -> Class {
         ("actReload:", act_reload as *const std::ffi::c_void),
         ("actOpenUpdateWizard:", act_open_update_wizard as *const std::ffi::c_void),
         ("actRollbackPatch:", act_rollback_patch as *const std::ffi::c_void),
+        ("actSwitchMode:", act_switch_mode as *const std::ffi::c_void),
     ] {
         class_addMethod(pair, sel(sel_name), func, void_id.as_ptr());
     }
@@ -676,17 +704,47 @@ unsafe fn build_menubar(app: Id, controller: Id) {
     let app_menu = msg1_id(
         msg0(cls("NSMenu"), sel("alloc")),
         sel("initWithTitle:"),
-        nsstring("Velo Light"),
+        nsstring("Velo"),
     );
     let quit_item = msg3_menu_item(
         msg0(cls("NSMenuItem"), sel("alloc")),
         sel("initWithTitle:action:keyEquivalent:"),
-        nsstring("Quit Velo Light"),
+        nsstring("Quit Velo"),
         sel("terminate:"),
         nsstring("q"),
     );
     msg1_void(app_menu, sel("addItem:"), quit_item);
     msg1_void(app_item, sel("setSubmenu:"), app_menu);
+
+    // Standard macOS Edit Menu (Responder chain: Copy/Paste/Cut/Undo/Select All)
+    let edit_item = msg0(msg0(cls("NSMenuItem"), sel("alloc")), sel("init"));
+    msg1_void(menubar, sel("addItem:"), edit_item);
+    let edit_menu = msg1_id(
+        msg0(cls("NSMenu"), sel("alloc")),
+        sel("initWithTitle:"),
+        nsstring("Edit"),
+    );
+    for (title, action, key, extra_shift) in [
+        ("Undo", "undo:", "z", false),
+        ("Redo", "redo:", "Z", true),
+        ("Cut", "cut:", "x", false),
+        ("Copy", "copy:", "c", false),
+        ("Paste", "paste:", "v", false),
+        ("Select All", "selectAll:", "a", false),
+    ] {
+        let mi = msg3_menu_item(
+            msg0(cls("NSMenuItem"), sel("alloc")),
+            sel("initWithTitle:action:keyEquivalent:"),
+            nsstring(title),
+            sel(action),
+            nsstring(key),
+        );
+        if extra_shift {
+            msg1_usize(mi, sel("setKeyEquivalentModifierMask:"), (1 << 20) | (1 << 17));
+        }
+        msg1_void(edit_menu, sel("addItem:"), mi);
+    }
+    msg1_void(edit_item, sel("setSubmenu:"), edit_menu);
 
     // File / Tabs / View Menu (Search keyboard shortcut parity!)
     let tabs_item = msg0(msg0(cls("NSMenuItem"), sel("alloc")), sel("init"));
@@ -744,7 +802,7 @@ unsafe fn build_menubar(app: Id, controller: Id) {
     let wiz_item = msg3_menu_item(
         msg0(cls("NSMenuItem"), sel("alloc")),
         sel("initWithTitle:action:keyEquivalent:"),
-        nsstring("Check for Updates & Patches…"),
+        nsstring("Software Update…"),
         sel("actOpenUpdateWizard:"),
         nsstring(""),
     );
@@ -752,13 +810,22 @@ unsafe fn build_menubar(app: Id, controller: Id) {
     let rb_item = msg3_menu_item(
         msg0(cls("NSMenuItem"), sel("alloc")),
         sel("initWithTitle:action:keyEquivalent:"),
-        nsstring("Rollback Last Patch"),
+        nsstring("Restore Previous Version"),
         sel("actRollbackPatch:"),
         nsstring(""),
     );
     msg1_void(rb_item, sel("setTarget:"), controller);
+    let sw_item = msg3_menu_item(
+        msg0(cls("NSMenuItem"), sel("alloc")),
+        sel("initWithTitle:action:keyEquivalent:"),
+        nsstring("Switch Velo Mode…"),
+        sel("actSwitchMode:"),
+        nsstring(""),
+    );
+    msg1_void(sw_item, sel("setTarget:"), controller);
     msg1_void(update_menu, sel("addItem:"), wiz_item);
     msg1_void(update_menu, sel("addItem:"), rb_item);
+    msg1_void(update_menu, sel("addItem:"), sw_item);
     msg1_void(update_item, sel("setSubmenu:"), update_menu);
 
     msg1_void(app, sel("setMainMenu:"), menubar);
@@ -807,7 +874,7 @@ fn main() {
             2, // NSBackingStoreBuffered
             false,
         );
-        msg1_void(window, sel("setTitle:"), nsstring("Velo Light"));
+        msg1_void(window, sel("setTitle:"), nsstring("Velo"));
         msg1_usize(window, sel("setTitleVisibility:"), 1); // NSWindowTitleHidden
         msg1_bool(window, sel("setTitlebarAppearsTransparent:"), true);
         msg1_void(window, sel("setDelegate:"), controller);

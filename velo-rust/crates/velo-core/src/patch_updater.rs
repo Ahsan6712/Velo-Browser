@@ -158,6 +158,17 @@ pub fn inspect_and_verify_patch_zip(zip_path: &Path) -> Result<PatchPreview, Str
         return Err("Failed to unzip patch archive".to_owned());
     }
 
+    match inspect_extracted_dir(&extract_dir) {
+        Ok(preview) => Ok(preview),
+        Err(e) => {
+            let _ = fs::remove_dir_all(&extract_dir);
+            Err(e)
+        }
+    }
+}
+
+fn inspect_extracted_dir(extract_dir: &Path) -> Result<PatchPreview, String> {
+
     let manifest_raw = fs::read_to_string(extract_dir.join("patch.json"))
         .map_err(|_| "Invalid patch .zip: missing patch.json".to_owned())?;
     let manifest = parse_json(&manifest_raw).map_err(|_| "Malformed patch.json".to_owned())?;
@@ -267,7 +278,7 @@ pub fn inspect_and_verify_patch_zip(zip_path: &Path) -> Result<PatchPreview, Str
         instructions_md,
         changelog_md,
         operations,
-        extract_dir,
+        extract_dir: extract_dir.to_path_buf(),
     })
 }
 
@@ -394,6 +405,7 @@ pub fn apply_previewed_patch(
     }
 
     resign_macos_app(app_bundle)?;
+    let _ = fs::remove_dir_all(&preview.extract_dir);
     Ok(())
 }
 
@@ -446,16 +458,22 @@ pub fn resign_macos_app(app_bundle: &Path) -> Result<(), String> {
     if !status.success() {
         return Err(format!("codesign failed on {}", app_bundle.display()));
     }
-    // Clear Zen startupCache so updated omni.ja loads cleanly on restart
+    // Clear Zen startupCache (both Profiles/*/startupCache and */startupCache) + stale Mozilla updates cache
     if let Ok(home) = std::env::var("HOME") {
-        let zen_cache = PathBuf::from(home).join("Library/Caches/zen");
-        if let Ok(rd) = fs::read_dir(&zen_cache) {
-            for ent in rd.flatten() {
-                let sc = ent.path().join("startupCache");
-                if sc.exists() {
-                    let _ = fs::remove_dir_all(sc);
+        let zen_cache = PathBuf::from(&home).join("Library/Caches/zen");
+        for root in [zen_cache.join("Profiles"), zen_cache] {
+            if let Ok(rd) = fs::read_dir(&root) {
+                for ent in rd.flatten() {
+                    let sc = ent.path().join("startupCache");
+                    if sc.exists() {
+                        let _ = fs::remove_dir_all(sc);
+                    }
                 }
             }
+        }
+        let moz_updates = PathBuf::from(&home).join("Library/Caches/Mozilla/updates/Applications/Velo");
+        if moz_updates.exists() {
+            let _ = fs::remove_dir_all(moz_updates);
         }
     }
     Ok(())

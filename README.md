@@ -1,42 +1,25 @@
-# Velo Browser (`v1.0.0-Alpha 6`)
+# Velo Browser (`v1.1.0-Beta 1`)
 
-**Velo** is a high-speed, distraction-free macOS browser built for pros by **NOS Creative**—combining a 10-module zero-dependency **Rust Fast Engine** (`zen_fast_engine`), ultra-light **Hydrogen Mode**, live **Horizontal Tabs**, native Liquid Glass styling, Chrome-style & Grid Tab Groups, and tuned Gecko performance.
+**Velo** is a unified, low-RAM macOS browser built by **NOS Creative**—combining **three built-in browser modes** inside a single `Velo.app` bundle, a zero-dependency **Rust core (`velo-core`)**, a native macOS **Software Update** experience, and the **Rust Fast Engine** (`zen_fast_engine`).
 
-## What's New in `v1.0.0-Alpha 6`
+## What's New in `v1.1.0-Beta 1`
 
-- **Hydrogen Mode (`zen.hydrogen.enabled`)**: Helium-inspired ultra-light performance mode that skips loading 7 optional Zen modules (`~220.6 KB` of unused JS: Mods, Glance, Tab Renamer, View Splitter, Emoji Picker, Download Animation, Share Manager) at startup with zero-error Proxy stubs, strips all `backdrop-filter`/blur/shadow/animation overhead for flat minimal chrome, and applies aggressive 2-minute idle tab eviction + privacy defaults (cleanly restored when toggled off).
-- **Horizontal Tabs (`zen.tabs.horizontal-mode`)**: Live switch in the Velo Control Panel (`⌥⇧P`) that transforms the sidebar into a sleek `38px` top horizontal tab strip with compact pinned/favorite icon tiles, inline Chrome-style tab group headers, and inline quick controls — works in both Normal and Hydrogen modes with zero restart.
+- **One Unified App (`Velo.app`)**: Consolidated Velo Pro, Velo Fast, and Velo Light into a single macOS application. A one-time **Welcome to Velo** setup screen (`velo-launcher`) lets you pick your default mode, and you can switch modes anytime from **Menu Bar → Update → Switch Velo Mode (Pro / Fast / Light)…**:
+  - **Velo Pro** *(Mozilla Gecko)* — Full Zen workspace/sidebar experience with Liquid Glass, Horizontal Tabs, Chrome-style & Grid Tab Groups, and `zen_fast_engine`.
+  - **Velo Fast** *(Chromium)* — High-speed Chromium engine with `velo-core` ad & tracker shield and capped renderer/cache memory limits.
+  - **Velo Light** *(macOS WebKit in pure Rust)* — Ultra-light native WebKit shell powered by `velo-core`.
+- **Native macOS Software Update UI**: Redesigned the update dialog across Velo Pro (`ZenPatchUpdater.mjs`) and `velo-updater` to match native macOS Software Update sheets with structured release notes, collapsible URL disclosure, SHA-256 verification, and 1-click rollback.
+- **Low-RAM Tuning & Full Bug Sweep**:
+  - Disabled background ML/ONNX workers, capped Gecko content processes, and added a 90-second active idle-tab memory guard (`ZenStartup.mjs`, `defaults/preferences/firefox.js`).
+  - Fixed `WKContentRuleList` and `WKWebView` leaks, cross-host Curtain CSS leakage, and added a standard `Edit` menu in `velo-light`.
+  - Moved network/unzip/patch/rollback operations off the main thread in `velo-updater`, fixed `/tmp` extract leaks and `startupCache` paths in `velo-core`, and guarded `ZenUpdates.mjs` window sweep animations.
 
-## Rust Fast Engine (`v2`)
-
-Major browser hot paths have been rewritten from JavaScript into safe, zero-dependency **Rust** (`libzen_fast_engine.dylib` via in-process arm64 C-ABI FFI + `zen_fast_engine.wasm`):
-
-| Rust Module (`src/zen/native-engine/src/`) | Subsystem Replaced | Live arm64 Latency |
-| --- | --- | --- |
-| `organizer.rs` + `matcher.rs` | Aho-Corasick semantic tab classification, registrable brand extraction (`.co.uk`/`.com.au` aware), and loyal folder clustering | **`0.68 ms`** (200 tabs) |
-| `search.rs` | Resident multi-token tab & workspace search index | **`14.8 µs`** (200 tabs) |
-| `url_engine.rs` | RFC-3986 zero-regex URL parser, tracking-query stripper (`utm_*`, `fbclid`, `gclid`), favorite/pin URL equivalence, and one-click **Dedupe** duplicate-tab detector | **`14.1 µs`** |
-| `memory_guard.rs` | Multi-factor working-set idle tab eviction scheduler (protects active Space, active group, pinned/favorite, audio, and PiP tabs) | **`< 25 µs`** |
-| `emoji_index.rs` | Resident `1,915`-emoji + `84`-SVG workspace icon search engine (replaces $O(N^2)$ JS filter/find loop) | **`111 µs`** |
-| `session_codec.rs` | Zero-JS-object `SessionStore` active-entry extractor, relative-time formatter, and inline-rename whitespace normalizer | **`< 15 µs`** |
-| `color_engine.rs` | Perceptual sRGB ↔ OKLab color math & WCAG 2.1 contrast-checked theme token generator | **`< 10 µs`** |
-| `crx_bridge.rs` + `json.rs` | Binary `CRX2`/`CRX3` (`Cr24`) header parser and Chrome MV3 → Gecko XPI manifest adapter | **`< 30 µs`** |
-
-## Key Features
-
-- **Rust Native Engine (`zen_fast_engine` v2)**: 12 C-ABI exports + WebAssembly target + standalone `zen-ai-organizer` CLI binary with zero external crate dependencies.
-- **Chrome-Style & Grid Tab Groups**: Flush-left Chrome-colored tab group headers with live tab counts, vertical connector bars, and a **Grid Tab Groups** toggle directly in the main tab bar.
-- **Velo Control Panel (`⌥⇧P` / `⌥⇧F`)**: Instant Rust-indexed tab search across all Spaces, quick actions (*Organize Tabs*, *Contract All*, *Dedupe*, *Favorite*), and live toggles.
-- **Spaces & Space-Specific Favorites**: Dedicated Spaces with gesture switching and Favorites that show a one-click return-to-original-URL button on navigation.
-- **Turbo Performance Mode**: Aggressive SpiderMonkey JIT/GC tuning, WebRender GPU compositing, HTTP/3 0-RTT + Apple Fast UDP datapath, and native tracker blocking.
-
-## Building the Rust Engine
+## Building the `velo-rust` Workspace
 
 ```bash
-cd src/zen/native-engine
-cargo test --release
-cargo build --release --lib --bins
-cargo build --release --lib --target wasm32-unknown-unknown
+cd velo-rust
+cargo test --release -p velo-core
+cargo build --release -p velo-launcher -p velo-light -p velo-updater -p velo-fast
 ```
 
 ## License

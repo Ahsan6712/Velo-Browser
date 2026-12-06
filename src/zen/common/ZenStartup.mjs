@@ -39,8 +39,56 @@ class ZenStartup {
 
   init() {
     this.#purgeStaleMozillaUpdateCache();
+    this.#applyLowRamDefaults();
     this.openWatermark();
     this.#zenInitBrowserLayout();
+  }
+
+  #applyLowRamDefaults() {
+    try {
+      const defaults = Services.prefs.getDefaultBranch(null);
+      const boolDefaults = {
+        "dom.ipc.processPrelaunch.enabled": false,
+        "browser.tabs.remote.warmup.enabled": false,
+        "browser.ml.enable": false,
+        "browser.ml.chat.enabled": false,
+        "browser.ml.linkPreview.enabled": false,
+        "browser.ml.linkPreview.optin": false,
+        "extensions.ml.enabled": false,
+        "browser.tabs.groups.smart.enabled": false,
+        "places.semanticHistory.featureGate": false,
+        "browser.tabs.unloadOnLowMemory": true,
+        "zen.tabs.auto-unload-idle": true,
+        "memory.free_dirty_pages": true,
+      };
+      const intDefaults = {
+        "dom.ipc.processCount": 4,
+        "dom.ipc.processCount.webIsolated": 1,
+        "fission.webContentIsolationStrategy": 2,
+        "dom.ipc.processCount.webLargeAllocation": 1,
+        "dom.ipc.keepProcessesAlive.web": 0,
+        "dom.ipc.keepProcessesAlive.webIsolated.perOrigin": 0,
+        "browser.cache.memory.capacity": 32768,
+        "browser.cache.memory.max_entry_size": 4096,
+        "image.mem.surfacecache.max_size_kb": 49152,
+        "image.mem.surfacecache.discard_factor": 4,
+        "image.mem.surfacecache.min_expiration_ms": 30000,
+        "image.mem.max_decoded_image_kb": 32768,
+        "media.memory_cache_max_size": 16384,
+        "media.memory_caches_combined_limit_kb": 65536,
+        "gfx.canvas.accelerated.cache-size": 128,
+        "gfx.content.skia-font-cache-size": 5,
+        "browser.sessionhistory.max_total_viewers": 0,
+        "browser.sessionhistory.max_entries": 15,
+        "browser.tabs.min_inactive_duration_before_unload": 180000,
+      };
+      for (const [k, v] of Object.entries(boolDefaults)) {
+        defaults.setBoolPref(k, v);
+      }
+      for (const [k, v] of Object.entries(intDefaults)) {
+        defaults.setIntPref(k, v);
+      }
+    } catch {}
   }
 
   #purgeStaleMozillaUpdateCache() {
@@ -1702,21 +1750,35 @@ class ZenStartup {
     if (this._memoryGuardTimer) {
       return;
     }
-    // Every 2 minutes, check for tabs inactive for > maxIdleMs and unload them
-    // cleanly if they aren't selected, favorited, playing audio, or in PiP.
+    // Every 90 seconds, unload idle tabs and actively trim GPU/content memory.
     this._memoryGuardTimer = setInterval(() => {
       try {
         if (!Services.prefs.getBoolPref("zen.tabs.auto-unload-idle", true)) {
           return;
         }
-        if (document.hidden && gBrowser?.tabs) {
+        const unloaded = this.#unloadIdleTabsNow();
+        if (unloaded > 0 || document.hidden) {
           Services.obs.notifyObservers(null, "child-mmu-request");
+          try {
+            Cc["@mozilla.org/memory-reporter-manager;1"]
+              ?.getService(Ci.nsIMemoryReporterManager)
+              ?.minimizeMemoryUsage(() => {});
+          } catch {}
         }
-        this.#unloadIdleTabsNow();
       } catch (e) {
         // Ignore transient tab state errors
       }
-    }, 120000);
+    }, 90000);
+    window.addEventListener(
+      "unload",
+      () => {
+        if (this._memoryGuardTimer) {
+          clearInterval(this._memoryGuardTimer);
+          this._memoryGuardTimer = null;
+        }
+      },
+      { once: true }
+    );
   }
 
   openWatermark() {

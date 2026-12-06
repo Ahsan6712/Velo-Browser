@@ -14,6 +14,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "velo-launcher"
+version = "1.1.0"
+dependencies = [
+ "velo-core",
+]
+
+[[package]]
 name = "velo-light"
 version = "1.1.0"
 dependencies = [

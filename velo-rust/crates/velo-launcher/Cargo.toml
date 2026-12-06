@@ -1,0 +1,8 @@
+[package]
+name = "velo-launcher"
+version = "1.1.0"
+edition = "2021"
+description = "Velo Unified Launcher — Single-app entrypoint with one-time native macOS mode setup (Pro / Fast / Light)"
+
+[dependencies]
+velo-core = { path = "../velo-core" }

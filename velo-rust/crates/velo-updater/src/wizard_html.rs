@@ -5,89 +5,159 @@ pub const WIZARD_HTML: &str = r#"<!doctype html>
 <style>
   :root {
     color-scheme: light dark;
-    --wu-bg: #101218;
-    --wu-surface: rgba(255,255,255,0.05);
-    --wu-surface-2: rgba(255,255,255,0.09);
-    --wu-input: rgba(0,0,0,0.3);
-    --wu-border: rgba(255,255,255,0.12);
-    --wu-text: #f1f5f9;
-    --wu-muted: #94a3b8;
-    --wu-accent: #38bdf8;
-    --wu-accent-soft: rgba(56,189,248,0.15);
-    --wu-accent-border: rgba(56,189,248,0.38);
+    --bg: #f5f5f7;
+    --card: #ffffff;
+    --card-alt: #f0f0f3;
+    --border: rgba(0, 0, 0, 0.11);
+    --divider: rgba(0, 0, 0, 0.08);
+    --text: #1d1d1f;
+    --muted: #6e6e73;
+    --accent: #007aff;
+    --accent-hover: #0066d6;
+    --btn-bg: #ffffff;
+    --btn-border: rgba(0, 0, 0, 0.16);
+    --track: rgba(0, 0, 0, 0.09);
   }
-  @media (prefers-color-scheme: light) {
+  @media (prefers-color-scheme: dark) {
     :root {
-      --wu-bg: #f6f8fb;
-      --wu-surface: rgba(0,0,0,0.04);
-      --wu-surface-2: rgba(0,0,0,0.08);
-      --wu-input: #ffffff;
-      --wu-border: rgba(0,0,0,0.12);
-      --wu-text: #0f172a;
-      --wu-muted: #475569;
-      --wu-accent: #0ea5e9;
-      --wu-accent-soft: rgba(14,165,233,0.12);
-      --wu-accent-border: rgba(14,165,233,0.36);
+      --bg: #1e1e20;
+      --card: #2a2a2c;
+      --card-alt: #242426;
+      --border: rgba(255, 255, 255, 0.12);
+      --divider: rgba(255, 255, 255, 0.09);
+      --text: #f5f5f7;
+      --muted: #98989d;
+      --accent: #0a84ff;
+      --accent-hover: #2490ff;
+      --btn-bg: rgba(255, 255, 255, 0.08);
+      --btn-border: rgba(255, 255, 255, 0.14);
+      --track: rgba(255, 255, 255, 0.14);
     }
   }
   * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; }
   html, body {
     margin: 0; padding: 0; width: 100%; height: 100%;
-    background: var(--wu-bg); color: var(--wu-text); overflow: hidden;
+    background: var(--bg); color: var(--text); overflow: hidden;
+    -webkit-font-smoothing: antialiased;
   }
-  .wrap { display: flex; flex-direction: column; height: 100%; padding: 28px 22px 18px; gap: 12px; }
-  .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-  .title { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+  .sheet {
+    display: flex; flex-direction: column; height: 100%;
+    padding: 34px 24px 20px; gap: 16px;
+  }
+  .header {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .header-left {
+    display: flex; align-items: center; gap: 12px;
+  }
+  .emblem {
+    width: 38px; height: 38px; border-radius: 9px;
+    background: var(--card); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 17px; color: var(--accent);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    flex-shrink: 0;
+  }
+  .title { font-size: 15px; font-weight: 600; letter-spacing: -0.015em; }
+  .subtitle { font-size: 12px; color: var(--muted); margin-top: 1px; }
   select {
-    background: var(--wu-surface); color: var(--wu-text); border: 1px solid var(--wu-border);
-    border-radius: 8px; padding: 5px 10px; font-size: 12px; outline: none;
+    background: var(--btn-bg); color: var(--text); border: 1px solid var(--btn-border);
+    border-radius: 6px; padding: 4px 8px; font-size: 12px; outline: none;
   }
-  select:focus { border-color: var(--wu-accent); }
-  .steps { display: flex; gap: 6px; }
-  .step-pill {
-    flex: 1; text-align: center; padding: 6px 8px; border-radius: 8px; font-size: 11px; font-weight: 600;
-    background: var(--wu-surface); color: var(--wu-muted); border: 1px solid transparent;
-    transition: all 0.14s ease;
+  select:focus { border-color: var(--accent); }
+  .view { display: none; flex-direction: column; gap: 14px; flex: 1; min-height: 0; }
+  .view.active { display: flex; }
+  .inset-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 14px 16px;
+    display: flex; flex-direction: column; gap: 6px;
   }
-  .step-pill.active { background: var(--wu-accent-soft); color: var(--wu-accent); border-color: var(--wu-accent-border); }
-  .step-pill.done { background: rgba(52,211,153,0.14); color: #10b981; }
-  .panel { display: none; flex-direction: column; gap: 10px; flex: 1; min-height: 0; }
-  .panel.active { display: flex; }
-  .row { display: flex; gap: 8px; align-items: center; }
+  .status-title { font-size: 13.5px; font-weight: 600; }
+  .status-desc { font-size: 12.5px; color: var(--muted); line-height: 1.42; }
+  .disclosure-btn {
+    align-self: flex-start; border: none; background: transparent; padding: 2px 0;
+    color: var(--muted); font-size: 12px; font-weight: 500; cursor: pointer;
+  }
+  .disclosure-btn:hover { color: var(--text); }
+  .advanced-box {
+    display: none; flex-direction: column; gap: 8px;
+    padding: 12px 14px; border-radius: 10px;
+    background: var(--card-alt); border: 1px solid var(--border);
+  }
+  .advanced-box.open { display: flex; }
   input[type="text"] {
-    flex: 1; min-width: 0; padding: 8px 10px; border-radius: 8px; font-size: 12px; outline: none;
-    background: var(--wu-input); color: var(--wu-text); border: 1px solid var(--wu-border);
-    transition: border-color 0.14s ease, box-shadow 0.14s ease;
+    width: 100%; padding: 7px 10px; border-radius: 6px; font-size: 12.5px;
+    background: var(--card); color: var(--text); border: 1px solid var(--btn-border);
+    outline: none;
   }
-  input[type="text"]:focus { border-color: var(--wu-accent); box-shadow: 0 0 0 2px var(--wu-accent-soft); }
-  button {
-    padding: 8px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer;
-    background: var(--wu-surface); color: var(--wu-text); border: 1px solid var(--wu-border);
-    transition: background-color 0.12s ease, border-color 0.12s ease;
+  input[type="text"]:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2.5px rgba(0, 122, 255, 0.22);
   }
-  button:hover:not(:disabled) { background: var(--wu-surface-2); }
-  button.primary { background: var(--wu-accent); color: #06121a; border: none; font-weight: 700; }
-  button.primary:hover:not(:disabled) { opacity: 0.92; background: var(--wu-accent); }
-  button:disabled { opacity: 0.45; cursor: default; }
-  .box {
-    flex: 1; min-height: 120px; overflow: auto; margin: 0; padding: 10px 12px; border-radius: 10px;
-    background: var(--wu-input); border: 1px solid var(--wu-border);
-    font-size: 11px; line-height: 1.48; white-space: pre-wrap;
-    font-family: ui-monospace, SFMono-Regular, monospace; color: var(--wu-text);
+  .notes-well {
+    flex: 1; min-height: 140px; overflow-y: auto;
+    padding: 14px 16px; border-radius: 10px;
+    background: var(--card); border: 1px solid var(--border);
+    font-size: 12.5px; line-height: 1.5;
   }
-  .bar-wrap { display: flex; flex-direction: column; gap: 6px; padding: 12px; border-radius: 10px; background: var(--wu-surface); border: 1px solid var(--wu-border); }
-  .bar-meta { display: flex; justify-content: space-between; font-size: 12px; }
-  .pct { font-weight: 700; color: var(--wu-accent); font-variant-numeric: tabular-nums; }
-  .track { width: 100%; height: 9px; border-radius: 999px; background: var(--wu-surface-2); overflow: hidden; }
-  .fill { height: 100%; width: 0%; background: linear-gradient(90deg,var(--wu-accent),#6366f1); transition: width 0.16s ease; }
-  .sub { font-size: 11px; color: var(--wu-muted); font-variant-numeric: tabular-nums; }
-  .footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .notes-well h1, .notes-well h2, .notes-well h3 {
+    font-size: 13px; font-weight: 600; margin: 10px 0 4px;
+  }
+  .notes-well h1:first-child, .notes-well h2:first-child, .notes-well h3:first-child { margin-top: 0; }
+  .notes-well p { margin: 4px 0; color: var(--muted); }
+  .notes-well ul { margin: 4px 0 8px; padding-left: 18px; }
+  .notes-well li { margin: 3px 0; }
+  .notes-well code {
+    font-family: ui-monospace, SFMono-Regular, monospace;
+    font-size: 11.5px; padding: 1px 5px; border-radius: 4px;
+    background: var(--card-alt); border: 1px solid var(--divider);
+  }
+  .notes-well hr { border: none; border-top: 1px solid var(--divider); margin: 10px 0; }
+  .caption { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .progress-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 16px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .progress-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .track {
+    width: 100%; height: 5px; border-radius: 999px;
+    background: var(--track); overflow: hidden;
+  }
+  .fill {
+    height: 100%; width: 0%; background: var(--accent);
+    border-radius: 999px; transition: width 0.16s ease;
+  }
+  .footer {
+    margin-top: auto; padding-top: 12px; border-top: 1px solid var(--divider);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .btn-group { display: flex; align-items: center; gap: 8px; }
+  button.btn {
+    padding: 6px 13px; border-radius: 6px; font-size: 12.5px; font-weight: 500;
+    cursor: pointer; background: var(--btn-bg); color: var(--text);
+    border: 1px solid var(--btn-border);
+    box-shadow: 0 0.5px 1px rgba(0, 0, 0, 0.06);
+  }
+  button.btn:hover:not(:disabled) { filter: brightness(0.97); }
+  button.btn.primary {
+    background: var(--accent); color: #ffffff; border-color: transparent; font-weight: 600;
+  }
+  button.btn.primary:hover:not(:disabled) { background: var(--accent-hover); filter: none; }
+  button.btn:disabled { opacity: 0.45; cursor: default; }
+  .spacer { flex: 1; }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="top">
-    <div class="title">Velo Update Wizard</div>
+<div class="sheet">
+  <div class="header">
+    <div class="header-left">
+      <div class="emblem">V</div>
+      <div>
+        <div class="title">Software Update</div>
+        <div id="subVersion" class="subtitle">Velo Browser 1.1.0-Beta 1</div>
+      </div>
+    </div>
     <select id="edition" onchange="post({cmd:'setEdition', edition: this.value})">
       <option value="pro">Velo Pro (Gecko)</option>
       <option value="fast">Velo Fast (Chromium)</option>
@@ -95,82 +165,215 @@ pub const WIZARD_HTML: &str = r#"<!doctype html>
     </select>
   </div>
 
-  <div class="steps">
-    <div id="s1" class="step-pill active">1. Select Patch</div>
-    <div id="s2" class="step-pill">2. Review &amp; Verify</div>
-    <div id="s3" class="step-pill">3. Install &amp; Restart</div>
-  </div>
+  <!-- View 1: Ready / Check -->
+  <div id="vReady" class="view active">
+    <div class="inset-card">
+      <div id="statusTitle" class="status-title">Checking for updates…</div>
+      <div id="statusDesc" class="status-desc">Connecting to Velo release server…</div>
+    </div>
 
-  <div id="p1" class="panel active">
-    <div class="sub">Choose a remote patch URL, fetch the latest GitHub patch, or pick a local <code>.zip</code> offline:</div>
-    <div class="row">
-      <input id="srcInput" type="text" placeholder="https://.../VELO-patch.zip or /path/to/patch.zip" />
-      <button onclick="post({cmd:'pickLocal'})">Local .zip…</button>
+    <button id="advToggle" class="disclosure-btn" type="button" onclick="toggleAdvanced()">▸ Advanced: Enter patch URL…</button>
+    <div id="advBox" class="advanced-box">
+      <input id="srcInput" type="text" placeholder="https://…/VELO-patch.zip or /path/to/patch.zip" />
+      <div class="btn-group">
+        <button class="btn" type="button" onclick="post({cmd:'fetchLatest'})">Check Again</button>
+        <div class="spacer"></div>
+        <button class="btn" type="button" onclick="inspectCurrent()">Inspect URL</button>
+      </div>
     </div>
-    <div class="row">
-      <button onclick="post({cmd:'fetchLatest'})">Check GitHub Latest</button>
-      <button onclick="post({cmd:'rollback'})">Rollback Last Patch</button>
-    </div>
-    <div id="p1Status" class="box">Ready. Select a patch archive to inspect its changelog.md, instructions.md, and offline SHA-256 checksums.</div>
+
+    <div class="spacer"></div>
     <div class="footer">
-      <button onclick="post({cmd:'close'})">Cancel</button>
-      <button class="primary" onclick="post({cmd:'prepare', source: document.getElementById('srcInput').value})">Next: Inspect Patch →</button>
+      <div class="btn-group">
+        <button class="btn" type="button" onclick="post({cmd:'pickLocal'})">Install from File…</button>
+        <button class="btn" type="button" onclick="confirmRollback()">Restore Previous…</button>
+      </div>
+      <div class="btn-group">
+        <button class="btn" type="button" onclick="post({cmd:'close'})">Close</button>
+        <button id="primaryReadyBtn" class="btn primary" type="button" onclick="handleReadyPrimary()">Check Again</button>
+      </div>
     </div>
   </div>
 
-  <div id="p2" class="panel">
-    <div id="p2Meta" class="sub">Verified offline checksums &amp; patch plan:</div>
-    <pre id="p2Changelog" class="box"></pre>
+  <!-- View 2: Review Release Notes -->
+  <div id="vReview" class="view">
+    <div id="reviewMeta" class="caption">Verified SHA-256</div>
+    <div id="notesWell" class="notes-well"></div>
     <div class="footer">
-      <button onclick="window.__setStep(1)">← Back</button>
-      <button class="primary" onclick="post({cmd:'install'})">Install &amp; Restart Browser</button>
+      <button class="btn" type="button" onclick="showView('vReady')">Back</button>
+      <div class="btn-group">
+        <button class="btn" type="button" onclick="post({cmd:'close'})">Cancel</button>
+        <button class="btn primary" type="button" onclick="post({cmd:'install'})">Install &amp; Restart</button>
+      </div>
     </div>
   </div>
 
-  <div id="p3" class="panel">
-    <div class="bar-wrap">
-      <div class="bar-meta">
-        <span id="stageText">Preparing…</span>
-        <span id="pctText" class="pct">0%</span>
+  <!-- View 3: Installing -->
+  <div id="vProgress" class="view">
+    <div class="progress-card">
+      <div class="progress-top">
+        <div id="stageText" class="status-title">Preparing update…</div>
+        <div id="bytesText" class="caption">Starting…</div>
       </div>
       <div class="track"><div id="barFill" class="fill"></div></div>
-      <div id="bytesText" class="sub">Starting…</div>
     </div>
-    <pre id="p3Log" class="box"></pre>
+    <div class="caption">Velo will restart automatically when installation finishes.</div>
+    <div class="spacer"></div>
+    <div class="footer">
+      <div class="spacer"></div>
+      <button id="progressDoneBtn" class="btn" type="button" disabled onclick="post({cmd:'close'})">Close</button>
+    </div>
   </div>
 </div>
+
 <script>
   const post = (m) => { try { window.webkit?.messageHandlers?.veloWizard?.postMessage(JSON.stringify(m)); } catch {} };
-  window.__setEdition = (ed) => { document.getElementById('edition').value = ed; };
-  window.__setSource = (val, msg) => {
-    if (typeof val === 'string') document.getElementById('srcInput').value = val;
-    if (msg) document.getElementById('p1Status').textContent = msg;
+  let readySourceUrl = '';
+
+  function showView(id) {
+    for (const v of ['vReady', 'vReview', 'vProgress']) {
+      document.getElementById(v).classList.toggle('active', v === id);
+    }
+  }
+
+  function toggleAdvanced() {
+    const box = document.getElementById('advBox');
+    const open = box.classList.toggle('open');
+    document.getElementById('advToggle').textContent = (open ? '▾' : '▸') + ' Advanced: Enter patch URL…';
+  }
+
+  function inspectCurrent() {
+    const val = document.getElementById('srcInput').value.trim();
+    if (val) post({ cmd: 'prepare', source: val });
+  }
+
+  function handleReadyPrimary() {
+    const val = readySourceUrl || document.getElementById('srcInput').value.trim();
+    if (val) {
+      post({ cmd: 'prepare', source: val });
+    } else {
+      document.getElementById('statusTitle').textContent = 'Checking for updates…';
+      document.getElementById('statusDesc').textContent = 'Connecting to Velo release server…';
+      post({ cmd: 'fetchLatest' });
+    }
+  }
+
+  function confirmRollback() {
+    if (confirm('Restore the previous Velo backup and restart the browser?')) {
+      post({ cmd: 'rollback' });
+    }
+  }
+
+  function appendInline(parent, text) {
+    const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
+    for (const part of parts) {
+      if (!part) continue;
+      if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+        const b = document.createElement('strong');
+        b.textContent = part.slice(2, -2);
+        parent.appendChild(b);
+      } else if (part.startsWith('`') && part.endsWith('`') && part.length > 2) {
+        const c = document.createElement('code');
+        c.textContent = part.slice(1, -1);
+        parent.appendChild(c);
+      } else {
+        parent.appendChild(document.createTextNode(part));
+      }
+    }
+  }
+
+  function renderMarkdown(container, md) {
+    container.replaceChildren();
+    const lines = String(md || '').replace(/\r\n/g, '\n').split('\n');
+    let ul = null;
+    for (const rawLine of lines) {
+      const line = rawLine.trim();
+      if (!line) {
+        ul = null;
+        continue;
+      }
+      if (line === '---') {
+        ul = null;
+        container.appendChild(document.createElement('hr'));
+        continue;
+      }
+      if (line.startsWith('### ') || line.startsWith('## ') || line.startsWith('# ')) {
+        ul = null;
+        const h = document.createElement('h3');
+        appendInline(h, line.replace(/^#+\s+/, ''));
+        container.appendChild(h);
+        continue;
+      }
+      if (line.startsWith('- ') || line.startsWith('* ')) {
+        if (!ul) {
+          ul = document.createElement('ul');
+          container.appendChild(ul);
+        }
+        const li = document.createElement('li');
+        appendInline(li, line.slice(2));
+        ul.appendChild(li);
+        continue;
+      }
+      ul = null;
+      const p = document.createElement('p');
+      appendInline(p, line);
+      container.appendChild(p);
+    }
+  }
+
+  window.__setEdition = (ed) => {
+    document.getElementById('edition').value = ed;
+    const labels = { pro: 'Velo Pro (Gecko)', fast: 'Velo Fast (Chromium)', light: 'Velo Light (WebKit)' };
+    document.getElementById('subVersion').textContent = labels[ed] || 'Velo Browser 1.1.0-Beta 1';
   };
-  window.__setStep = (n) => {
-    for (let i = 1; i <= 3; i++) {
-      document.getElementById('p' + i).classList.toggle('active', i === n);
-      const sp = document.getElementById('s' + i);
-      sp.classList.toggle('active', i === n);
-      sp.classList.toggle('done', i < n);
+
+  window.__setReady = (url, title, desc, btnLabel) => {
+    showView('vReady');
+    readySourceUrl = url || '';
+    if (typeof url === 'string') document.getElementById('srcInput').value = url;
+    if (title) document.getElementById('statusTitle').textContent = title;
+    if (desc) document.getElementById('statusDesc').textContent = desc;
+    document.getElementById('primaryReadyBtn').textContent = btnLabel || (readySourceUrl ? 'Update Now' : 'Check Again');
+  };
+
+  window.__setSource = (val, msg) => {
+    showView('vReady');
+    if (typeof val === 'string') {
+      readySourceUrl = val;
+      document.getElementById('srcInput').value = val;
+      document.getElementById('primaryReadyBtn').textContent = 'Update Now';
+    }
+    if (msg) {
+      document.getElementById('statusTitle').textContent = val ? 'Update Package Ready' : 'Software Update';
+      document.getElementById('statusDesc').textContent = msg;
     }
   };
+
   window.__showPreview = (meta, changelog) => {
-    document.getElementById('p2Meta').textContent = meta;
-    document.getElementById('p2Changelog').textContent = changelog;
-    window.__setStep(2);
+    document.getElementById('reviewMeta').textContent = meta || 'Verified SHA-256';
+    renderMarkdown(document.getElementById('notesWell'), changelog);
+    showView('vReview');
   };
-  window.__setProgress = (pct, stage, bytes, logLine) => {
-    window.__setStep(3);
+
+  window.__setProgress = (pct, stage, bytes) => {
+    showView('vProgress');
     const c = Math.max(0, Math.min(100, Math.round(pct)));
     document.getElementById('barFill').style.width = c + '%';
-    document.getElementById('pctText').textContent = c + '%';
     if (stage) document.getElementById('stageText').textContent = stage;
     if (bytes) document.getElementById('bytesText').textContent = bytes;
-    if (logLine) {
-      const box = document.getElementById('p3Log');
-      box.textContent += (box.textContent ? '\n' : '') + logLine;
-    }
   };
+
+  window.__setError = (msg) => {
+    showView('vReady');
+    document.getElementById('statusTitle').textContent = 'Unable to Update';
+    document.getElementById('statusDesc').textContent = msg || 'An unexpected error occurred.';
+    document.getElementById('primaryReadyBtn').textContent = 'Check Again';
+    readySourceUrl = '';
+  };
+
+  window.addEventListener('DOMContentLoaded', () => {
+    post({ cmd: 'fetchLatest' });
+  });
 </script>
 </body>
 </html>

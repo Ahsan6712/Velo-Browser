@@ -136,6 +136,13 @@ pub unsafe fn msg2_rect_id(recv: Id, s: Sel, r: NSRect, cfg: Id) -> Id {
 }
 
 #[inline]
+pub unsafe fn msg3_menu_item(recv: Id, s: Sel, title: Id, action: Sel, key: Id) -> Id {
+    let f: unsafe extern "C" fn(Id, Sel, Id, Sel, Id) -> Id =
+        transmute(objc_msgSend as *const c_void);
+    f(recv, s, title, action, key)
+}
+
+#[inline]
 pub unsafe fn msg4_window(
     recv: Id,
     s: Sel,
