@@ -7,7 +7,6 @@ import {
   openChromeWebStoreDialog,
   openChromeWebStoreTab,
 } from "chrome://browser/content/zen-components/ZenChromeWebStore.mjs";
-import { toggleTabOverview } from "chrome://browser/content/zen-components/ZenTabOverview.mjs";
 
 const WINDOW_SCHEME_PREF = "zen.view.window.scheme";
 const WINDOW_SCHEME_MAPPING = {
@@ -129,12 +128,6 @@ export class nsZenMenuBar {
     });
     const viewMenu = document.getElementById("view-menu");
     const parentPopup = viewMenu.querySelector("menupopup");
-    const tabOverviewItem = document.createXULElement("menuitem");
-    tabOverviewItem.id = "velo-tab-overview-menuitem";
-    tabOverviewItem.setAttribute("label", "Tab Overview & RAM Search… (⌥⇧T)");
-    tabOverviewItem.addEventListener("command", () => {
-      toggleTabOverview(window);
-    });
     const extSidebarItem = document.createXULElement("menuitem");
     extSidebarItem.id = "velo-view-ext-sidebar-menuitem";
     extSidebarItem.setAttribute("label", "Extension Sidebar (⌥⌘E)");
@@ -143,7 +136,6 @@ export class nsZenMenuBar {
     });
     parentPopup.prepend(document.createXULElement("menuseparator"));
     parentPopup.prepend(extSidebarItem);
-    parentPopup.prepend(tabOverviewItem);
     parentPopup.prepend(menu);
 
     const sibling = document.getElementById("viewSidebarMenuMenu");

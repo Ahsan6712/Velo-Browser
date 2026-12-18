@@ -1,9 +1,11 @@
-# Velo Browser (`v1.0.0-Beta 2`)
+# Velo Browser (`v1.0.0`)
 
-**Velo** is a high-speed, distraction-free macOS browser built for pros by **NOS Creative**—combining a 10-module zero-dependency **Rust Fast Engine** (`zen_fast_engine`), ultra-light **Hydrogen Mode**, live **Horizontal Tabs**, native Liquid Glass styling, Chrome-style & Grid Tab Groups, and tuned Gecko performance.
+**Velo** is a high-speed, distraction-free macOS browser built for pros by **NOS Creative**—combining a 10-module zero-dependency **Rust Fast Engine** (`zen_fast_engine`), the **CORE** Chrome Web Store bridge (`velo-cws-bridge`), ultra-light **Hydrogen Mode**, live **Horizontal Tabs**, native Liquid Glass styling, Chrome-style & Grid Tab Groups, and tuned Gecko performance.
 
-## What's New in `v1.0.0-Beta 2`
+## What's New in `v1.0.0`
 
+- **Final `v1.0.0` Stability & Cleanup**: Removed broken `1.1.0` imports (`ZenVeloFeatures.mjs`, `openModeSwitcher`, `openVeloGlassHub`), dead `gZenVeloFeatures` hooks, multi-edition updater paths, and unused Setup Modal CSS; bumped About dialog to `1.0.0`.
+- **CORE Chrome Web Store Bridge, `chrome.sidePanel` API & Extension Sidebar**: Added `src/zen/core-cws-bridge/` (`crx_parser_low.core`, `velo_cws_bridge.core`), `src/zen/cws/`, `ZenChromeWebStore.mjs`, and `ZenExtensionSidebar.mjs`.
 - **Unified UI Cleanup**: Polished Control Panel (`⌥⇧P`) with a 2-column footer action grid, crisp Liquid Glass borders, `#0ea5e9`/`#38bdf8` focus rings, refined Horizontal Tabs spacing, and adaptive light/dark Update Wizard styling.
 - **Strict `v1.0.*` Patch Track Filtering (`ZenPatchUpdater.mjs`)**: GitHub patch checks inside `1.0.0` strictly target `v1.0.*` releases so `1.0.0` never pulls `1.1.0` patches.
 - **Permanent Startup & Updater Fix (`distribution/policies.json` + `ZenStartup.mjs`)**: Permanently disables Mozilla's background `.mar` updater (`DisableAppUpdate: true`, `AppAutoUpdate: false`, `BackgroundAppUpdate: false`) and automatically purges any stale `~/Library/Caches/Mozilla/updates/Applications/Velo` cache on startup and before patch restarts so Velo never exits on a missing upstream `updater.app`.
