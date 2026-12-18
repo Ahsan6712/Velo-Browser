@@ -6,11 +6,7 @@ import checkForZenUpdates, {
   createWindowUpdateAnimation,
   playWindowSweepAnimation,
 } from "chrome://browser/content/ZenUpdates.mjs";
-import {
-  openPatchInstaller,
-  openModeSwitcher,
-  openVeloGlassHub,
-} from "chrome://browser/content/zen-components/ZenPatchUpdater.mjs";
+import { openPatchInstaller } from "chrome://browser/content/zen-components/ZenPatchUpdater.mjs";
 import {
   openTabOverview,
   closeTabOverview,
@@ -620,18 +616,12 @@ class ZenStartup {
           window.gZenControlPanel?.toggle();
         } else if (msg.action === "openUpdater") {
           openPatchInstaller(window, null, { autoCheck: true });
-        } else if (msg.action === "toggleZapper") {
-          window.gZenVeloFeatures?.toggleElementZapper?.();
-        } else if (msg.action === "importArc") {
-          window.gZenVeloFeatures?.importFromArcOrChrome?.();
         } else if (msg.action === "openSettings") {
           if (typeof window.openPreferences === "function") {
             window.openPreferences();
           } else {
             window.switchToTabHavingURI?.("about:preferences", true);
           }
-        } else if (msg.action === "switchMode") {
-          openModeSwitcher(window);
         }
       });
     };
@@ -1093,34 +1083,9 @@ class ZenStartup {
           } else if (act === "split-view") {
             panel.hidePopup();
             document.getElementById("cmd_zenNewEmptySplit")?.doCommand();
-          } else if (act === "zap-element") {
-            panel.hidePopup();
-            window.gZenVeloFeatures?.toggleElementZapper?.();
-          } else if (act === "keep-awake") {
-            const locked = window.gZenVeloFeatures?.toggleCurrentSiteAwake?.();
-            postToFrame({
-              type: "toast",
-              message: locked ? "Site kept awake" : "Site sleep restored",
-            });
-          } else if (act === "import-arc") {
-            Promise.resolve(
-              window.gZenVeloFeatures?.importFromArcOrChrome?.()
-            ).then(res => {
-              const total =
-                (res?.importedSpaces || 0) +
-                (res?.importedPins || 0) +
-                (res?.importedBookmarks || 0);
-              postToFrame({
-                type: "toast",
-                message: total > 0 ? `Imported ${total} items` : "No Arc/Chrome items found",
-              });
-            });
           } else if (act === "install-patch") {
             panel.hidePopup();
             openPatchInstaller(window);
-          } else if (act === "open-hub") {
-            panel.hidePopup();
-            openVeloGlassHub(window);
           } else if (act === "open-settings") {
             panel.hidePopup();
             if (typeof window.openPreferences === "function") {
@@ -1334,10 +1299,7 @@ class ZenStartup {
   }
 
   #unloadIdleTabsNow() {
-    const toUnload = this.#collectIdleCandidateTabs().filter(tab => {
-      const spec = tab?.linkedBrowser?.currentURI?.spec || "";
-      return !window.gZenVeloFeatures?.isHostAwakeLocked?.(spec);
-    });
+    const toUnload = this.#collectIdleCandidateTabs();
     if (toUnload.length > 0) {
       gBrowser.explicitUnloadTabs(toUnload);
     }

@@ -1,5 +1,8 @@
 * text=auto
 
+# CORE source files (.core) — map to Python for GitHub Linguist until CORE is natively supported
+*.core linguist-language=Python linguist-detectable=true -linguist-vendored
+
 # Generated data & compiled WebAssembly binaries
 *.min.mjs linguist-generated
 *.wasm linguist-generated

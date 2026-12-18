@@ -91,11 +91,9 @@ function getAppBundlePath() {
   return null;
 }
 
-export function openExternalUpdater(edition = "fast") {
+export function openExternalUpdater() {
   const candidates = [
     "/Applications/Velo Updater.app/Contents/MacOS/velo-updater",
-    "/Applications/Velo Fast.app/Contents/Helpers/Velo Updater.app/Contents/MacOS/velo-updater",
-    "/Applications/Velo Light.app/Contents/Helpers/Velo Updater.app/Contents/MacOS/velo-updater",
   ];
   for (const binPath of candidates) {
     try {
@@ -106,8 +104,7 @@ export function openExternalUpdater(edition = "fast") {
           Ci.nsIProcess
         );
         proc.init(f);
-        const args = ["--edition", String(edition || "fast")];
-        proc.run(false, args, args.length);
+        proc.run(false, [], 0);
         return true;
       }
     } catch {}

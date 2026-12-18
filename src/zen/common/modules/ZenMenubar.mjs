@@ -2,11 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
-import {
-  openModeSwitcher,
-  openPatchInstaller,
-  openVeloGlassHub,
-} from "chrome://browser/content/zen-components/ZenPatchUpdater.mjs";
+import { openPatchInstaller } from "chrome://browser/content/zen-components/ZenPatchUpdater.mjs";
 import {
   openChromeWebStoreDialog,
   openChromeWebStoreTab,
@@ -104,13 +100,6 @@ export class nsZenMenuBar {
     });
     addItem("velo-update-rollback-item", "Restore Previous Version…", () => {
       openPatchInstaller(window, null, { confirmRollback: true });
-    });
-    popup.appendChild(document.createXULElement("menuseparator"));
-    addItem("velo-glass-hub-item", "Velo Glass Hub…", () => {
-      openVeloGlassHub(window);
-    });
-    addItem("velo-update-switch-mode-item", "Switch Velo Mode (Pro / Fast / Light)…", () => {
-      openModeSwitcher(window);
     });
 
     updateMenu.appendChild(popup);
