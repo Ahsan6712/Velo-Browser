@@ -19,6 +19,22 @@ let JSPROCESSACTORS = {};
  * available at https://firefox-source-docs.mozilla.org/dom/ipc/jsactors.html
  */
 let JSWINDOWACTORS = {
+  VeloChromeWebStore: {
+    parent: {
+      esModuleURI: "resource:///actors/VeloChromeWebStoreParent.sys.mjs",
+    },
+    child: {
+      esModuleURI: "resource:///actors/VeloChromeWebStoreChild.sys.mjs",
+      events: {
+        DOMContentLoaded: {},
+      },
+    },
+    safeForUntrustedWebProcess: true,
+    matches: [
+      "https://chromewebstore.google.com/*",
+      "https://chrome.google.com/webstore/*",
+    ],
+  },
   ZenModsMarketplace: {
     parent: {
       esModuleURI: "resource:///actors/ZenModsMarketplaceParent.sys.mjs",

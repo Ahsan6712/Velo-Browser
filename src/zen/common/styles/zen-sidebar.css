@@ -15,6 +15,50 @@
     border-radius: var(--zen-native-inner-radius);
     box-shadow: var(--zen-big-shadow);
     overflow: hidden;
+    min-width: 320px;
+    width: 380px;
+    background: var(--zen-themed-toolbar-bg, -moz-Dialog);
+  }
+
+  & #sidebar-header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 8px;
+  }
+
+  & #velo-ext-dock-bar {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-inline-start: auto;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  & .velo-ext-dock-btn {
+    min-width: 24px;
+    height: 24px;
+    padding: 0 6px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    appearance: none;
+    background: transparent;
+    border: 1px solid transparent;
+    color: inherit;
+    opacity: 0.78;
+  }
+
+  & .velo-ext-dock-btn:hover {
+    opacity: 1;
+    background: color-mix(in srgb, currentColor 10%, transparent);
+  }
+
+  & .velo-ext-dock-btn[checked="true"] {
+    opacity: 1;
+    background: color-mix(in srgb, var(--zen-primary-color, #0a84ff) 20%, transparent);
+    border-color: color-mix(in srgb, var(--zen-primary-color, #0a84ff) 45%, transparent);
   }
 
   & #tabbrowser-tabbox[sidebar-positionend] {
@@ -31,4 +75,13 @@
 /* Menubar */
 #toolbar-menubar {
   display: none !important;
+}
+
+#velo-extension-sidebar-button {
+  list-style-image: url("chrome://mozapps/skin/extensions/extensionGeneric.svg");
+}
+
+#velo-extension-sidebar-button[checked="true"] {
+  background-color: color-mix(in srgb, var(--zen-primary-color, #0a84ff) 18%, transparent);
+  border-radius: 6px;
 }

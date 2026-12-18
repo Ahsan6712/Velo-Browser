@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+  <head>
+    <meta charset="utf-8" />
+    <title>Extensions Sidebar</title>
+    <link rel="stylesheet" href="chrome://browser/content/velo-extension-sidebar.css" />
+  </head>
+  <body>
+    <header class="velo-sb-header">
+      <div class="velo-sb-title-wrap">
+        <h1>Extension Sidebar</h1>
+        <span class="velo-sb-badge">CORE + sidePanel</span>
+      </div>
+      <div class="velo-sb-actions">
+        <button id="btn-flip-side" class="velo-btn-ghost" title="Move sidebar left or right">Flip Side</button>
+        <button id="btn-open-addons" class="velo-btn-ghost" title="Manage add-ons">Manage</button>
+      </div>
+    </header>
+
+    <section class="velo-sb-card">
+      <div class="velo-sb-card-title">Chrome Web Store</div>
+      <div class="velo-sb-input-row">
+        <input id="cws-input" type="text" placeholder="Chrome Web Store URL or extension ID…" />
+        <button id="btn-cws-install" class="velo-btn-primary">Add</button>
+      </div>
+      <div class="velo-sb-quick-row">
+        <button id="btn-browse-cws" class="velo-btn-secondary">Browse Chrome Web Store</button>
+        <button id="btn-local-crx" class="velo-btn-secondary">Install .crx / .zip…</button>
+      </div>
+      <div id="cws-status" class="velo-sb-status"></div>
+    </section>
+
+    <section class="velo-sb-section">
+      <div class="velo-sb-section-head">Sidebar Extensions</div>
+      <div id="sidebar-ext-list" class="velo-sb-list"></div>
+    </section>
+
+    <section class="velo-sb-section">
+      <div class="velo-sb-section-head">Installed Extensions</div>
+      <div id="other-ext-list" class="velo-sb-list"></div>
+    </section>
+
+    <section class="velo-sb-section">
+      <div class="velo-sb-section-head">Built-in Sidebars</div>
+      <div class="velo-sb-builtin-row">
+        <button class="velo-btn-secondary" data-sidebar-id="viewBookmarksSidebar">Bookmarks</button>
+        <button class="velo-btn-secondary" data-sidebar-id="viewHistorySidebar">History</button>
+        <button class="velo-btn-secondary" data-sidebar-id="viewTabsSidebar">Synced Tabs</button>
+      </div>
+    </section>
+
+    <script src="chrome://browser/content/velo-extension-sidebar.js"></script>
+  </body>
+</html>

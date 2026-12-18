@@ -1,0 +1,93 @@
+#LOW
+# Native CRX2 / CRX3 binary header parser and FNV-1a helper in CORE (#LOW)
+# Uses manual heap allocation with CFG-verified Free() and bitwise decoding.
+
+Action ReadUInt32LE(Box B0, Box B1, Box B2, Box B3) Returns Box:
+    Box V0 = B0 BitAnd 255
+    Box V1 = (B1 BitAnd 255) ShiftLeft 8
+    Box V2 = (B2 BitAnd 255) ShiftLeft 16
+    Box V3 = (B3 BitAnd 255) ShiftLeft 24
+    Return V0 BitOr V1 BitOr V2 BitOr V3
+
+Action ValidateCrxMagic(Box B0, Box B1, Box B2, Box B3) Returns Box:
+    # 'Cr24' -> 67, 114, 50, 52
+    If B0 == 67 And B1 == 114 And B2 == 50 And B3 == 52:
+        Return 1
+    # 'PK\x03\x04' -> 80, 75, 3, 4
+    If B0 == 80 And B1 == 75 And B2 == 3 And B3 == 4:
+        Return 2
+    Return 0
+
+Action ComputeCrxZipOffset(Box FormatVersion, Box Field1, Box Field2, Box TotalSize) Returns Box:
+    If FormatVersion == 0:
+        If TotalSize Is Less Than 4:
+            Return -3
+        Return 0
+    If FormatVersion == 3:
+        If Field1 Is Less Than 0:
+            Return -3
+        Box Offset3 = 12 + Field1
+        If Offset3 Is Less Than 12 Or Offset3 Is At Least TotalSize:
+            Return -3
+        Return Offset3
+    If FormatVersion == 2:
+        If Field1 Is Less Than 0 Or Field2 Is Less Than 0:
+            Return -3
+        Box Offset2 = 16 + Field1 + Field2
+        If Offset2 Is Less Than 16 Or Offset2 Is At Least TotalSize:
+            Return -3
+        Return Offset2
+    Return -2
+
+Action DetectCrxFormatVersion(List<Box> Bytes16) Returns Box:
+    If Bytes16.Length() Is Less Than 8:
+        Return -1
+    Box MagicKind = ValidateCrxMagic(Bytes16[0], Bytes16[1], Bytes16[2], Bytes16[3])
+    If MagicKind == 2:
+        Return 0
+    If MagicKind != 1:
+        Return -1
+    Box Ver = ReadUInt32LE(Bytes16[4], Bytes16[5], Bytes16[6], Bytes16[7])
+    If Ver == 2 Or Ver == 3:
+        Return Ver
+    Return -2
+
+Action ParseHeaderBuffer(List<Box> Bytes16, Box TotalSize) Returns Box:
+    If Bytes16.Length() Is Less Than 16:
+        Return -1
+    Pointer<mut Box> Hdr = AllocateArray(Box, 16)
+    Loop 16 Times as i:
+        Hdr[i] = Bytes16[i] BitAnd 255
+    Box MagicKind = ValidateCrxMagic(Hdr[0], Hdr[1], Hdr[2], Hdr[3])
+    If MagicKind == 2:
+        Free(Hdr)
+        Return ComputeCrxZipOffset(0, 0, 0, TotalSize)
+    If MagicKind != 1:
+        Free(Hdr)
+        Return -1
+    Box Ver = ReadUInt32LE(Hdr[4], Hdr[5], Hdr[6], Hdr[7])
+    Box Field1 = ReadUInt32LE(Hdr[8], Hdr[9], Hdr[10], Hdr[11])
+    Box Field2 = ReadUInt32LE(Hdr[12], Hdr[13], Hdr[14], Hdr[15])
+    Free(Hdr)
+    Return ComputeCrxZipOffset(Ver, Field1, Field2, TotalSize)
+
+Action Fnv1aStep(Box Hash, Box ByteVal) Returns Box:
+    Box Mixed = Hash BitXor (ByteVal BitAnd 255)
+    Box Next = (Mixed * 16777619) BitAnd 4294967295
+    Return Next
+
+Action LowNibble(Box Val) Returns Box:
+    Return Val BitAnd 15
+
+Test "CRX3 and CRX2 Header Parsing":
+    List<Box> crx3 = [67, 114, 50, 52, 3, 0, 0, 0, 100, 0, 0, 0, 80, 75, 3, 4]
+    AssertEqual(DetectCrxFormatVersion(crx3), 3)
+    AssertEqual(ParseHeaderBuffer(crx3, 4096), 112)
+    List<Box> crx2 = [67, 114, 50, 52, 2, 0, 0, 0, 16, 0, 0, 0, 32, 0, 0, 0]
+    AssertEqual(DetectCrxFormatVersion(crx2), 2)
+    AssertEqual(ParseHeaderBuffer(crx2, 4096), 64)
+    List<Box> rawZip = [80, 75, 3, 4, 20, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0]
+    AssertEqual(DetectCrxFormatVersion(rawZip), 0)
+    AssertEqual(ParseHeaderBuffer(rawZip, 512), 0)
+    List<Box> bad = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    AssertEqual(ParseHeaderBuffer(bad, 512), -1)

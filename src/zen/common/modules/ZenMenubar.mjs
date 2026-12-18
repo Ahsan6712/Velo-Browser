@@ -3,9 +3,15 @@
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
 import {
+  openModeSwitcher,
   openPatchInstaller,
-  rollbackLastPatch,
+  openVeloGlassHub,
 } from "chrome://browser/content/zen-components/ZenPatchUpdater.mjs";
+import {
+  openChromeWebStoreDialog,
+  openChromeWebStoreTab,
+} from "chrome://browser/content/zen-components/ZenChromeWebStore.mjs";
+import { toggleTabOverview } from "chrome://browser/content/zen-components/ZenTabOverview.mjs";
 
 const WINDOW_SCHEME_PREF = "zen.view.window.scheme";
 const WINDOW_SCHEME_MAPPING = {
@@ -28,9 +34,47 @@ export class nsZenMenuBar {
   #init() {
     this.#initViewMenu();
     this.#initSpacesMenu();
+    this.#initToolsMenu();
     this.#initUpdateMenu();
     this.#initAppMenu();
     this.#hideWindowRestoreMenus();
+  }
+
+  #initToolsMenu() {
+    const toolsPopup = document.getElementById("menu_ToolsPopup");
+    const addonsItem = document.getElementById("menu_openAddons");
+    if (!toolsPopup || document.getElementById("velo-cws-open-menuitem")) {
+      return;
+    }
+    const makeItem = (id, label, onCmd) => {
+      const mi = document.createXULElement("menuitem");
+      mi.id = id;
+      mi.setAttribute("label", label);
+      mi.addEventListener("command", onCmd);
+      return mi;
+    };
+    const cwsItem = makeItem(
+      "velo-cws-open-menuitem",
+      "Chrome Web Store…",
+      () => openChromeWebStoreTab(window)
+    );
+    const installItem = makeItem(
+      "velo-cws-install-menuitem",
+      "Install Chrome Extension (.crx / URL)…",
+      () => openChromeWebStoreDialog(window)
+    );
+    const sidebarItem = makeItem(
+      "velo-tools-ext-sidebar-menuitem",
+      "Extension Sidebar (⌥⌘E)",
+      () => window.gVeloExtensionSidebar?.toggle?.()
+    );
+    if (addonsItem && addonsItem.parentElement === toolsPopup) {
+      addonsItem.after(sidebarItem);
+      addonsItem.after(installItem);
+      addonsItem.after(cwsItem);
+    } else {
+      toolsPopup.append(cwsItem, installItem, sidebarItem);
+    }
   }
 
   #initUpdateMenu() {
@@ -52,20 +96,21 @@ export class nsZenMenuBar {
       popup.appendChild(mi);
     };
 
-    addItem("velo-update-wizard-item", "Open Velo Update Wizard…", () => {
-      openPatchInstaller(window);
-    });
-    addItem("velo-update-check-item", "Check GitHub for Latest Patch…", () => {
+    addItem("velo-update-wizard-item", "Software Update…", () => {
       openPatchInstaller(window, null, { autoCheck: true });
     });
-    addItem("velo-update-local-item", "Install Local Patch (.zip)…", () => {
+    addItem("velo-update-local-item", "Install Update Package (.zip)…", () => {
       openPatchInstaller(window, null, { pickLocal: true });
     });
+    addItem("velo-update-rollback-item", "Restore Previous Version…", () => {
+      openPatchInstaller(window, null, { confirmRollback: true });
+    });
     popup.appendChild(document.createXULElement("menuseparator"));
-    addItem("velo-update-rollback-item", "Rollback Last Patch", () => {
-      rollbackLastPatch().catch(err => {
-        openPatchInstaller(window, null, { statusMessage: err.message });
-      });
+    addItem("velo-glass-hub-item", "Velo Glass Hub…", () => {
+      openVeloGlassHub(window);
+    });
+    addItem("velo-update-switch-mode-item", "Switch Velo Mode (Pro / Fast / Light)…", () => {
+      openModeSwitcher(window);
     });
 
     updateMenu.appendChild(popup);
@@ -95,7 +140,21 @@ export class nsZenMenuBar {
     });
     const viewMenu = document.getElementById("view-menu");
     const parentPopup = viewMenu.querySelector("menupopup");
+    const tabOverviewItem = document.createXULElement("menuitem");
+    tabOverviewItem.id = "velo-tab-overview-menuitem";
+    tabOverviewItem.setAttribute("label", "Tab Overview & RAM Search… (⌥⇧T)");
+    tabOverviewItem.addEventListener("command", () => {
+      toggleTabOverview(window);
+    });
+    const extSidebarItem = document.createXULElement("menuitem");
+    extSidebarItem.id = "velo-view-ext-sidebar-menuitem";
+    extSidebarItem.setAttribute("label", "Extension Sidebar (⌥⌘E)");
+    extSidebarItem.addEventListener("command", () => {
+      window.gVeloExtensionSidebar?.toggle?.();
+    });
     parentPopup.prepend(document.createXULElement("menuseparator"));
+    parentPopup.prepend(extSidebarItem);
+    parentPopup.prepend(tabOverviewItem);
     parentPopup.prepend(menu);
 
     const sibling = document.getElementById("viewSidebarMenuMenu");
