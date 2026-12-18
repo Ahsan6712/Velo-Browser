@@ -1,0 +1,59 @@
+#HIGH
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+Action ShellQuote(Text s) Returns Text:
+    Text escaped = Text.Replace(s, "'", "'\\''")
+    Return f"'{escaped}'"
+
+Action RealPath(Text p) Returns Text:
+    Result<Text, Text> res = Sys.ExecOutput(f"realpath {ShellQuote(p)} 2>/dev/null || echo {ShellQuote(p)}")
+    If res.IsOk():
+        Return Text.Trim(res.Unwrap())
+    Return p
+
+Action GetCurrentDesktopImage() Returns Text:
+    Result<Text, Text> res = Sys.ExecOutput("osascript -e 'tell application \"System Events\" to get picture of current desktop'")
+    If Not res.IsOk():
+        show("Error retrieving desktop image")
+        Sys.Exit(1)
+    Return Text.Trim(res.Unwrap())
+
+Action Main():
+    Text set_path = ""
+    Text check_path = ""
+    List<Text> args = Sys.Args()
+    Box i = 1
+    While i Is Less Than args.Length():
+        Text a = args[i]
+        If (a == "-s" Or a == "--set-background-image") And (i + 1) Is Less Than args.Length():
+            set_path = args[i + 1]
+            i = i + 2
+        Otherwise If (a == "-c" Or a == "--check-background-image") And (i + 1) Is Less Than args.Length():
+            check_path = args[i + 1]
+            i = i + 2
+        Else:
+            i = i + 1
+
+    If check_path != "":
+        Text cur = RealPath(GetCurrentDesktopImage())
+        Text target = RealPath(check_path)
+        If cur == target:
+            show("desktop image path matches provided path")
+            Sys.Exit(0)
+        show("desktop image path does NOT match provided path")
+        Sys.Exit(1)
+
+    If set_path != "":
+        If Not File.Exists(set_path):
+            show(f"{set_path} does not exist")
+            Sys.Exit(1)
+        Text abs_path = RealPath(set_path)
+        Text safe = Text.Replace(abs_path, "\"", "\\\"")
+        Box rc = Sys.Exec(f"osascript -e 'tell application \"System Events\" to set picture of every desktop to POSIX file \"{safe}\"'")
+        If rc != 0:
+            show("setDesktopImageURL error")
+            Sys.Exit(1)
+
+    show(RealPath(GetCurrentDesktopImage()))

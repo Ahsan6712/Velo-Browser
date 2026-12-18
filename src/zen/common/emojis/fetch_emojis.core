@@ -1,0 +1,45 @@
+#HIGH
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+Action Main():
+    Text url = "https://cdn.jsdelivr.net/npm/emoji-picker-element-data@^1/en/emojibase/data.json"
+    Result<Text, Text> res = Net.HttpsGet(url)
+    If Not res.IsOk():
+        show("Failed to fetch emoji dataset")
+        Sys.Exit(1)
+    Result<JsonValue, Text> parsed = Json.Parse(res.Unwrap())
+    If Not parsed.IsOk():
+        show("Failed to parse emoji JSON")
+        Sys.Exit(1)
+    JsonValue raw_list = parsed.Unwrap()
+    JsonValue out_arr = Json.EmptyArray()
+    Box i = 0
+    While i Is Less Than raw_list.Length():
+        JsonValue item = raw_list.At(i).Unwrap()
+        JsonValue entry = Json.EmptyObject()
+        Option<JsonValue> tags_opt = item.Get("tags")
+        If Not tags_opt.IsNone():
+            entry.Set("tags", tags_opt.Unwrap())
+        Else:
+            entry.Set("tags", Json.EmptyArray())
+        Option<JsonValue> order_opt = item.Get("order")
+        If Not order_opt.IsNone():
+            entry.Set("order", order_opt.Unwrap())
+        Else:
+            entry.Set("order", Json.FromBox(0))
+        Option<JsonValue> emoji_opt = item.Get("emoji")
+        If Not emoji_opt.IsNone():
+            entry.Set("emoji", emoji_opt.Unwrap())
+        Else:
+            entry.Set("emoji", Json.FromText(""))
+        out_arr.Push(entry)
+        i = i + 1
+
+    Text out_path = "src/zen/common/emojis/ZenEmojisData.min.mjs"
+    If File.Exists("ZenEmojisData.min.mjs"):
+        out_path = "ZenEmojisData.min.mjs"
+    Text js_code = "/* eslint-disable no-unused-vars */\nvar ZenEmojisData = " + out_arr.Stringify()
+    File.Write(out_path, js_code)
+    show(f"Emojis data has been written to {out_path}")
