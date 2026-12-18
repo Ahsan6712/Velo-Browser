@@ -1,0 +1,74 @@
+#HIGH
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+Import "json_with_comments.core" as Jwc
+
+Action MatchesRemoveList(Text ident, List<Text> remove_ids) Returns Truth:
+    Box i = 0
+    While i Is Less Than remove_ids.Length():
+        Text rid = remove_ids[i]
+        If ident == rid:
+            Return True
+        If Text.EndsWith(rid, "*"):
+            Text prefix = Text.Slice(rid, 0, Text.Length(rid) - 1)
+            If Text.StartsWith(ident, prefix):
+                Return True
+        i = i + 1
+    Return False
+
+Action MergeDumps(JsonValue original, JsonValue updates) Returns JsonValue:
+    List<Text> remove_ids = []
+    Option<JsonValue> rem_opt = updates.Get("remove")
+    If Not rem_opt.IsNone():
+        Option<JsonValue> ids_opt = rem_opt.Unwrap().Get("identifiers")
+        If Not ids_opt.IsNone():
+            JsonValue ids = ids_opt.Unwrap()
+            Box i = 0
+            While i Is Less Than ids.Length():
+                remove_ids.Push(ids.At(i).Unwrap().AsText())
+                i = i + 1
+
+    JsonValue merged_data = Json.EmptyArray()
+    Option<JsonValue> orig_data_opt = original.Get("data")
+    If Not orig_data_opt.IsNone():
+        JsonValue orig_data = orig_data_opt.Unwrap()
+        Box j = 0
+        While j Is Less Than orig_data.Length():
+            JsonValue entry = orig_data.At(j).Unwrap()
+            Text ident = ""
+            Option<JsonValue> id_opt = entry.Get("identifier")
+            If Not id_opt.IsNone():
+                ident = id_opt.Unwrap().AsText()
+            If Not MatchesRemoveList(ident, remove_ids):
+                merged_data.Push(entry)
+            j = j + 1
+
+    original.Set("data", merged_data)
+    Option<JsonValue> ts_opt = updates.Get("timestamp")
+    If Not ts_opt.IsNone():
+        original.Set("timestamp", ts_opt.Unwrap())
+    Return original
+
+Action Main():
+    Text dumps_folder = "configs/dumps"
+    Text engine_dumps_folder = "engine/services/settings/dumps/main"
+    List<Text> files = Dir.List(dumps_folder)
+    Box i = 0
+    While i Is Less Than files.Length():
+        Text filename = files[i]
+        If Text.EndsWith(filename, ".json"):
+            Text upd_raw = Jwc.StripJsonComments(File.Read(f"{dumps_folder}/{filename}"))
+            JsonValue updates = Json.Parse(upd_raw).Unwrap()
+            Text orig_path = f"{engine_dumps_folder}/{filename}"
+            If File.Exists(orig_path):
+                Text orig_raw = Jwc.StripJsonComments(File.Read(orig_path))
+                JsonValue original = Json.Parse(orig_raw).Unwrap()
+                JsonValue merged = MergeDumps(original, updates)
+                File.Write(orig_path, merged.Stringify())
+                show(f"Updated dump: {filename}")
+            Else:
+                show(f"Original dump file not found: {orig_path}")
+                Sys.Exit(1)
+        i = i + 1

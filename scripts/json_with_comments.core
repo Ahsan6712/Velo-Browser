@@ -1,0 +1,17 @@
+#HIGH
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+Action StripJsonComments(Text raw) Returns Text:
+    List<Text> lines = Text.Split(raw, "\n")
+    List<Text> out = []
+    Box i = 0
+    Box n = lines.Length()
+    While i Is Less Than n:
+        Text line = lines[i]
+        Text trimmed = Text.Trim(line)
+        If Not Text.StartsWith(trimmed, "//"):
+            out.Push(line)
+        i = i + 1
+    Return Text.Join(out, "\n")

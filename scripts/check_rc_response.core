@@ -1,0 +1,98 @@
+#HIGH
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+Record RcInfo:
+    Text Version
+    Box Build
+    Truth Found
+
+Action GetCurrentVersion() Returns RcInfo:
+    If Not File.Exists("surfer.json"):
+        show("Error reading current version: surfer.json not found")
+        Return RcInfo("", 0, False)
+    Result<JsonValue, Text> res = Json.Parse(File.Read("surfer.json"))
+    If Not res.IsOk():
+        show("Error parsing surfer.json")
+        Return RcInfo("", 0, False)
+    JsonValue ver = res.Unwrap().Get("version").Unwrap()
+    Text cand = ver.Get("candidate").Unwrap().AsText()
+    Box build = ver.Get("candidateBuild").Unwrap().AsBox()
+    Return RcInfo(cand, build, True)
+
+Action GetRcResponse() Returns RcInfo:
+    Text url = "https://hg.mozilla.org/releases/mozilla-release/json-tags"
+    show(f"Retrieving repository data from {url}")
+    Result<Text, Text> body_res = Net.HttpsGet(url)
+    If Not body_res.IsOk():
+        show("Error retrieving repository data")
+        Return RcInfo("", 0, False)
+    Result<JsonValue, Text> parsed = Json.Parse(body_res.Unwrap())
+    If Not parsed.IsOk():
+        show("Error parsing repository tags JSON")
+        Return RcInfo("", 0, False)
+    Option<JsonValue> tags_opt = parsed.Unwrap().Get("tags")
+    If tags_opt.IsNone():
+        Return RcInfo("", 0, False)
+    JsonValue tags = tags_opt.Unwrap()
+    Box i = 0
+    While i Is Less Than tags.Length():
+        JsonValue item = tags.At(i).Unwrap()
+        Text tag = item.Get("tag").Unwrap().AsText()
+        If Text.StartsWith(tag, "FIREFOX") And Text.EndsWith(tag, "_BUILD1") And Not Text.Contains(tag, "ESR") And Not Text.Contains(tag, "b") And Not Text.Contains(tag, "ANDROID"):
+            Text v1 = Text.Replace(tag, "FIREFOX_", "")
+            Text v2 = Text.Replace(v1, "_BUILD1", "")
+            Text version = Text.Replace(v2, "_", ".")
+            List<Text> parts = Text.Split(tag, "_BUILD")
+            Box build = Convert.ToBox(parts[parts.Length() - 1])
+            Return RcInfo(version, build, True)
+        i = i + 1
+    Return RcInfo("", 0, False)
+
+Action GetRcResponseStr() Returns Text:
+    RcInfo info = GetRcResponse()
+    If Not info.Found:
+        Return ""
+    Return f"{info.Version}|{info.Build}"
+
+Action RcShouldBeUpdated(Text rc_ver, Text cur_ver, Box rc_build, Box cur_build) Returns Truth:
+    If rc_ver == "":
+        Return False
+    Return rc_ver != cur_ver Or rc_build != cur_build
+
+Action SendWebhook(Text rc):
+    Option<Text> url_opt = Sys.Env("DISCORD_WEBHOOK_URL")
+    If url_opt.IsNone():
+        show("Webhook URL not set.")
+        Return
+    Text webhook_url = url_opt.Unwrap()
+    If webhook_url == "":
+        show("Webhook URL not set.")
+        Return
+    Text pings = ""
+    Option<Text> ping_opt = Sys.Env("DISCORD_PING_IDS")
+    If Not ping_opt.IsNone():
+        List<Text> ids = Text.Split(ping_opt.Unwrap(), ",")
+        List<Text> parts = []
+        Box i = 0
+        While i Is Less Than ids.Length():
+            Text trimmed = Text.Trim(ids[i])
+            If trimmed != "":
+                parts.Push(f"<@{trimmed}>")
+            i = i + 1
+        pings = Text.Join(parts, " ")
+    JsonValue msg = Json.EmptyObject()
+    msg.Set("content", Json.FromText(f"||{pings}|| New Firefox RC version is available: **{rc}**"))
+    msg.Set("username", Json.FromText("Firefox RC Checker"))
+    Text payload = Text.Replace(msg.Stringify(), "'", "'\\''")
+    Text safe_url = Text.Replace(webhook_url, "'", "'\\''")
+    Sys.Exec(f"curl -fsSL -X POST -H 'Content-Type: application/json' -d '{payload}' '{safe_url}'")
+
+Action Main():
+    RcInfo cur = GetCurrentVersion()
+    RcInfo rc = GetRcResponse()
+    If rc.Found And cur.Found And RcShouldBeUpdated(rc.Version, cur.Version, rc.Build, cur.Build):
+        SendWebhook(rc.Version)
+        Sys.Exit(0)
+    show(f"Current version: {cur.Version}, RC version: {rc.Version}")

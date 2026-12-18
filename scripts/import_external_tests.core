@@ -1,0 +1,234 @@
+#HIGH
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+Action Die(Text msg):
+    show(f"ERROR: {msg}")
+    Sys.Exit(1)
+
+Action StripQuotes(Text s) Returns Text:
+    Text t = Text.Trim(s)
+    If Text.Length(t) Is At Least 2 And Text.StartsWith(t, "\"") And Text.EndsWith(t, "\""):
+        Return Text.Slice(t, 1, Text.Length(t) - 1)
+    If Text.Length(t) Is At Least 2 And Text.StartsWith(t, "'") And Text.EndsWith(t, "'"):
+        Return Text.Slice(t, 1, Text.Length(t) - 1)
+    Return t
+
+Action ParseTomlStringList(Text raw) Returns List<Text>:
+    List<Text> out = []
+    Text inner = Text.Trim(raw)
+    If Text.StartsWith(inner, "["):
+        inner = Text.Slice(inner, 1, Text.Length(inner))
+    If Text.EndsWith(inner, "]"):
+        inner = Text.Slice(inner, 0, Text.Length(inner) - 1)
+    List<Text> parts = Text.Split(inner, ",")
+    Box i = 0
+    While i Is Less Than parts.Length():
+        Text p = StripQuotes(parts[i])
+        If p != "":
+            out.Push(p)
+        i = i + 1
+    Return out
+
+Action ParseManifestToml(Text content) Returns JsonValue:
+    JsonValue root = Json.EmptyObject()
+    List<Text> lines = Text.Split(content, "\n")
+    Text cur_section = ""
+    Text cur_sub = ""
+    Text acc_key = ""
+    Text acc_val = ""
+    Truth in_array = False
+
+    Box i = 0
+    While i Is Less Than lines.Length():
+        Text trimmed = Text.Trim(lines[i])
+        If trimmed == "" Or Text.StartsWith(trimmed, "#"):
+            i = i + 1
+            Continue
+        If in_array:
+            acc_val = acc_val + " " + trimmed
+            If Text.Contains(trimmed, "]"):
+                in_array = False
+                List<Text> items = ParseTomlStringList(acc_val)
+                JsonValue jarr = Json.EmptyArray()
+                Box k = 0
+                While k Is Less Than items.Length():
+                    jarr.Push(Json.FromText(items[k]))
+                    k = k + 1
+                JsonValue sec = root.Get(cur_section).Unwrap()
+                sec.Set(acc_key, jarr)
+                root.Set(cur_section, sec)
+            i = i + 1
+            Continue
+
+        If Text.StartsWith(trimmed, "[") And Text.EndsWith(trimmed, "]"):
+            Text header = Text.Slice(trimmed, 1, Text.Length(trimmed) - 1)
+            If Text.Contains(header, "."):
+                List<Text> hparts = Text.Split(header, ".")
+                cur_section = StripQuotes(hparts[0])
+                cur_sub = StripQuotes(hparts[1])
+                If root.Get(cur_section).IsNone():
+                    root.Set(cur_section, Json.EmptyObject())
+                JsonValue sec = root.Get(cur_section).Unwrap()
+                If sec.Get(cur_sub).IsNone():
+                    sec.Set(cur_sub, Json.EmptyObject())
+                root.Set(cur_section, sec)
+            Else:
+                cur_section = StripQuotes(header)
+                cur_sub = ""
+                If root.Get(cur_section).IsNone():
+                    root.Set(cur_section, Json.EmptyObject())
+            i = i + 1
+            Continue
+
+        Box eq = Text.Find(trimmed, "=")
+        If eq Is Greater Than 0 And cur_section != "":
+            Text key = StripQuotes(Text.Trim(Text.Slice(trimmed, 0, eq)))
+            Text val = Text.Trim(Text.Slice(trimmed, eq + 1, Text.Length(trimmed)))
+            JsonValue sec = root.Get(cur_section).Unwrap()
+            If cur_sub != "":
+                JsonValue sub = sec.Get(cur_sub).Unwrap()
+                sub.Set(key, Json.FromText(StripQuotes(val)))
+                sec.Set(cur_sub, sub)
+                root.Set(cur_section, sec)
+            Otherwise If Text.StartsWith(val, "["):
+                If Text.Contains(val, "]"):
+                    List<Text> items = ParseTomlStringList(val)
+                    JsonValue jarr = Json.EmptyArray()
+                    Box k = 0
+                    While k Is Less Than items.Length():
+                        jarr.Push(Json.FromText(items[k]))
+                        k = k + 1
+                    sec.Set(key, jarr)
+                    root.Set(cur_section, sec)
+                Else:
+                    in_array = True
+                    acc_key = key
+                    acc_val = val
+            Otherwise If val == "true":
+                sec.Set(key, Json.FromTruth(True))
+                root.Set(cur_section, sec)
+            Otherwise If val == "false":
+                sec.Set(key, Json.FromTruth(False))
+                root.Set(cur_section, sec)
+            Else:
+                sec.Set(key, Json.FromText(StripQuotes(val)))
+                root.Set(cur_section, sec)
+        i = i + 1
+    Return root
+
+Action DisableAndReplaceManifest(JsonValue cfg, Text output_path):
+    Text toml_file = ""
+    If File.Exists(f"{output_path}/browser.toml"):
+        toml_file = f"{output_path}/browser.toml"
+    Otherwise If File.Exists(f"{output_path}/xpcshell.toml"):
+        toml_file = f"{output_path}/xpcshell.toml"
+    If toml_file == "":
+        Return
+    Text data = File.Read(toml_file)
+
+    Option<JsonValue> dis_opt = cfg.Get("disable")
+    If Not dis_opt.IsNone():
+        JsonValue dis = dis_opt.Unwrap()
+        Box i = 0
+        While i Is Less Than dis.Length():
+            Text t = dis.At(i).Unwrap().AsText()
+            Text seg = f"[\"{t}\"]"
+            If Not Text.Contains(data, seg):
+                Die(f"Could not disable test '{t}' as it was not found in '{toml_file}'")
+            Text rep = f"{seg}\ndisabled=\"Disabled by import_external_tests.core\""
+            data = Text.Replace(data, seg, rep)
+            i = i + 1
+
+    Option<JsonValue> rep_opt = cfg.Get("replace-manifest")
+    If Not rep_opt.IsNone():
+        JsonValue rep_map = rep_opt.Unwrap()
+        List<Text> keys = rep_map.Keys()
+        Box j = 0
+        While j Is Less Than keys.Length():
+            Text k = keys[j]
+            Text v = rep_map.Get(k).Unwrap().AsText()
+            If Not Text.Contains(data, k):
+                Die(f"Could not replace manifest entry '{k}' as it was not found in '{toml_file}'")
+            data = Text.Replace(data, k, v)
+            j = j + 1
+
+    File.Write(toml_file, data)
+
+Action Main():
+    Text manifest_path = "src/zen/tests/manifest.toml"
+    Text out_root = "src/zen/tests/mochitests"
+    If Not File.Exists(manifest_path):
+        Die(f"Manifest not found: {manifest_path}")
+    JsonValue manifest = ParseManifestToml(File.Read(manifest_path))
+
+    If Dir.Exists(out_root):
+        Sys.Exec(f"rm -rf '{out_root}'")
+    Dir.Create(out_root)
+
+    List<Text> suites = manifest.Keys()
+    Box i = 0
+    While i Is Less Than suites.Length():
+        Text suite = suites[i]
+        JsonValue cfg = manifest.Get(suite).Unwrap()
+        Text src = cfg.Get("source").Unwrap().AsText()
+        Truth is_direct = False
+        Option<JsonValue> dir_opt = cfg.Get("is_direct_path")
+        If Not dir_opt.IsNone():
+            is_direct = dir_opt.Unwrap().AsTruth()
+        Text tests_folder = f"engine/{src}/tests"
+        If is_direct:
+            tests_folder = f"engine/{src}"
+        show(f"Importing test suite '{suite}' from '{src}'")
+        If Not Dir.Exists(tests_folder):
+            Die(f"Tests folder not found: {tests_folder}")
+        List<Text> files = Dir.List(tests_folder)
+        List<Text> ignore_list = []
+        Option<JsonValue> ign_opt = cfg.Get("ignore")
+        If Not ign_opt.IsNone():
+            JsonValue ign = ign_opt.Unwrap()
+            Box k = 0
+            While k Is Less Than ign.Length():
+                ignore_list.Push(ign.At(k).Unwrap().AsText())
+                k = k + 1
+        If Not files.Contains("browser.toml") And Not files.Contains("xpcshell.toml"):
+            Die(f"None of the valid manifest files found in '{tests_folder}'")
+        Text out_path = f"{out_root}/{suite}"
+        Dir.Create(out_path)
+        Box f = 0
+        While f Is Less Than files.Length():
+            Text item = files[f]
+            If Not ignore_list.Contains(item):
+                Sys.Exec(f"cp -R '{tests_folder}/{item}' '{out_path}/{item}'")
+            f = f + 1
+        DisableAndReplaceManifest(cfg, out_path)
+        i = i + 1
+
+    Text moz = "\n# This Source Code Form is subject to the terms of the Mozilla Public\n# License, v. 2.0. If a copy of the MPL was not distributed with this\n# file, You can obtain one at http://mozilla.org/MPL/2.0/.\n\n# This file is autogenerated by scripts/import_external_tests.core\n# Do not edit manually.\n\n\nBROWSER_CHROME_MANIFESTS += [\n"
+    Box s = 0
+    While s Is Less Than suites.Length():
+        Text suite = suites[s]
+        JsonValue cfg = manifest.Get(suite).Unwrap()
+        Truth is_xpc = False
+        Option<JsonValue> x_opt = cfg.Get("xpcshell")
+        If Not x_opt.IsNone():
+            is_xpc = x_opt.Unwrap().AsTruth()
+        If Not is_xpc:
+            moz = moz + f"\t\"{suite}/browser.toml\",\n"
+        s = s + 1
+    moz = moz + "]\nXPCSHELL_TESTS_MANIFESTS += [\n"
+    Box s2 = 0
+    While s2 Is Less Than suites.Length():
+        Text suite = suites[s2]
+        JsonValue cfg = manifest.Get(suite).Unwrap()
+        Truth is_xpc = False
+        Option<JsonValue> x_opt = cfg.Get("xpcshell")
+        If Not x_opt.IsNone():
+            is_xpc = x_opt.Unwrap().AsTruth()
+        If is_xpc:
+            moz = moz + f"\t\"{suite}/xpcshell.toml\",\n"
+        s2 = s2 + 1
+    moz = moz + "]"
+    File.Write(f"{out_root}/moz.build", moz)
+    show(f"Writing moz.build file to '{out_root}/moz.build'")

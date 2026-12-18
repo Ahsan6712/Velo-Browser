@@ -1,0 +1,207 @@
+#LOW
+# CORE Shared Library Replacement for velo-rust/crates/velo-core (`libvelo_core.dylib`)
+# Exports exact C-ABI FFI symbols:
+#   - velo_core_free_string(char*)
+#   - velo_core_compile_webkit_shield() -> char*
+#   - velo_core_auto_import_json(const char*) -> char*
+
+Action DefaultBlockedDomains() Returns List<Text>:
+    Return [
+        "doubleclick.net",
+        "googlesyndication.com",
+        "googleadservices.com",
+        "googletagmanager.com",
+        "google-analytics.com",
+        "adnxs.com",
+        "adsrvr.org",
+        "criteo.com",
+        "criteo.net",
+        "outbrain.com",
+        "taboola.com",
+        "rubiconproject.com",
+        "pubmatic.com",
+        "openx.net",
+        "casalemedia.com",
+        "moatads.com",
+        "scorecardresearch.com",
+        "quantserve.com",
+        "hotjar.com",
+        "fullstory.com",
+        "mixpanel.com",
+        "segment.io",
+        "amplitude.com",
+        "connect.facebook.net",
+        "analytics.tiktok.com",
+        "ads-twitter.com",
+        "amazon-adsystem.com",
+        "adcolony.com",
+        "applovin.com",
+        "unityads.unity3d.com"
+    ]
+
+Action CompileWebkitShieldJson() Returns Text:
+    List<Text> domains = DefaultBlockedDomains()
+    JsonValue rules = Json.EmptyArray()
+    Box i = 0
+    While i Is Less Than domains.Length():
+        Text domain = domains[i]
+        Text escaped = Text.Replace(domain, ".", "\\.")
+        Text pattern = f"^https?://([a-z0-9-]+\\.)*{escaped}/"
+        JsonValue trig = Json.EmptyObject()
+        trig.Set("url-filter", Json.FromText(pattern))
+        JsonValue lt = Json.EmptyArray()
+        lt.Push(Json.FromText("third-party"))
+        trig.Set("load-type", lt)
+        JsonValue act = Json.EmptyObject()
+        act.Set("type", Json.FromText("block"))
+        JsonValue rule = Json.EmptyObject()
+        rule.Set("trigger", trig)
+        rule.Set("action", act)
+        rules.Push(rule)
+        i = i + 1
+    Return rules.Stringify()
+
+Action CollectChromiumBookmarks(JsonValue node, JsonValue out_arr):
+    Option<JsonValue> t_opt = node.Get("type")
+    If Not t_opt.IsNone():
+        If t_opt.Unwrap().AsText() == "url":
+            Option<JsonValue> u_opt = node.Get("url")
+            If Not u_opt.IsNone():
+                Text url = u_opt.Unwrap().AsText()
+                Text title = url
+                Option<JsonValue> n_opt = node.Get("name")
+                If Not n_opt.IsNone():
+                    title = n_opt.Unwrap().AsText()
+                JsonValue entry = Json.EmptyObject()
+                entry.Set("title", Json.FromText(title))
+                entry.Set("url", Json.FromText(url))
+                out_arr.Push(entry)
+                Return
+    Option<JsonValue> ch_opt = node.Get("children")
+    If Not ch_opt.IsNone():
+        JsonValue children = ch_opt.Unwrap()
+        Box i = 0
+        While i Is Less Than children.Length():
+            CollectChromiumBookmarks(children.At(i).Unwrap(), out_arr)
+            i = i + 1
+
+Action TryImportChromiumBookmarks(Text path, Text browser_name) Returns Text:
+    If Not File.Exists(path):
+        Return ""
+    Result<JsonValue, Text> parsed = Json.Parse(File.Read(path))
+    If Not parsed.IsOk():
+        Return ""
+    JsonValue root = parsed.Unwrap()
+    Option<JsonValue> roots_opt = root.Get("roots")
+    If roots_opt.IsNone():
+        Return ""
+    JsonValue roots = roots_opt.Unwrap()
+    JsonValue bms = Json.EmptyArray()
+    List<Text> keys = ["bookmark_bar", "other", "synced"]
+    Box i = 0
+    While i Is Less Than keys.Length():
+        Option<JsonValue> r_opt = roots.Get(keys[i])
+        If Not r_opt.IsNone():
+            CollectChromiumBookmarks(r_opt.Unwrap(), bms)
+        i = i + 1
+    JsonValue rep = Json.EmptyObject()
+    rep.Set("sourceBrowser", Json.FromText(browser_name))
+    rep.Set("spaces", Json.EmptyArray())
+    rep.Set("bookmarks", bms)
+    Return rep.Stringify()
+
+Action TryImportArcSidebar(Text path) Returns Text:
+    If Not File.Exists(path):
+        Return ""
+    Result<JsonValue, Text> parsed = Json.Parse(File.Read(path))
+    If Not parsed.IsOk():
+        Return ""
+    JsonValue root = parsed.Unwrap()
+    JsonValue spaces_out = Json.EmptyArray()
+    JsonValue bms_out = Json.EmptyArray()
+
+    Option<JsonValue> sb_opt = root.Get("sidebar")
+    If Not sb_opt.IsNone():
+        Option<JsonValue> ct_opt = sb_opt.Unwrap().Get("containers")
+        If Not ct_opt.IsNone():
+            JsonValue containers = ct_opt.Unwrap()
+            Box c = 0
+            While c Is Less Than containers.Length():
+                JsonValue cont = containers.At(c).Unwrap()
+                Option<JsonValue> sp_opt = cont.Get("spaces")
+                If Not sp_opt.IsNone():
+                    JsonValue sp_arr = sp_opt.Unwrap()
+                    Box s = 0
+                    While s Is Less Than sp_arr.Length():
+                        JsonValue sp_item = sp_arr.At(s).Unwrap()
+                        Option<JsonValue> id_opt = sp_item.Get("id")
+                        If Not id_opt.IsNone():
+                            Text sp_id = id_opt.Unwrap().AsText()
+                            Text sp_name = "Space"
+                            Option<JsonValue> t_opt = sp_item.Get("title")
+                            If Not t_opt.IsNone():
+                                sp_name = t_opt.Unwrap().AsText()
+                            JsonValue sp_obj = Json.EmptyObject()
+                            sp_obj.Set("id", Json.FromText(sp_id))
+                            sp_obj.Set("name", Json.FromText(sp_name))
+                            sp_obj.Set("icon", Json.FromText(""))
+                            sp_obj.Set("colorHex", Json.FromText("#6c7aff"))
+                            sp_obj.Set("pins", Json.EmptyArray())
+                            sp_obj.Set("folders", Json.EmptyArray())
+                            spaces_out.Push(sp_obj)
+                        s = s + 1
+                Option<JsonValue> items_opt = cont.Get("items")
+                If Not items_opt.IsNone():
+                    JsonValue items = items_opt.Unwrap()
+                    Box k = 0
+                    While k Is Less Than items.Length():
+                        JsonValue it = items.At(k).Unwrap()
+                        Option<JsonValue> data_opt = it.Get("data")
+                        If Not data_opt.IsNone():
+                            Option<JsonValue> tab_opt = data_opt.Unwrap().Get("tab")
+                            If Not tab_opt.IsNone():
+                                Option<JsonValue> url_opt = tab_opt.Unwrap().Get("savedURL")
+                                If Not url_opt.IsNone():
+                                    Text u = url_opt.Unwrap().AsText()
+                                    Text ti = u
+                                    Option<JsonValue> topt = it.Get("title")
+                                    If Not topt.IsNone():
+                                        ti = topt.Unwrap().AsText()
+                                    JsonValue bm = Json.EmptyObject()
+                                    bm.Set("title", Json.FromText(ti))
+                                    bm.Set("url", Json.FromText(u))
+                                    bms_out.Push(bm)
+                        k = k + 1
+                c = c + 1
+
+    JsonValue rep = Json.EmptyObject()
+    rep.Set("sourceBrowser", Json.FromText("Arc"))
+    rep.Set("spaces", spaces_out)
+    rep.Set("bookmarks", bms_out)
+    Return rep.Stringify()
+
+Action AutoImportFromDisk(Text home) Returns Text:
+    If home == "":
+        Return "{\"sourceBrowser\":\"None\",\"spaces\":[],\"bookmarks\":[]}"
+    Text arc = TryImportArcSidebar(f"{home}/Library/Application Support/Arc/StorableSidebar.json")
+    If arc != "":
+        Return arc
+    Text chrome = TryImportChromiumBookmarks(f"{home}/Library/Application Support/Google/Chrome/Default/Bookmarks", "Chrome")
+    If chrome != "":
+        Return chrome
+    Text brave = TryImportChromiumBookmarks(f"{home}/Library/Application Support/BraveSoftware/Brave-Browser/Default/Bookmarks", "Brave")
+    If brave != "":
+        Return brave
+    Return "{\"sourceBrowser\":\"None\",\"spaces\":[],\"bookmarks\":[]}"
+
+Export Action velo_core_free_string(CString ptr):
+    CallExternal "libc" Function "free" Convention cdecl With (ptr)
+
+Export Action velo_core_compile_webkit_shield() Returns CString:
+    Text json = CompileWebkitShieldJson()
+    Return json.ToCString()
+
+Export Action velo_core_auto_import_json(CString home_path) Returns CString:
+    Text home = CString.ToText(home_path)
+    Text out = AutoImportFromDisk(home)
+    Return out.ToCString()

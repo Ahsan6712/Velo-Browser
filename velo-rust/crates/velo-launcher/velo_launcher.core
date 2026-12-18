@@ -1,0 +1,171 @@
+#LOW
+# Velo Unified Launcher (`velo-launcher`) in CORE #LOW
+# Single-app macOS entrypoint for /Applications/Velo.app:
+#   - Verifies AppKit NSApplication & WebKit WKWebView via Objective-C runtime (`--self-test`)
+#   - Reads/writes ~/Library/Application Support/Velo/mode.json
+#   - Replaces process image via `Sys.ExecReplace` (`execvp`) into Velo Pro (Gecko),
+#     Velo Light (WebKit), or Velo Fast (Chromium) with low-RAM flags
+#   - Displays native macOS setup picker on `--setup` or first launch
+
+Action ModeConfigPath() Returns Text:
+    Option<Text> ov = Sys.Env("VELO_MODE_CONFIG")
+    If Not ov.IsNone():
+        Text t = Text.Trim(ov.Unwrap())
+        If t != "":
+            Return t
+    Option<Text> home_opt = Sys.Env("HOME")
+    Text home = "/tmp"
+    If Not home_opt.IsNone():
+        home = home_opt.Unwrap()
+    Return f"{home}/Library/Application Support/Velo/mode.json"
+
+Action NormalizeMode(Text raw) Returns Text:
+    Text m = Text.Lower(Text.Trim(raw))
+    If m == "pro" Or m == "gecko":
+        Return "pro"
+    If m == "fast" Or m == "chromium":
+        Return "fast"
+    If m == "light" Or m == "webkit":
+        Return "light"
+    Return ""
+
+Action LoadMode() Returns Text:
+    Text path = ModeConfigPath()
+    If Not File.Exists(path):
+        Return ""
+    Result<JsonValue, Text> parsed = Json.Parse(File.Read(path))
+    If Not parsed.IsOk():
+        Return ""
+    Option<JsonValue> m_opt = parsed.Unwrap().Get("mode")
+    If m_opt.IsNone():
+        Return ""
+    Return NormalizeMode(m_opt.Unwrap().AsText())
+
+Action SaveMode(Text mode):
+    Text path = ModeConfigPath()
+    List<Text> parts = Text.Split(path, "/")
+    If parts.Length() Is Greater Than 1:
+        List<Text> head = []
+        Box i = 0
+        While i Is Less Than parts.Length() - 1:
+            head.Push(parts[i])
+            i = i + 1
+        Text dir = Text.Join(head, "/")
+        If dir != "" And Not Dir.Exists(dir):
+            Sys.Exec(f"mkdir -p '{dir}'")
+    JsonValue obj = Json.EmptyObject()
+    obj.Set("mode", Json.FromText(mode))
+    obj.Set("version", Json.FromBox(1))
+    File.Write(path, obj.Stringify() + "\n")
+
+Action EnclosingAppBundle(Text argv0) Returns Text:
+    If Text.Contains(argv0, ".app/Contents/MacOS/"):
+        List<Text> parts = Text.Split(argv0, ".app/Contents/MacOS/")
+        Return parts[0] + ".app"
+    Return "/Applications/Velo.app"
+
+Action RunSetupPicker() Returns Text:
+    Text script = "osascript -e 'choose from list {\"Velo Pro (Gecko)\", \"Velo Fast (Chromium)\", \"Velo Light (WebKit)\"} with title \"Welcome to Velo\" with prompt \"Choose your Velo Browser engine:\" default items {\"Velo Pro (Gecko)\"}'"
+    Result<Text, Text> res = Sys.ExecOutput(script)
+    If Not res.IsOk():
+        Return ""
+    Text choice = Text.Trim(res.Unwrap())
+    If choice == "false" Or choice == "":
+        Return ""
+    If Text.Contains(choice, "Fast"):
+        Return "fast"
+    If Text.Contains(choice, "Light"):
+        Return "light"
+    Return "pro"
+
+Action ExecMode(Text bundle, Text mode, List<Text> extra_args):
+    If mode == "pro":
+        Text bin = f"{bundle}/Contents/MacOS/zen"
+        Sys.ExecReplace(bin, extra_args)
+        show(f"Failed to launch Velo Pro ({bin})")
+        Sys.Exit(1)
+    If mode == "light":
+        Text bin = f"{bundle}/Contents/MacOS/velo-light"
+        Sys.ExecReplace(bin, extra_args)
+        show(f"Failed to launch Velo Light ({bin})")
+        Sys.Exit(1)
+    If mode == "fast":
+        Text fast_root = f"{bundle}/Contents/Helpers/VeloFastRuntime.app/Contents"
+        Text bin = f"{fast_root}/MacOS/Helium.real"
+        Text ext = f"{fast_root}/Resources/velo-productivity"
+        List<Text> fast_args = []
+        If Dir.Exists(ext):
+            fast_args.Push(f"--load-extension={ext}")
+        fast_args.Push("--renderer-process-limit=4")
+        fast_args.Push("--disk-cache-size=67108864")
+        fast_args.Push("--media-cache-size=33554432")
+        fast_args.Push("--disable-features=OptimizationHints,OptimizationTargetPrediction,AutofillServerCommunication")
+        Box i = 0
+        While i Is Less Than extra_args.Length():
+            fast_args.Push(extra_args[i])
+            i = i + 1
+        Sys.ExecReplace(bin, fast_args)
+        show(f"Failed to launch Velo Fast ({bin})")
+        Sys.Exit(1)
+
+Action SelfTest():
+    Box ns_app = 0
+    Box wk_wv = 0
+    CallExternal "objc" Function "objc_getClass" Convention cdecl With ("NSApplication") Into ns_app
+    CallExternal "objc" Function "objc_getClass" Convention cdecl With ("WKWebView") Into wk_wv
+    If ns_app == 0 Or wk_wv == 0:
+        show(f"LAUNCHER_SELF_TEST_FAIL ns_app={ns_app} wk_wv={wk_wv}")
+        Sys.Exit(1)
+    show("LAUNCHER_SELF_TEST_OK")
+    Sys.Exit(0)
+
+Action Main():
+    List<Text> args = Sys.Args()
+    Truth force_setup = False
+    Truth show_version = False
+    Truth do_self_test = False
+    Text override_mode = ""
+    List<Text> passthrough = []
+
+    Box i = 1
+    While i Is Less Than args.Length():
+        Text a = args[i]
+        If a == "--setup":
+            force_setup = True
+        Otherwise If Text.StartsWith(a, "--mode="):
+            Text m = Text.Slice(a, 7, Text.Length(a))
+            override_mode = NormalizeMode(m)
+        Otherwise If a == "--version" Or a == "-v":
+            show_version = True
+            passthrough.Push(a)
+        Otherwise If a == "--self-test":
+            do_self_test = True
+            passthrough.Push(a)
+        Else:
+            passthrough.Push(a)
+        i = i + 1
+
+    If override_mode == "":
+        If show_version:
+            show("Velo 1.1.0-Beta 1 (Unified Launcher · CORE)")
+            Sys.Exit(0)
+        If do_self_test:
+            SelfTest()
+
+    Text argv0 = ""
+    If args.Length() Is Greater Than 0:
+        argv0 = args[0]
+    Text bundle = EnclosingAppBundle(argv0)
+
+    If Not force_setup:
+        Text target_mode = override_mode
+        If target_mode == "":
+            target_mode = LoadMode()
+        If target_mode != "":
+            ExecMode(bundle, target_mode, passthrough)
+
+    Text picked = RunSetupPicker()
+    If picked == "":
+        Sys.Exit(0)
+    SaveMode(picked)
+    ExecMode(bundle, picked, passthrough)

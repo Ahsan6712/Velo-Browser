@@ -1,0 +1,70 @@
+#HIGH
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+Action ShellQuote(Text s) Returns Text:
+    Text escaped = Text.Replace(s, "'", "'\\''")
+    Return f"'{escaped}'"
+
+Action GetLanguageCode(Text lang_id) Returns Text:
+    Text map_path = "locales/language-maps"
+    If Not File.Exists(map_path):
+        Return lang_id
+    Text content = File.Read(map_path)
+    List<Text> lines = Text.Split(content, "\n")
+    Text prefix = f"{lang_id}:"
+    Box i = 0
+    Box n = lines.Length()
+    While i Is Less Than n:
+        Text line = lines[i]
+        If Text.StartsWith(line, prefix):
+            Text rest = Text.Slice(line, Text.Length(prefix), Text.Length(line))
+            Return Text.Trim(rest)
+        i = i + 1
+    Return lang_id
+
+Action CopyFiles(Text source, Text destination):
+    If Not Dir.Exists(source):
+        show(f"Error: Source path '{source}' does not exist.")
+        Sys.Exit(1)
+    Dir.Create(destination)
+    Text cmd = f"cp -R {ShellQuote(source)}/. {ShellQuote(destination)}/"
+    Box rc = Sys.Exec(cmd)
+    If rc != 0:
+        show(f"Error: Failed to copy {source} to {destination}")
+        Sys.Exit(1)
+
+Action CopyBrowserLocales(Text lang_id):
+    Text lang_code = GetLanguageCode(lang_id)
+    Text lang_path = f"engine/browser/locales/{lang_code}"
+    Dir.Create(lang_path)
+    show(f"Creating directory: {lang_path}")
+
+    If lang_id == "en-US":
+        List<Text> existing = Dir.Walk(lang_path)
+        Box i = 0
+        Box n = existing.Length()
+        While i Is Less Than n:
+            Text p = existing[i]
+            List<Text> parts = Text.Split(p, "/")
+            Text fname = parts[parts.Length() - 1]
+            If Text.StartsWith(fname, "zen"):
+                File.Delete(p)
+            i = i + 1
+        CopyFiles("./locales/en-US/browser", lang_path)
+        Return
+
+    If Dir.Exists(lang_path):
+        Sys.Exec(f"rm -rf {ShellQuote(lang_path)}")
+    Text source_path = f"./locales/{lang_id}"
+    CopyFiles(source_path, lang_path)
+
+Action Main():
+    List<Text> args = Sys.Args()
+    If args.Length() != 2:
+        show("Usage: copy_language_pack <LANG>")
+        Sys.Exit(1)
+    Text lang = args[1]
+    show(f"Copying language pack for {lang}")
+    CopyBrowserLocales(lang)

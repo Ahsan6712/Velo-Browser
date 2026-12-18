@@ -1,0 +1,121 @@
+#HIGH
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+Import "json_with_comments.core" as Jwc
+
+Action Die(Text msg):
+    show(f"Error: {msg}")
+    Sys.Exit(1)
+
+Action ParentDir(Text path) Returns Text:
+    List<Text> parts = Text.Split(path, "/")
+    If parts.Length() Is Less Than 2:
+        Return "."
+    List<Text> head = []
+    Box i = 0
+    While i Is Less Than parts.Length() - 1:
+        head.Push(parts[i])
+        i = i + 1
+    Return Text.Join(head, "/")
+
+Action DownloadPatch(Text url, Text output_file):
+    show(f"Downloading patch from {url}")
+    Result<Text, Text> res = Net.HttpsGet(url)
+    If Not res.IsOk():
+        Die(f"Failed to download patch from {url}")
+    Text folder = ParentDir(output_file)
+    If Not Dir.Exists(folder):
+        Sys.Exec(f"mkdir -p '{folder}'")
+    File.Write(output_file, res.Unwrap())
+    show(f"Patch saved to {output_file}")
+
+Action ApplyReplaces(Text output_file, JsonValue patch, Truth strict):
+    Option<JsonValue> rep_opt = patch.Get("replaces")
+    If rep_opt.IsNone():
+        Return
+    JsonValue rep_obj = rep_opt.Unwrap()
+    List<Text> keys = rep_obj.Keys()
+    Box i = 0
+    While i Is Less Than keys.Length():
+        Text k = keys[i]
+        Text v = rep_obj.Get(k).Unwrap().AsText()
+        Text content = File.Read(output_file)
+        If strict And Not Text.Contains(content, k):
+            Die(f"Replace string '{k}' not found in {output_file}")
+        File.Write(output_file, Text.Replace(content, k, v))
+        i = i + 1
+
+Action Main():
+    Result<Text, Text> pwd_res = Sys.ExecOutput("pwd")
+    Text cwd = Text.Trim(pwd_res.Unwrap())
+    Text output_dir = f"{cwd}/src/external-patches"
+    Text base_uri = "https://phabricator.services.mozilla.com"
+
+    Text manifest_raw = Jwc.StripJsonComments(File.Read(f"{output_dir}/manifest.json"))
+    JsonValue manifest = Json.Parse(manifest_raw).Unwrap()
+    List<Text> expected_files = []
+
+    Box i = 0
+    While i Is Less Than manifest.Length():
+        JsonValue patch = manifest.At(i).Unwrap()
+        Text ptype = patch.Get("type").Unwrap().AsText()
+        If ptype == "phabricator":
+            List<Text> phab_ids = []
+            Option<JsonValue> id_opt = patch.Get("id")
+            If Not id_opt.IsNone():
+                phab_ids.Push(id_opt.Unwrap().AsText())
+            Else:
+                Option<JsonValue> ids_opt = patch.Get("ids")
+                If Not ids_opt.IsNone():
+                    JsonValue arr = ids_opt.Unwrap()
+                    Box k = 0
+                    While k Is Less Than arr.Length():
+                        phab_ids.Push(arr.At(k).Unwrap().AsText())
+                        k = k + 1
+            Option<JsonValue> name_opt = patch.Get("name")
+            If phab_ids.Length() == 0 Or name_opt.IsNone():
+                Die("Patch entry missing 'id' or 'name'")
+            Text name = Text.Lower(Text.Replace(Text.Replace(name_opt.Unwrap().AsText(), " ", "_"), ".", "_"))
+            Box k = 0
+            While k Is Less Than phab_ids.Length():
+                Text pid = phab_ids[k]
+                Text out_file = f"{output_dir}/firefox/{name}.patch"
+                If phab_ids.Length() Is Greater Than 1:
+                    out_file = f"{output_dir}/firefox/{name}/{pid}.patch"
+                show(f"Processing Phabricator patch: {pid} -> {out_file}")
+                DownloadPatch(f"{base_uri}/{pid}?download=true", out_file)
+                ApplyReplaces(out_file, patch, False)
+                expected_files.Push(out_file)
+                k = k + 1
+        Otherwise If ptype == "local":
+            Text lpath = patch.Get("path").Unwrap().AsText()
+            show(f"Local patch: {lpath}")
+            expected_files.Push(f"{output_dir}/{lpath}")
+        Otherwise If ptype == "patch":
+            Text url = patch.Get("url").Unwrap().AsText()
+            Text dest = patch.Get("dest").Unwrap().AsText()
+            Text filename = ""
+            Option<JsonValue> fn_opt = patch.Get("filename")
+            If Not fn_opt.IsNone():
+                filename = fn_opt.Unwrap().AsText()
+            Else:
+                List<Text> uparts = Text.Split(url, "/")
+                filename = uparts[uparts.Length() - 1]
+            Text out_file = f"{output_dir}/{dest}/{filename}"
+            DownloadPatch(url, out_file)
+            ApplyReplaces(out_file, patch, True)
+            expected_files.Push(out_file)
+        Else:
+            Die(f"Unknown patch type: {ptype}")
+        i = i + 1
+
+    List<Text> walked = Dir.Walk(output_dir)
+    Box w = 0
+    While w Is Less Than walked.Length():
+        Text fp = walked[w]
+        If Text.EndsWith(fp, ".patch") And Not expected_files.Contains(fp):
+            show(f"Removing unexpected patch file: {fp}")
+            File.Delete(fp)
+        w = w + 1

@@ -1,0 +1,77 @@
+#HIGH
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+Action ShellQuote(Text s) Returns Text:
+    Text escaped = Text.Replace(s, "'", "'\\''")
+    Return f"'{escaped}'"
+
+Action ParseBenchmarkField(Text content, Text key) Returns Text:
+    List<Text> lines = Text.Split(content, "\n")
+    Truth in_corpus = False
+    Text target = f"{key}:"
+    Box i = 0
+    While i Is Less Than lines.Length():
+        Text line = lines[i]
+        Text trimmed = Text.Trim(line)
+        If Text.StartsWith(line, "pgo-extended-corpus:"):
+            in_corpus = True
+        Otherwise If in_corpus And Text.Length(line) Is Greater Than 0 And Not Text.StartsWith(line, " ") And Not Text.StartsWith(line, "#"):
+            in_corpus = False
+        Otherwise If in_corpus And Text.StartsWith(trimmed, target):
+            Text val = Text.Trim(Text.Slice(trimmed, Text.Length(target), Text.Length(trimmed)))
+            val = Text.Replace(val, "\"", "")
+            val = Text.Replace(val, "'", "")
+            Return val
+        i = i + 1
+    Return ""
+
+Action DownloadCorpus(Text corpus_url, Text expected_sha256, Text output_path):
+    Dir.Create(output_path)
+    Text archive_path = f"{output_path}/corpus.tar.gz"
+    Box dl_rc = Sys.Exec(f"curl -fsSL {ShellQuote(corpus_url)} -o {ShellQuote(archive_path)}")
+    If dl_rc != 0:
+        show("Failed to download PGO extended corpus.")
+        Sys.Exit(1)
+
+    Result<Text, Text> sha_res = Sys.ExecOutput(f"shasum -a 256 {ShellQuote(archive_path)}")
+    Text actual_sha = Text.Split(Text.Trim(sha_res.Unwrap()), " ")[0]
+    If actual_sha != expected_sha256:
+        File.Delete(archive_path)
+        show("SHA256 checksum does not match expected value.")
+        Sys.Exit(1)
+
+    show(f"Checksum verified ({expected_sha256}). Extracting corpus...")
+    Box tar_rc = Sys.Exec(f"tar -xzf {ShellQuote(archive_path)} -C {ShellQuote(output_path)}")
+    If tar_rc != 0:
+        show("Failed to extract corpus archive.")
+        Sys.Exit(1)
+
+    List<Text> items = Dir.List(output_path)
+    Box i = 0
+    While i Is Less Than items.Length():
+        Text item = items[i]
+        If Text.StartsWith(item, "JetStream-"):
+            Sys.Exec(f"mv {ShellQuote(output_path + '/' + item)} {ShellQuote(output_path + '/JetStream')}")
+            Break
+        i = i + 1
+
+    File.Delete(archive_path)
+    show(f"Corpus downloaded and extracted to: {output_path}")
+
+Action Main():
+    show("\n------------------------------------\n")
+    show("Fetching PGO extended corpus information from Taskcluster...")
+    Text yaml_path = "taskcluster/kinds/fetch/benchmarks.yml"
+    If Not File.Exists(yaml_path):
+        show(f"Missing {yaml_path}")
+        Sys.Exit(1)
+    Text content = File.Read(yaml_path)
+    Text url = ParseBenchmarkField(content, "url")
+    Text sha = ParseBenchmarkField(content, "sha256")
+    If url == "" Or sha == "":
+        show("Could not parse url/sha256 for pgo-extended-corpus")
+        Sys.Exit(1)
+    DownloadCorpus(url, sha, "pgo-extended-corpus")
+    show("\n------------------------------------\n")

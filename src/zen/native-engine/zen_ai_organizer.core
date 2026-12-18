@@ -1,0 +1,43 @@
+#LOW
+# CORE replacement for desktop-dev/src/zen/native-engine/src/bin/zen_ai_organizer.rs
+# Reads full JSON from stdin via Screen.ReadAll(), optionally delegates to zen-ai-organizer-apple,
+# otherwise organizes tabs natively in CORE and outputs JSON array to stdout.
+
+Import "zen_fast_engine.core" as Engine
+
+Action Main():
+    Text input = Screen.ReadAll()
+    If Text.Trim(input) == "":
+        show("[]")
+        Sys.Exit(0)
+
+    Truth use_apple = False
+    Option<Text> slow_opt = Sys.Env("ZEN_USE_SLOW_LLM")
+    If Not slow_opt.IsNone():
+        If slow_opt.Unwrap() == "1":
+            use_apple = True
+    Option<Text> nl_opt = Sys.Env("ZEN_USE_NL_EMBEDDING")
+    If Not nl_opt.IsNone():
+        If nl_opt.Unwrap() == "1":
+            use_apple = True
+
+    If use_apple:
+        List<Text> argv = Sys.Args()
+        If argv.Length() Is Greater Than 0:
+            List<Text> parts = Text.Split(argv[0], "/")
+            If parts.Length() Is Greater Than 1:
+                parts[parts.Length() - 1] = "zen-ai-organizer-apple"
+                Text apple_bin = Text.Join(parts, "/")
+                If File.Exists(apple_bin):
+                    Text tmp_in = "/tmp/zen_ai_org_in.json"
+                    File.Write(tmp_in, input)
+                    Result<Text, Text> res = Sys.ExecOutput(f"'{apple_bin}' < '{tmp_in}'")
+                    File.Delete(tmp_in)
+                    If res.IsOk():
+                        Text out_apple = Text.Trim(res.Unwrap())
+                        If out_apple != "":
+                            show(out_apple)
+                            Sys.Exit(0)
+
+    Text out = Engine.OrganizeJsonImpl(input)
+    show(out)

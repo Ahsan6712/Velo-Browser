@@ -1,0 +1,94 @@
+#HIGH
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+Import "check_rc_response.core" as Rc
+
+Record VersionInfo:
+    Text Version
+    Box Build
+
+Action UpdateRc(Text last_version, Box last_build):
+    Text raw = Rc.GetRcResponseStr()
+    If raw == "":
+        show("No new Firefox RC version available.")
+        Return
+    List<Text> parts = Text.Split(raw, "|")
+    Text rc_ver = parts[0]
+    Box rc_build = Convert.ToBox(parts[1])
+    If Rc.RcShouldBeUpdated(rc_ver, last_version, rc_build, last_build):
+        show(f"New Firefox RC version is available: {rc_ver}")
+        show("Removing engine directory and updating surfer.json.")
+        If Dir.Exists("engine"):
+            Sys.Exec("rm -rf engine")
+        JsonValue data = Json.Parse(File.Read("surfer.json")).Unwrap()
+        JsonValue ver = data.Get("version").Unwrap()
+        ver.Set("candidate", Json.FromText(rc_ver))
+        ver.Set("candidateBuild", Json.FromBox(rc_build))
+        data.Set("version", ver)
+        File.Write("surfer.json", data.Stringify())
+        show("Download the new engine by running 'npm run download'.")
+        Sys.Exec("npm run download")
+    Else:
+        show("No new Firefox RC version available.")
+
+Action UpdateFf(Truth is_rc, Text last_version, Box last_build):
+    If is_rc:
+        UpdateRc(last_version, last_build)
+        Return
+    Box rc = Sys.Exec("npm run sync:raw")
+    If rc != 0:
+        show("An error occurred: Failed to sync Firefox.")
+        Sys.Exit(1)
+
+Action GetVersionFromFile(Text filename, Truth is_rc) Returns VersionInfo:
+    JsonValue data = Json.Parse(File.Read(filename)).Unwrap()
+    JsonValue ver = data.Get("version").Unwrap()
+    Text v = ""
+    If is_rc:
+        v = ver.Get("candidate").Unwrap().AsText()
+    Else:
+        v = ver.Get("version").Unwrap().AsText()
+    Box b = ver.Get("candidateBuild").Unwrap().AsBox()
+    Return VersionInfo(v, b)
+
+Action UpdateReadme(Text last_version, Text new_version, Truth is_rc):
+    Text prefix = "`"
+    If is_rc:
+        prefix = "RC "
+    If Not File.Exists("README.md"):
+        show("README.md file not found")
+        Return
+    Text data = File.Read("README.md")
+    Text updated = Text.Replace(data, f"{prefix}{last_version}", f"{prefix}{new_version}")
+    File.Write("README.md", updated)
+
+Action UpdateL10nLastCommitHash():
+    Sys.Exec("git clone https://github.com/mozilla-l10n/firefox-l10n l10n-temp --depth 1")
+    Dir.Create("build/firefox-cache")
+    If File.Exists("l10n-temp/.git/refs/heads/main"):
+        Text h = Text.Trim(File.Read("l10n-temp/.git/refs/heads/main"))
+        File.Write("build/firefox-cache/l10n-last-commit-hash", h)
+    Sys.Exec("rm -rf l10n-temp")
+
+Action Main():
+    Truth is_rc = False
+    Truth just_l10n = False
+    List<Text> args = Sys.Args()
+    Box i = 1
+    While i Is Less Than args.Length():
+        If args[i] == "--rc":
+            is_rc = True
+        Otherwise If args[i] == "--just-l10n":
+            just_l10n = True
+        i = i + 1
+
+    If Not just_l10n:
+        VersionInfo last_info = GetVersionFromFile("surfer.json", is_rc)
+        UpdateFf(is_rc, last_info.Version, last_info.Build)
+        VersionInfo new_info = GetVersionFromFile("surfer.json", is_rc)
+        UpdateReadme(last_info.Version, new_info.Version, is_rc)
+        show(f"Updated version from {last_info.Version} to {new_info.Version} in README.md.")
+    show("Updating l10n last commit hash.")
+    UpdateL10nLastCommitHash()

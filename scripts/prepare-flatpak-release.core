@@ -1,0 +1,83 @@
+#HIGH
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+Action ShellQuote(Text s) Returns Text:
+    Text escaped = Text.Replace(s, "'", "'\\''")
+    Return f"'{escaped}'"
+
+Action GetSha256(Text filename) Returns Text:
+    If Not File.Exists(filename):
+        show(f"File {filename} not found.")
+        Sys.Exit(1)
+    Result<Text, Text> res = Sys.ExecOutput(f"shasum -a 256 {ShellQuote(filename)}")
+    If Not res.IsOk():
+        show(f"Failed to hash {filename}")
+        Sys.Exit(1)
+    Text line = Text.Trim(res.Unwrap())
+    List<Text> parts = Text.Split(line, " ")
+    Return parts[0]
+
+Action Main():
+    Text flatid = "app.zen_browser.zen"
+    Text version = ""
+    Text linux_archive = ""
+    Text linux_aarch64_archive = ""
+    Text flatpak_archive = ""
+    Text output = f"{flatid}.yml"
+    Text template_root = "flatpak"
+
+    List<Text> args = Sys.Args()
+    Box i = 1
+    Box n = args.Length()
+    While i Is Less Than n:
+        Text a = args[i]
+        If a == "--version" And (i + 1) Is Less Than n:
+            version = args[i + 1]
+            i = i + 2
+        Otherwise If a == "--linux-archive" And (i + 1) Is Less Than n:
+            linux_archive = args[i + 1]
+            i = i + 2
+        Otherwise If a == "--linux-aarch64-archive" And (i + 1) Is Less Than n:
+            linux_aarch64_archive = args[i + 1]
+            i = i + 2
+        Otherwise If a == "--flatpak-archive" And (i + 1) Is Less Than n:
+            flatpak_archive = args[i + 1]
+            i = i + 2
+        Otherwise If a == "--output" And (i + 1) Is Less Than n:
+            output = args[i + 1]
+            i = i + 2
+        Otherwise If a == "--template-root" And (i + 1) Is Less Than n:
+            template_root = args[i + 1]
+            i = i + 2
+        Else:
+            i = i + 1
+
+    If version == "" Or linux_archive == "" Or linux_aarch64_archive == "" Or flatpak_archive == "":
+        show("Usage: prepare-flatpak-release --version V --linux-archive A --linux-aarch64-archive B --flatpak-archive C [--output O] [--template-root R]")
+        Sys.Exit(1)
+
+    Text linux_sha = GetSha256(linux_archive)
+    Text aarch64_sha = GetSha256(linux_aarch64_archive)
+    Text flatpak_sha = GetSha256(flatpak_archive)
+
+    Text tpl_file = f"{template_root}/{flatid}.yml.template"
+    show(f"Reading template {tpl_file}")
+    If Not File.Exists(tpl_file):
+        show(f"Template {tpl_file} not found.")
+        Sys.Exit(1)
+
+    show(f"Building template with version {version}")
+    show(f"\tLinux archive sha256: {linux_sha}")
+    show(f"\tLinux aarch64 archive sha256: {aarch64_sha}")
+    show(f"\tFlatpak archive sha256: {flatpak_sha}")
+
+    Text tpl = File.Read(tpl_file)
+    tpl = Text.Replace(tpl, "{linux_sha256}", linux_sha)
+    tpl = Text.Replace(tpl, "{flatpak_sha256}", flatpak_sha)
+    tpl = Text.Replace(tpl, "{version}", version)
+    tpl = Text.Replace(tpl, "{linux_aarch64_sha256}", aarch64_sha)
+
+    show(f"Writing output to {output}")
+    File.Write(output, tpl)

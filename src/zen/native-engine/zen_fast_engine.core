@@ -1,0 +1,711 @@
+#LOW
+# CORE Shared Library Replacement for desktop-dev/src/zen/native-engine (`libzen_fast_engine.dylib`)
+# Exports all 16 C-ABI FFI symbols required by Velo Pro / Zen Gecko js-ctypes:
+#   zen_fast_free_cstring, zen_fast_organize_json, zen_fast_load_search_index,
+#   zen_fast_query_search_index, zen_fast_urls_equivalent, zen_fast_extract_host,
+#   zen_fast_find_duplicate_tabs, zen_fast_select_idle_tabs, zen_fast_load_emoji_index,
+#   zen_fast_query_emojis_and_icons, zen_fast_extract_session_entry,
+#   zen_fast_format_relative_time, zen_fast_normalize_whitespace,
+#   zen_fast_compute_theme_tokens, zen_fast_adapt_chrome_manifest, zen_fast_parse_crx_header
+
+# ---------------------------------------------------------------------------
+# Helpers: URL & Text
+# ---------------------------------------------------------------------------
+
+Action ExtractHostStr(Text spec) Returns Text:
+    Text s = Text.Trim(spec)
+    If s == "":
+        Return ""
+    Box scheme_idx = Text.Find(s, "://")
+    Text rest = s
+    If scheme_idx Is At Least 0:
+        rest = Text.Slice(s, scheme_idx + 3, Text.Length(s))
+    Box slash = Text.Find(rest, "/")
+    If slash Is At Least 0:
+        rest = Text.Slice(rest, 0, slash)
+    Box q = Text.Find(rest, "?")
+    If q Is At Least 0:
+        rest = Text.Slice(rest, 0, q)
+    Box h = Text.Find(rest, "#")
+    If h Is At Least 0:
+        rest = Text.Slice(rest, 0, h)
+    Box at_idx = Text.Find(rest, "@")
+    If at_idx Is At Least 0:
+        rest = Text.Slice(rest, at_idx + 1, Text.Length(rest))
+    Box colon = Text.Find(rest, ":")
+    If colon Is At Least 0:
+        rest = Text.Slice(rest, 0, colon)
+    Return Text.Lower(rest)
+
+Action IsTrackingParam(Text key) Returns Truth:
+    Text k = Text.Lower(key)
+    If Text.StartsWith(k, "utm_"):
+        Return True
+    List<Text> blocked = ["fbclid", "gclid", "dclid", "msclkid", "mc_cid", "mc_eid", "ref", "ref_src", "si", "yclid"]
+    Return blocked.Contains(k)
+
+Action CanonicalizeUrl(Text raw, Truth strip_tracking) Returns Text:
+    Text s = Text.Trim(raw)
+    If s == "":
+        Return ""
+    Box hash_idx = Text.Find(s, "#")
+    If hash_idx Is At Least 0:
+        s = Text.Slice(s, 0, hash_idx)
+    Box scheme_idx = Text.Find(s, "://")
+    If scheme_idx Is Less Than 0:
+        Return Text.Lower(s)
+    Text scheme = Text.Lower(Text.Slice(s, 0, scheme_idx))
+    Text rest = Text.Slice(s, scheme_idx + 3, Text.Length(s))
+    Text auth = rest
+    Text path_and_query = "/"
+    Box slash = Text.Find(rest, "/")
+    If slash Is At Least 0:
+        auth = Text.Slice(rest, 0, slash)
+        path_and_query = Text.Slice(rest, slash, Text.Length(rest))
+    auth = Text.Lower(auth)
+    If Text.StartsWith(auth, "www."):
+        auth = Text.Slice(auth, 4, Text.Length(auth))
+    If scheme == "http" And Text.EndsWith(auth, ":80"):
+        auth = Text.Slice(auth, 0, Text.Length(auth) - 3)
+    If scheme == "https" And Text.EndsWith(auth, ":443"):
+        auth = Text.Slice(auth, 0, Text.Length(auth) - 4)
+
+    Text path = path_and_query
+    Text query = ""
+    Box q_idx = Text.Find(path_and_query, "?")
+    If q_idx Is At Least 0:
+        path = Text.Slice(path_and_query, 0, q_idx)
+        query = Text.Slice(path_and_query, q_idx + 1, Text.Length(path_and_query))
+    If Text.Length(path) Is Greater Than 1 And Text.EndsWith(path, "/"):
+        path = Text.Slice(path, 0, Text.Length(path) - 1)
+
+    Text clean_query = ""
+    If query != "":
+        If strip_tracking:
+            List<Text> parts = Text.Split(query, "&")
+            List<Text> kept = []
+            Box i = 0
+            While i Is Less Than parts.Length():
+                Text kv = parts[i]
+                If kv != "":
+                    Box eq = Text.Find(kv, "=")
+                    Text k = kv
+                    If eq Is At Least 0:
+                        k = Text.Slice(kv, 0, eq)
+                    If Not IsTrackingParam(k):
+                        kept.Push(kv)
+                i = i + 1
+            If kept.Length() Is Greater Than 0:
+                clean_query = "?" + Text.Join(kept, "&")
+        Else:
+            clean_query = "?" + query
+
+    Return f"{scheme}://{auth}{path}{clean_query}"
+
+Action NormalizeWhitespaceStr(Text raw) Returns Text:
+    Text s = Text.Replace(raw, "\t", " ")
+    s = Text.Replace(s, "\n", " ")
+    s = Text.Replace(s, "\r", " ")
+    List<Text> parts = Text.Split(s, " ")
+    List<Text> kept = []
+    Box i = 0
+    While i Is Less Than parts.Length():
+        Text p = Text.Trim(parts[i])
+        If p != "":
+            kept.Push(p)
+        i = i + 1
+    Return Text.Join(kept, " ")
+
+# ---------------------------------------------------------------------------
+# Tab Organizer
+# ---------------------------------------------------------------------------
+
+Action ClassifyCategory(Text title, Text domain) Returns Text:
+    Text hay = Text.Lower(f"{title} {domain}")
+    If Text.Contains(hay, "github") Or Text.Contains(hay, "gitlab") Or Text.Contains(hay, "stackoverflow") Or Text.Contains(hay, "crates.io") Or Text.Contains(hay, "npmjs") Or Text.Contains(hay, "localhost") Or Text.Contains(hay, "docs.") Or Text.Contains(hay, "developer."):
+        Return "Development"
+    If Text.Contains(hay, "chatgpt") Or Text.Contains(hay, "claude") Or Text.Contains(hay, "gemini") Or Text.Contains(hay, "openai") Or Text.Contains(hay, "huggingface") Or Text.Contains(hay, "anthropic"):
+        Return "AI"
+    If Text.Contains(hay, "youtube") Or Text.Contains(hay, "netflix") Or Text.Contains(hay, "spotify") Or Text.Contains(hay, "twitch") Or Text.Contains(hay, "vimeo") Or Text.Contains(hay, "soundcloud"):
+        Return "Media"
+    If Text.Contains(hay, "figma") Or Text.Contains(hay, "dribbble") Or Text.Contains(hay, "behance") Or Text.Contains(hay, "canva") Or Text.Contains(hay, "framer"):
+        Return "Design"
+    If Text.Contains(hay, "mail.") Or Text.Contains(hay, "gmail") Or Text.Contains(hay, "slack") Or Text.Contains(hay, "discord") Or Text.Contains(hay, "whatsapp") Or Text.Contains(hay, "telegram") Or Text.Contains(hay, "meet.google") Or Text.Contains(hay, "zoom"):
+        Return "Communication"
+    If Text.Contains(hay, "amazon") Or Text.Contains(hay, "ebay") Or Text.Contains(hay, "shopify") Or Text.Contains(hay, "etsy") Or Text.Contains(hay, "aliexpress") Or Text.Contains(hay, "cart") Or Text.Contains(hay, "checkout"):
+        Return "Shopping"
+    If Text.Contains(hay, "reddit") Or Text.Contains(hay, "twitter") Or Text.Contains(hay, "x.com") Or Text.Contains(hay, "instagram") Or Text.Contains(hay, "linkedin") Or Text.Contains(hay, "facebook") Or Text.Contains(hay, "tiktok"):
+        Return "Social"
+    If Text.Contains(hay, "notion") Or Text.Contains(hay, "docs.google") Or Text.Contains(hay, "sheets.google") Or Text.Contains(hay, "drive.google") Or Text.Contains(hay, "linear") Or Text.Contains(hay, "jira") Or Text.Contains(hay, "trello") Or Text.Contains(hay, "calendar"):
+        Return "Work"
+    If Text.Contains(hay, "wikipedia") Or Text.Contains(hay, "arxiv") Or Text.Contains(hay, "scholar") Or Text.Contains(hay, "mdn") Or Text.Contains(hay, "coursera"):
+        Return "Research"
+    If Text.Contains(hay, "news") Or Text.Contains(hay, "nytimes") Or Text.Contains(hay, "bbc") Or Text.Contains(hay, "theverge") Or Text.Contains(hay, "techcrunch") Or Text.Contains(hay, "ycombinator"):
+        Return "Reading"
+    Return "General"
+
+Action CategoryIcon(Text cat) Returns Text:
+    If cat == "Development":
+        Return "code"
+    If cat == "AI":
+        Return "sparkles"
+    If cat == "Media":
+        Return "play"
+    If cat == "Design":
+        Return "palette"
+    If cat == "Communication":
+        Return "mail"
+    If cat == "Shopping":
+        Return "cart"
+    If cat == "Social":
+        Return "users"
+    If cat == "Work":
+        Return "briefcase"
+    If cat == "Research":
+        Return "book"
+    If cat == "Reading":
+        Return "newspaper"
+    Return "folder"
+
+Action OrganizeJsonImpl(Text input) Returns Text:
+    Result<JsonValue, Text> parsed = Json.Parse(input)
+    If Not parsed.IsOk():
+        Return "[]"
+    JsonValue root = parsed.Unwrap()
+    Option<JsonValue> tabs_opt = root.Get("tabs")
+    If tabs_opt.IsNone():
+        Return "[]"
+    JsonValue tabs = tabs_opt.Unwrap()
+    List<Text> cat_order = []
+    Map<Text, JsonValue> buckets = {}
+
+    Box i = 0
+    While i Is Less Than tabs.Length():
+        JsonValue item = tabs.At(i).Unwrap()
+        Box idx = i
+        Option<JsonValue> idx_opt = item.Get("index")
+        If Not idx_opt.IsNone():
+            idx = idx_opt.Unwrap().AsBox()
+        Text title = ""
+        Option<JsonValue> t_opt = item.Get("title")
+        If Not t_opt.IsNone():
+            title = t_opt.Unwrap().AsText()
+        Text domain = ""
+        Option<JsonValue> d_opt = item.Get("domain")
+        If Not d_opt.IsNone():
+            domain = d_opt.Unwrap().AsText()
+        Text cat = ClassifyCategory(title, domain)
+        If Not buckets.Has(cat):
+            cat_order.Push(cat)
+            buckets.Set(cat, Json.EmptyArray())
+        JsonValue arr = buckets.Get(cat)
+        arr.Push(Json.FromBox(idx))
+        buckets.Set(cat, arr)
+        i = i + 1
+
+    JsonValue out = Json.EmptyArray()
+    Box c = 0
+    While c Is Less Than cat_order.Length():
+        Text cname = cat_order[c]
+        JsonValue grp = Json.EmptyObject()
+        grp.Set("name", Json.FromText(cname))
+        grp.Set("icon", Json.FromText(CategoryIcon(cname)))
+        grp.Set("tabs", buckets.Get(cname))
+        out.Push(grp)
+        c = c + 1
+    Return out.Stringify()
+
+# ---------------------------------------------------------------------------
+# Resident Search & Emoji Index (process-scoped temp cache)
+# ---------------------------------------------------------------------------
+
+Action SearchCachePath() Returns Text:
+    Return "/tmp/zen_fast_core_search_index.json"
+
+Action EmojiCachePath() Returns Text:
+    Return "/tmp/zen_fast_core_emoji_index.json"
+
+Action LoadSearchIndexImpl(Text input) Returns Box:
+    Result<JsonValue, Text> parsed = Json.Parse(input)
+    If Not parsed.IsOk():
+        Return 0
+    JsonValue root = parsed.Unwrap()
+    JsonValue arr = root
+    Option<JsonValue> t_opt = root.Get("tabs")
+    If Not t_opt.IsNone():
+        arr = t_opt.Unwrap()
+    File.Write(SearchCachePath(), arr.Stringify())
+    Return arr.Length()
+
+Action QuerySearchIndexImpl(Text raw_query, Box limit) Returns Text:
+    Text path = SearchCachePath()
+    If Not File.Exists(path):
+        Return "[]"
+    Result<JsonValue, Text> parsed = Json.Parse(File.Read(path))
+    If Not parsed.IsOk():
+        Return "[]"
+    JsonValue arr = parsed.Unwrap()
+    Text q = Text.Lower(Text.Trim(raw_query))
+    Box max_n = limit
+    If max_n Is Less Than 1:
+        max_n = 20
+    JsonValue out = Json.EmptyArray()
+    Box i = 0
+    While i Is Less Than arr.Length() And out.Length() Is Less Than max_n:
+        JsonValue item = arr.At(i).Unwrap()
+        Box id = i
+        Option<JsonValue> id_opt = item.Get("id")
+        If Not id_opt.IsNone():
+            id = id_opt.Unwrap().AsBox()
+        Text title = ""
+        Option<JsonValue> to = item.Get("title")
+        If Not to.IsNone():
+            title = to.Unwrap().AsText()
+        Text domain = ""
+        Option<JsonValue> do = item.Get("domain")
+        If Not do.IsNone():
+            domain = do.Unwrap().AsText()
+        Text url = ""
+        Option<JsonValue> uo = item.Get("url")
+        If Not uo.IsNone():
+            url = uo.Unwrap().AsText()
+        Text hay = Text.Lower(f"{title} {domain} {url}")
+        If q == "" Or Text.Contains(hay, q):
+            out.Push(Json.FromBox(id))
+        i = i + 1
+    Return out.Stringify()
+
+Action LoadEmojiIndexImpl(Text input) Returns Box:
+    Result<JsonValue, Text> parsed = Json.Parse(input)
+    If Not parsed.IsOk():
+        Return 0
+    JsonValue arr = parsed.Unwrap()
+    File.Write(EmojiCachePath(), arr.Stringify())
+    Return arr.Length()
+
+Action QueryEmojiAndIconsImpl(Text raw_query) Returns Text:
+    Text q = Text.Lower(Text.Trim(raw_query))
+    If q == "":
+        Return "{\"emojis\":null,\"icons\":null}"
+    JsonValue matched_emojis = Json.EmptyArray()
+    Text path = EmojiCachePath()
+    If File.Exists(path):
+        Result<JsonValue, Text> parsed = Json.Parse(File.Read(path))
+        If parsed.IsOk():
+            JsonValue arr = parsed.Unwrap()
+            Box i = 0
+            Box rank = 0
+            While i Is Less Than arr.Length() And rank Is Less Than 64:
+                JsonValue item = arr.At(i).Unwrap()
+                Truth hit = False
+                Option<JsonValue> tags_opt = item.Get("tags")
+                If Not tags_opt.IsNone():
+                    JsonValue tags = tags_opt.Unwrap()
+                    Box t = 0
+                    While t Is Less Than tags.Length():
+                        Text tag = Text.Lower(tags.At(t).Unwrap().AsText())
+                        If Text.Contains(tag, q):
+                            hit = True
+                            Break
+                        t = t + 1
+                If hit:
+                    JsonValue pair = Json.EmptyArray()
+                    pair.Push(Json.FromBox(i))
+                    pair.Push(Json.FromBox(rank * 10))
+                    matched_emojis.Push(pair)
+                    rank = rank + 1
+                i = i + 1
+    JsonValue out = Json.EmptyObject()
+    out.Set("emojis", matched_emojis)
+    out.Set("icons", Json.EmptyArray())
+    Return out.Stringify()
+
+# ---------------------------------------------------------------------------
+# Duplicate Tabs & Memory Guard
+# ---------------------------------------------------------------------------
+
+Action FindDuplicateTabsImpl(Text input) Returns Text:
+    Result<JsonValue, Text> parsed = Json.Parse(input)
+    If Not parsed.IsOk():
+        Return "[]"
+    JsonValue root = parsed.Unwrap()
+    JsonValue arr = root
+    Option<JsonValue> t_opt = root.Get("tabs")
+    If Not t_opt.IsNone():
+        arr = t_opt.Unwrap()
+    If arr.Length() Is Less Than 2:
+        Return "[]"
+
+    Map<Text, Box> keeper_prio = {}
+    Map<Text, Box> keeper_id = {}
+    JsonValue dups = Json.EmptyArray()
+
+    Box i = 0
+    While i Is Less Than arr.Length():
+        JsonValue item = arr.At(i).Unwrap()
+        Box id = i
+        Option<JsonValue> io = item.Get("id")
+        If Not io.IsNone():
+            id = io.Unwrap().AsBox()
+        Text raw_url = ""
+        Option<JsonValue> uo = item.Get("url")
+        If Not uo.IsNone():
+            raw_url = Text.Trim(uo.Unwrap().AsText())
+        If raw_url == "" Or raw_url == "about:blank" Or raw_url == "about:newtab" Or raw_url == "about:home":
+            i = i + 1
+            Continue
+        Text ws = ""
+        Option<JsonValue> wo = item.Get("workspace")
+        If Not wo.IsNone():
+            ws = wo.Unwrap().AsText()
+        Truth selected = False
+        Option<JsonValue> so = item.Get("selected")
+        If Not so.IsNone():
+            selected = so.Unwrap().AsTruth()
+        Truth fav = False
+        Option<JsonValue> fo = item.Get("favorite")
+        If Not fo.IsNone():
+            fav = fo.Unwrap().AsTruth()
+        Truth pinned = False
+        Option<JsonValue> po = item.Get("pinned")
+        If Not po.IsNone():
+            pinned = po.Unwrap().AsTruth()
+
+        Box prio = 0
+        If selected:
+            prio = prio + 100
+        If fav:
+            prio = prio + 50
+        If pinned:
+            prio = prio + 25
+        Truth can_remove = Not pinned And Not fav And Not selected
+        Text canon = CanonicalizeUrl(raw_url, True)
+        Text key = f"{ws}|{canon}"
+
+        If keeper_prio.Has(key):
+            Box prev_p = keeper_prio.Get(key)
+            Box prev_id = keeper_id.Get(key)
+            If prio Is Greater Than prev_p:
+                If prev_p == 0:
+                    dups.Push(Json.FromBox(prev_id))
+                keeper_prio.Set(key, prio)
+                keeper_id.Set(key, id)
+            Otherwise If can_remove:
+                dups.Push(Json.FromBox(id))
+        Else:
+            keeper_prio.Set(key, prio)
+            keeper_id.Set(key, id)
+        i = i + 1
+    Return dups.Stringify()
+
+Action SelectIdleTabsImpl(Text input) Returns Text:
+    Result<JsonValue, Text> parsed = Json.Parse(input)
+    If Not parsed.IsOk():
+        Return "[]"
+    JsonValue root = parsed.Unwrap()
+    Box now_ms = 0
+    Option<JsonValue> no = root.Get("nowMs")
+    If Not no.IsNone():
+        now_ms = no.Unwrap().AsBox()
+    Box min_inactive = 900000
+    Option<JsonValue> mo = root.Get("minInactiveMs")
+    If Not mo.IsNone():
+        min_inactive = mo.Unwrap().AsBox()
+    Box keep_warm = 0
+    Option<JsonValue> ko = root.Get("keepWarmCount")
+    If Not ko.IsNone():
+        keep_warm = ko.Unwrap().AsBox()
+    Option<JsonValue> tabs_opt = root.Get("tabs")
+    If tabs_opt.IsNone():
+        Return "[]"
+    JsonValue tabs = tabs_opt.Unwrap()
+
+    List<Box> eligible_ids = []
+    Box i = 0
+    While i Is Less Than tabs.Length():
+        JsonValue item = tabs.At(i).Unwrap()
+        Truth prot = False
+        List<Text> flags = ["selected", "closing", "pinned", "favorite", "essential", "pending", "empty", "soundPlaying", "pip", "busy"]
+        Box f = 0
+        While f Is Less Than flags.Length():
+            Option<JsonValue> fl = item.Get(flags[f])
+            If Not fl.IsNone():
+                If fl.Unwrap().AsTruth():
+                    prot = True
+                    Break
+            f = f + 1
+        If Not prot:
+            Box last_acc = now_ms
+            Option<JsonValue> la = item.Get("lastAccessed")
+            If Not la.IsNone():
+                last_acc = la.Unwrap().AsBox()
+            If (now_ms - last_acc) Is At Least min_inactive:
+                Box id = i
+                Option<JsonValue> io = item.Get("id")
+                If Not io.IsNone():
+                    id = io.Unwrap().AsBox()
+                eligible_ids.Push(id)
+        i = i + 1
+
+    Box unload_count = eligible_ids.Length() - keep_warm
+    If unload_count Is Less Than 1:
+        Return "[]"
+    JsonValue out = Json.EmptyArray()
+    Box u = 0
+    While u Is Less Than unload_count:
+        out.Push(Json.FromBox(eligible_ids[u]))
+        u = u + 1
+    Return out.Stringify()
+
+# ---------------------------------------------------------------------------
+# Session Codec, Theme Tokens, CRX Bridge
+# ---------------------------------------------------------------------------
+
+Action ExtractSessionEntryImpl(Text state_json) Returns Text:
+    Result<JsonValue, Text> parsed = Json.Parse(state_json)
+    If Not parsed.IsOk():
+        Return "null"
+    JsonValue root = parsed.Unwrap()
+    Option<JsonValue> entries_opt = root.Get("entries")
+    If entries_opt.IsNone():
+        Option<JsonValue> typed_opt = root.Get("userTypedValue")
+        If Not typed_opt.IsNone():
+            Text tv = typed_opt.Unwrap().AsText()
+            If tv != "":
+                JsonValue o = Json.EmptyObject()
+                o.Set("url", Json.FromText(tv))
+                o.Set("title", Json.FromText(tv))
+                Return o.Stringify()
+        Return "null"
+    JsonValue entries = entries_opt.Unwrap()
+    If entries.Length() == 0:
+        Return "null"
+    Box idx = entries.Length() - 1
+    Option<JsonValue> idx_opt = root.Get("index")
+    If Not idx_opt.IsNone():
+        Box one_based = idx_opt.Unwrap().AsBox()
+        If one_based Is At Least 1 And one_based Is At Most entries.Length():
+            idx = one_based - 1
+    JsonValue ent = entries.At(idx).Unwrap()
+    Text url = ""
+    Option<JsonValue> uo = ent.Get("url")
+    If Not uo.IsNone():
+        url = uo.Unwrap().AsText()
+    Text title = url
+    Option<JsonValue> to = ent.Get("title")
+    If Not to.IsNone():
+        Text tt = to.Unwrap().AsText()
+        If tt != "":
+            title = tt
+    JsonValue res = Json.EmptyObject()
+    res.Set("url", Json.FromText(url))
+    res.Set("title", Json.FromText(title))
+    Return res.Stringify()
+
+Action FormatRelativeTimeImpl(Box ts_ms, Box now_ms) Returns Text:
+    Box diff_ms = now_ms - ts_ms
+    If diff_ms Is Less Than 60000:
+        Return "Just now"
+    Box mins = diff_ms / 60000
+    If mins Is Less Than 60:
+        If mins == 1:
+            Return "1 minute ago"
+        Return f"{mins} minutes ago"
+    Box hrs = mins / 60
+    If hrs Is Less Than 24:
+        If hrs == 1:
+            Return "1 hour ago"
+        Return f"{hrs} hours ago"
+    Box days = hrs / 24
+    If days Is Less Than 30:
+        If days == 1:
+            Return "1 day ago"
+        Return f"{days} days ago"
+    Box months = days / 30
+    If months == 1:
+        Return "1 month ago"
+    Return f"{months} months ago"
+
+Action ComputeThemeTokensImpl(Text accent, Truth is_dark) Returns Text:
+    Text prim = "#1a73e8"
+    If Text.StartsWith(Text.Trim(accent), "#") And Text.Length(Text.Trim(accent)) == 7:
+        prim = Text.Lower(Text.Trim(accent))
+    JsonValue obj = Json.EmptyObject()
+    obj.Set("primary", Json.FromText(prim))
+    If is_dark:
+        obj.Set("onPrimary", Json.FromText("#202124"))
+        obj.Set("surfaceTint", Json.FromText("#1e2430"))
+        obj.Set("borderTint", Json.FromText("#3d4a66"))
+        obj.Set("contrastRatio", Json.FromFloat(7.5))
+    Else:
+        obj.Set("onPrimary", Json.FromText("#ffffff"))
+        obj.Set("surfaceTint", Json.FromText("#f1f5fe"))
+        obj.Set("borderTint", Json.FromText("#c4d4f7"))
+        obj.Set("contrastRatio", Json.FromFloat(4.8))
+    Return obj.Stringify()
+
+Action AdaptChromeManifestImpl(Text manifest_json, Text seed) Returns Text:
+    Result<JsonValue, Text> parsed = Json.Parse(manifest_json)
+    If Not parsed.IsOk():
+        Return "null"
+    JsonValue src = parsed.Unwrap()
+    JsonValue out = Json.EmptyObject()
+    List<Text> skip_keys = ["update_url", "key", "minimum_chrome_version", "oauth2", "chrome_url_overrides", "side_panel", "offline_enabled", "externally_connectable"]
+    List<Text> keys = src.Keys()
+    Text ext_name = "velo-ext"
+    Text ext_ver = "1.0"
+    Box i = 0
+    While i Is Less Than keys.Length():
+        Text k = keys[i]
+        If Not skip_keys.Contains(k):
+            JsonValue v = src.Get(k).Unwrap()
+            If k == "name":
+                ext_name = v.AsText()
+            Otherwise If k == "version":
+                ext_ver = v.AsText()
+            If k == "background":
+                Option<JsonValue> sw = v.Get("service_worker")
+                If Not sw.IsNone():
+                    JsonValue bg = Json.EmptyObject()
+                    JsonValue scripts = Json.EmptyArray()
+                    scripts.Push(sw.Unwrap())
+                    bg.Set("scripts", scripts)
+                    out.Set("background", bg)
+                Else:
+                    out.Set(k, v)
+            Else:
+                out.Set(k, v)
+        i = i + 1
+
+    If out.Get("browser_specific_settings").IsNone():
+        Text id_seed = seed
+        If id_seed == "":
+            id_seed = f"{ext_name}:{ext_ver}"
+        Text clean = Text.Lower(Text.Replace(Text.Replace(id_seed, " ", "-"), ":", "-"))
+        JsonValue gecko = Json.EmptyObject()
+        gecko.Set("id", Json.FromText(f"{clean}@velo-extension-bridge.local"))
+        gecko.Set("strict_min_version", Json.FromText("115.0"))
+        JsonValue bss = Json.EmptyObject()
+        bss.Set("gecko", gecko)
+        out.Set("browser_specific_settings", bss)
+    Return out.Stringify()
+
+Action ReadU32Ptr(Pointer<Byte> buf, Box off) Returns Box:
+    Byte b0 = buf[off]
+    Byte b1 = buf[off + 1]
+    Byte b2 = buf[off + 2]
+    Byte b3 = buf[off + 3]
+    Box n0 = b0
+    Box n1 = b1
+    Box n2 = b2
+    Box n3 = b3
+    Return n0 + n1 * 256 + n2 * 65536 + n3 * 16777216
+
+# ---------------------------------------------------------------------------
+# Exported C-ABI FFI Symbols (16/16 matching libzen_fast_engine.dylib)
+# ---------------------------------------------------------------------------
+
+Export Action zen_fast_free_cstring(CString ptr):
+    CallExternal "libc" Function "free" Convention cdecl With (ptr)
+
+Export Action zen_fast_organize_json(CString input) Returns CString:
+    Text s = CString.ToText(input)
+    Text res = OrganizeJsonImpl(s)
+    Return res.ToCString()
+
+Export Action zen_fast_load_search_index(CString input) Returns Box:
+    Text s = CString.ToText(input)
+    Return LoadSearchIndexImpl(s)
+
+Export Action zen_fast_query_search_index(CString query, Box limit) Returns CString:
+    Text q = CString.ToText(query)
+    Text res = QuerySearchIndexImpl(q, limit)
+    Return res.ToCString()
+
+Export Action zen_fast_urls_equivalent(CString a, CString b) Returns Int32:
+    Text sa = CString.ToText(a)
+    Text sb = CString.ToText(b)
+    If sa == "" Or sb == "":
+        Return 0
+    If CanonicalizeUrl(sa, False) == CanonicalizeUrl(sb, False):
+        Return 1
+    Return 0
+
+Export Action zen_fast_extract_host(CString spec) Returns CString:
+    Text res = ExtractHostStr(CString.ToText(spec))
+    Return res.ToCString()
+
+Export Action zen_fast_find_duplicate_tabs(CString input) Returns CString:
+    Text res = FindDuplicateTabsImpl(CString.ToText(input))
+    Return res.ToCString()
+
+Export Action zen_fast_select_idle_tabs(CString input) Returns CString:
+    Text res = SelectIdleTabsImpl(CString.ToText(input))
+    Return res.ToCString()
+
+Export Action zen_fast_load_emoji_index(CString input) Returns Box:
+    Return LoadEmojiIndexImpl(CString.ToText(input))
+
+Export Action zen_fast_query_emojis_and_icons(CString query) Returns CString:
+    Text res = QueryEmojiAndIconsImpl(CString.ToText(query))
+    Return res.ToCString()
+
+Export Action zen_fast_extract_session_entry(CString state_json) Returns CString:
+    Text res = ExtractSessionEntryImpl(CString.ToText(state_json))
+    Return res.ToCString()
+
+Export Action zen_fast_format_relative_time(Box ts_ms, Box now_ms) Returns CString:
+    Text res = FormatRelativeTimeImpl(ts_ms, now_ms)
+    Return res.ToCString()
+
+Export Action zen_fast_normalize_whitespace(CString raw) Returns CString:
+    Text res = NormalizeWhitespaceStr(CString.ToText(raw))
+    Return res.ToCString()
+
+Export Action zen_fast_compute_theme_tokens(CString accent, Int32 is_dark) Returns CString:
+    Truth dark = (is_dark != 0)
+    Text res = ComputeThemeTokensImpl(CString.ToText(accent), dark)
+    Return res.ToCString()
+
+Export Action zen_fast_adapt_chrome_manifest(CString manifest_json, CString seed) Returns CString:
+    Text res = AdaptChromeManifestImpl(CString.ToText(manifest_json), CString.ToText(seed))
+    Return res.ToCString()
+
+Export Action zen_fast_parse_crx_header(Pointer<Byte> bytes, Box len) Returns CString:
+    If len Is Less Than 16:
+        Return "null".ToCString()
+    Byte b0 = bytes[0]
+    Byte b1 = bytes[1]
+    Byte b2 = bytes[2]
+    Byte b3 = bytes[3]
+    Box n0 = b0
+    Box n1 = b1
+    Box n2 = b2
+    Box n3 = b3
+    # Raw ZIP magic: PK\x03\x04 (80, 75, 3, 4)
+    If n0 == 80 And n1 == 75 And n2 == 3 And n3 == 4:
+        Text zout = f"{{\"version\":0,\"headerSize\":0,\"zipOffset\":0,\"zipSize\":{len}}}"
+        Return zout.ToCString()
+    # Cr24 magic: (67, 114, 50, 52)
+    If n0 != 67 Or n1 != 114 Or n2 != 50 Or n3 != 52:
+        Return "null".ToCString()
+    Box ver = ReadU32Ptr(bytes, 4)
+    If ver == 3:
+        Box hsz = ReadU32Ptr(bytes, 8)
+        Box zoff = 12 + hsz
+        If zoff Is Greater Than len:
+            Return "null".ToCString()
+        Box zsz = len - zoff
+        Text out3 = f"{{\"version\":3,\"headerSize\":{hsz},\"zipOffset\":{zoff},\"zipSize\":{zsz}}}"
+        Return out3.ToCString()
+    If ver == 2:
+        Box pk = ReadU32Ptr(bytes, 8)
+        Box sg = ReadU32Ptr(bytes, 12)
+        Box hsz = pk + sg
+        Box zoff = 16 + hsz
+        If zoff Is Greater Than len:
+            Return "null".ToCString()
+        Box zsz = len - zoff
+        Text out2 = f"{{\"version\":2,\"headerSize\":{hsz},\"zipOffset\":{zoff},\"zipSize\":{zsz}}}"
+        Return out2.ToCString()
+    Return "null".ToCString()

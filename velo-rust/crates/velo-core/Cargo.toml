@@ -6,4 +6,4 @@ description = "Shared zero-dependency Rust core powering Velo Pro (Gecko), Velo 
 
 [lib]
 name = "velo_core"
-crate-type = ["rlib", "cdylib"]
+crate-type = ["rlib"]

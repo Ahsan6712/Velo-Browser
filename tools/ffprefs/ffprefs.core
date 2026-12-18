@@ -1,0 +1,185 @@
+#HIGH
+# CORE replacement for desktop-dev/tools/ffprefs/src/main.rs
+# Generates zen-static-prefs.inc and zen.js from prefs/**/*.yaml
+
+Record PrefEntry:
+    Text Name
+    Text Value
+    Text Kind
+    Text Condition
+    Truth Hidden
+    Text CppType
+    Text Mirror
+    Truth Locked
+    Truth Sticky
+
+Action StripQuotes(Text s) Returns Text:
+    Text t = Text.Trim(s)
+    If Text.Length(t) Is At Least 2 And Text.StartsWith(t, "\"") And Text.EndsWith(t, "\""):
+        Return Text.Slice(t, 1, Text.Length(t) - 1)
+    If Text.Length(t) Is At Least 2 And Text.StartsWith(t, "'") And Text.EndsWith(t, "'"):
+        Return Text.Slice(t, 1, Text.Length(t) - 1)
+    Return t
+
+Action ParseYamlPrefs(Text content) Returns List<PrefEntry>:
+    List<PrefEntry> out = []
+    List<Text> lines = Text.Split(content, "\n")
+    Truth has_cur = False
+    Text name = ""
+    Text val = ""
+    Text kind = ""
+    Text cond = ""
+    Truth hidden = False
+    Text cpptype = ""
+    Text mirror = ""
+    Truth locked = False
+    Truth sticky = False
+
+    Box i = 0
+    While i Is Less Than lines.Length():
+        Text raw = lines[i]
+        Text trimmed = Text.Trim(raw)
+        If trimmed == "" Or Text.StartsWith(trimmed, "#"):
+            i = i + 1
+            Continue
+
+        If Text.StartsWith(trimmed, "- "):
+            If has_cur And name != "":
+                out.Push(PrefEntry(name, val, kind, cond, hidden, cpptype, mirror, locked, sticky))
+            has_cur = True
+            name = ""
+            val = ""
+            kind = ""
+            cond = ""
+            hidden = False
+            cpptype = ""
+            mirror = ""
+            locked = False
+            sticky = False
+            trimmed = Text.Trim(Text.Slice(trimmed, 2, Text.Length(trimmed)))
+
+        Box colon = Text.Find(trimmed, ":")
+        If has_cur And colon Is Greater Than 0:
+            Text k = Text.Trim(Text.Slice(trimmed, 0, colon))
+            Text v = StripQuotes(Text.Slice(trimmed, colon + 1, Text.Length(trimmed)))
+            If k == "name":
+                name = v
+            Otherwise If k == "value":
+                val = v
+            Otherwise If k == "type":
+                kind = v
+            Otherwise If k == "condition":
+                cond = v
+            Otherwise If k == "hidden":
+                hidden = (v == "true")
+            Otherwise If k == "cpptype":
+                cpptype = v
+            Otherwise If k == "mirror":
+                mirror = v
+            Otherwise If k == "locked":
+                locked = (v == "true")
+            Otherwise If k == "sticky":
+                sticky = (v == "true")
+        i = i + 1
+
+    If has_cur And name != "":
+        out.Push(PrefEntry(name, val, kind, cond, hidden, cpptype, mirror, locked, sticky))
+    Return out
+
+Action FormatJsValue(Text v) Returns Text:
+    If v == "true" Or v == "false":
+        Return v
+    Result<Truth, Text> is_num = Regex.IsMatch("^-?[0-9]+$", v)
+    If is_num.IsOk():
+        If is_num.Unwrap():
+            Return v
+    Text escaped = Text.Replace(v, "\"", "\\\"")
+    Return f"\"{escaped}\""
+
+Action WrapCond(Text content, Text cond) Returns Text:
+    Text c = Text.Trim(cond)
+    If c == "":
+        Return f"\n{content}"
+    Return f"\n#if {c}\n{content}#endif"
+
+Action FormatStaticPref(PrefEntry p) Returns Text:
+    Text rust_str = "false"
+    If p.Kind == "rust":
+        rust_str = "true"
+    Text body = f"- name: {p.Name}\n  type: {p.CppType}\n  value: {p.Value}\n  mirror: {p.Mirror}\n  rust: {rust_str}\n"
+    Return WrapCond(body, p.Condition)
+
+Action FormatDynamicPref(PrefEntry p) Returns Text:
+    Text v = FormatJsValue(p.Value)
+    If p.Hidden:
+        Return f"# Hidden preference: {p.Name} = {v}"
+    Text third = ""
+    If p.Locked:
+        third = ", locked"
+    Otherwise If p.Sticky:
+        third = ", sticky"
+    If p.Value == "@cond":
+        Text body = f"pref(\"{p.Name}\", true);\n#else\npref(\"{p.Name}\", false);\n"
+        Return WrapCond(body, p.Condition)
+    Text body = f"pref(\"{p.Name}\", {v}{third});\n"
+    Return WrapCond(body, p.Condition)
+
+Action Main():
+    Text root = "."
+    List<Text> args = Sys.Args()
+    If args.Length() Is Greater Than 1:
+        root = args[1]
+
+    Text prefs_dir = f"{root}/prefs"
+    Text ff_prefs = f"{root}/engine/browser/app/profile/firefox.js"
+    If File.Exists(ff_prefs):
+        Text ff_content = File.Read(ff_prefs)
+        If Not Text.Contains(ff_content, "#include zen.js"):
+            File.Write(ff_prefs, ff_content + "\n#include zen.js\n")
+
+    Truth is_twilight = True
+    Text brand_file = f"{root}/.surfer/dynamicConfig.brand.json"
+    If File.Exists(brand_file):
+        If Text.Contains(File.Read(brand_file), "\"release\""):
+            is_twilight = False
+
+    Text tw_bool = "true"
+    Text tw_num = "1"
+    If Not is_twilight:
+        tw_bool = "false"
+        tw_num = "0"
+
+    List<PrefEntry> all_prefs = []
+    If Dir.Exists(prefs_dir):
+        List<Text> files = Dir.Walk(prefs_dir)
+        Box i = 0
+        While i Is Less Than files.Length():
+            Text fp = files[i]
+            If Text.EndsWith(fp, ".yaml") Or Text.EndsWith(fp, ".yml"):
+                List<PrefEntry> parsed = ParseYamlPrefs(File.Read(fp))
+                Box j = 0
+                While j Is Less Than parsed.Length():
+                    PrefEntry pe = parsed[j]
+                    Text nv = Text.Replace(pe.Value, "@IS_TWILIGHT@", tw_bool)
+                    Text nc = Text.Replace(pe.Condition, "@IS_TWILIGHT@", tw_num)
+                    all_prefs.Push(PrefEntry(pe.Name, nv, pe.Kind, nc, pe.Hidden, pe.CppType, pe.Mirror, pe.Locked, pe.Sticky))
+                    j = j + 1
+            i = i + 1
+
+    Text static_path = f"{root}/engine/modules/libpref/init/zen-static-prefs.inc"
+    Text dynamic_path = f"{root}/engine/browser/app/profile/zen.js"
+    Text static_out = ""
+    Text dynamic_out = ""
+    Box k = 0
+    While k Is Less Than all_prefs.Length():
+        PrefEntry p = all_prefs[k]
+        If p.Kind == "static" Or p.Kind == "rust":
+            static_out = static_out + FormatStaticPref(p)
+        dynamic_out = dynamic_out + FormatDynamicPref(p)
+        k = k + 1
+
+    If Dir.Exists(f"{root}/engine/modules/libpref/init"):
+        File.Write(static_path, static_out)
+    If Dir.Exists(f"{root}/engine/browser/app/profile"):
+        File.Write(dynamic_path, dynamic_out)
+    show(f"Processed {all_prefs.Length()} preferences from {prefs_dir}")

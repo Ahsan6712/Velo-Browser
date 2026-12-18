@@ -1,0 +1,101 @@
+#LOW
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+Import "json_with_comments.core" as Jwc
+
+Action CopyIgnorePrefs():
+    show("Copying ignorePrefs.json from src/zen/tests to engine/testing/mochitest...")
+    Text in_file = "src/zen/tests/ignorePrefs.json"
+    Text out_file = "engine/testing/mochitest/ignorePrefs.json"
+    If Not File.Exists(out_file) Or Not File.Exists(in_file):
+        Return
+    Result<JsonValue, Text> out_res = Json.Parse(File.Read(out_file))
+    Result<JsonValue, Text> in_res = Json.Parse(Jwc.StripJsonComments(File.Read(in_file)))
+    If Not out_res.IsOk() Or Not in_res.IsOk():
+        Return
+    JsonValue out_arr = out_res.Unwrap()
+    JsonValue in_arr = in_res.Unwrap()
+    List<Text> seen = []
+    Box i = 0
+    While i Is Less Than out_arr.Length():
+        seen.Push(out_arr.At(i).Unwrap().AsText())
+        i = i + 1
+    Box j = 0
+    While j Is Less Than in_arr.Length():
+        Text p = in_arr.At(j).Unwrap().AsText()
+        If Not seen.Contains(p):
+            seen.Push(p)
+            out_arr.Push(Json.FromText(p))
+        j = j + 1
+    File.Write(out_file, out_arr.Stringify())
+
+Action Main():
+    If Not File.Exists("package.json"):
+        show("Please run this script from the root of the project")
+        Sys.Exit(1)
+
+    CopyIgnorePrefs()
+
+    Result<Text, Text> pwd_res = Sys.ExecOutput("pwd")
+    Text project_root = Text.Trim(pwd_res.Unwrap())
+
+    List<Text> argv = Sys.Args()
+    Text path = ""
+    Box i = 1
+    While i Is Less Than argv.Length():
+        Text a = argv[i]
+        If Not Text.StartsWith(a, "--") And path == "":
+            path = a
+        i = i + 1
+
+    List<Text> other_args = []
+    Truth has_sandbox = False
+    Box j = 1
+    While j Is Less Than argv.Length():
+        Text a = argv[j]
+        If a != path:
+            other_args.Push(a)
+            If Text.Contains(a, "sandbox"):
+                has_sandbox = True
+        j = j + 1
+
+    Result<Text, Text> uname_res = Sys.ExecOutput("uname -s")
+    If uname_res.IsOk():
+        If Text.Trim(uname_res.Unwrap()) == "Darwin" And Not has_sandbox:
+            other_args.Push(f"--setpref=security.sandbox.content.mac.testing_read_path2={project_root}/src")
+
+    List<Text> mach_args = ["test"]
+    Box k = 0
+    While k Is Less Than other_args.Length():
+        mach_args.Push(other_args[k])
+        k = k + 1
+
+    If path == "" Or path == "all":
+        List<Text> entries = Dir.List("engine/zen/tests")
+        Box m = 0
+        While m Is Less Than entries.Length():
+            Text name = entries[m]
+            Text full = f"engine/zen/tests/{name}"
+            If Dir.IsDir(full) And name != "mochitests":
+                mach_args.Push(f"zen/tests/{name}")
+            m = m + 1
+        If Dir.Exists("engine/zen/tests/mochitests"):
+            List<Text> m_entries = Dir.List("engine/zen/tests/mochitests")
+            Box p = 0
+            While p Is Less Than m_entries.Length():
+                Text mname = m_entries[p]
+                Text mfull = f"engine/zen/tests/mochitests/{mname}"
+                If Dir.IsDir(mfull):
+                    mach_args.Push(f"zen/tests/mochitests/{mname}")
+                p = p + 1
+    Else:
+        mach_args.Push(f"zen/tests/{path}")
+
+    List<Text> sh_args = ["-c", "cd engine && exec ./mach \"$@\"", "--"]
+    Box ma = 0
+    While ma Is Less Than mach_args.Length():
+        sh_args.Push(mach_args[ma])
+        ma = ma + 1
+    Sys.ExecReplace("/bin/sh", sh_args)

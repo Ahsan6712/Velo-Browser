@@ -1,0 +1,50 @@
+#HIGH
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+Action UpdateTsTypes():
+    Sys.Exec("cd engine && ./mach ts build && ./mach ts update")
+    List<Text> files = ["index.d.ts", "lib.gecko.tweaks.d.ts", "lib.gecko.xpidl.d.ts"]
+    List<Text> gen_files = [
+        "lib.gecko.win32.d.ts",
+        "lib.gecko.xpcom.d.ts",
+        "lib.gecko.darwin.d.ts",
+        "lib.gecko.dom.d.ts",
+        "lib.gecko.glean.d.ts",
+        "lib.gecko.linux.d.ts",
+        "lib.gecko.modules.d.ts",
+        "lib.gecko.nsresult.d.ts",
+        "lib.gecko.services.d.ts"
+    ]
+    Text engine_path = "engine/tools/@types"
+    Text gen_path = "engine/tools/@types/generated"
+    Text src_path = "src/zen/@types"
+
+    Box i = 0
+    While i Is Less Than files.Length():
+        Text f = files[i]
+        Text src_file = f"{engine_path}/{f}"
+        Text dest_file = f"{src_path}/{f}"
+        If File.Exists(src_file):
+            Sys.Exec(f"cp '{src_file}' '{dest_file}'")
+        Else:
+            show(f"File {src_file} does not exist.")
+        i = i + 1
+
+    Box j = 0
+    While j Is Less Than gen_files.Length():
+        Text gf = gen_files[j]
+        Text src_g = f"{gen_path}/{gf}"
+        Text dest_g = f"{src_path}/{gf}"
+        If File.Exists(src_g):
+            Sys.Exec(f"cp '{src_g}' '{dest_g}'")
+        Else:
+            show(f"File {src_g} does not exist.")
+        j = j + 1
+
+    File.Append(f"{src_path}/index.d.ts", "\n/// <reference types=\"./zen.d.ts\" />\n\n")
+
+Action Main():
+    UpdateTsTypes()
+    show("Updated TypeScript types.")
