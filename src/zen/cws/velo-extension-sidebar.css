@@ -1,0 +1,201 @@
+:root {
+  color-scheme: light dark;
+  --sb-bg: light-dark(#f6f7fb, #171920);
+  --sb-card: light-dark(rgba(255, 255, 255, 0.84), rgba(255, 255, 255, 0.06));
+  --sb-border: light-dark(rgba(15, 23, 42, 0.1), rgba(255, 255, 255, 0.12));
+  --sb-text: light-dark(#111827, #f3f4f6);
+  --sb-muted: light-dark(#6b7280, #9ca3af);
+  --sb-accent: #0a84ff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 14px;
+  background: var(--sb-bg);
+  color: var(--sb-text);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+  font-size: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.velo-sb-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.velo-sb-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.velo-sb-title-wrap h1 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.velo-sb-badge {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(10, 132, 255, 0.16);
+  color: var(--sb-accent);
+}
+
+.velo-sb-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.velo-sb-card {
+  background: var(--sb-card);
+  border: 1px solid var(--sb-border);
+  border-radius: 12px;
+  padding: 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.velo-sb-card-title,
+.velo-sb-section-head {
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--sb-muted);
+}
+
+.velo-sb-input-row {
+  display: flex;
+  gap: 6px;
+}
+
+.velo-sb-input-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--sb-border);
+  background: light-dark(#fff, rgba(0, 0, 0, 0.25));
+  color: var(--sb-text);
+  font-size: 12.5px;
+  outline: none;
+}
+
+.velo-sb-quick-row,
+.velo-sb-builtin-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 6px 10px;
+}
+
+.velo-btn-primary {
+  border: none;
+  background: var(--sb-accent);
+  color: #fff;
+  font-weight: 600;
+}
+
+.velo-btn-secondary {
+  border: 1px solid var(--sb-border);
+  background: var(--sb-card);
+  color: var(--sb-text);
+}
+
+.velo-btn-ghost {
+  border: none;
+  background: transparent;
+  color: var(--sb-muted);
+  padding: 4px 7px;
+}
+
+.velo-btn-ghost:hover {
+  color: var(--sb-text);
+  background: var(--sb-card);
+}
+
+.velo-sb-status {
+  font-size: 11.5px;
+  color: var(--sb-muted);
+  min-height: 14px;
+}
+
+.velo-sb-status.error {
+  color: #ef4444;
+}
+
+.velo-sb-section {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.velo-sb-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.velo-sb-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--sb-card);
+  border: 1px solid var(--sb-border);
+}
+
+.velo-sb-icon {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.velo-sb-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.velo-sb-name {
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.velo-sb-sub {
+  font-size: 11px;
+  color: var(--sb-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.velo-sb-empty {
+  font-size: 12px;
+  color: var(--sb-muted);
+  padding: 6px 2px;
+}

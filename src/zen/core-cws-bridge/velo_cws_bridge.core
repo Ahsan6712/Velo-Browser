@@ -1,0 +1,556 @@
+#HIGH
+# Velo Chrome Web Store Bridge (CORE #HIGH + #LOW)
+# Downloads CRX2/CRX3 packages from Chrome Web Store or converts local .crx/.zip
+# packages into Gecko-installable .xpi archives with chrome.sidePanel support.
+
+Import "crx_parser_low.core" as CrxLow
+
+Action ExtractCwsId(Text RawInput) Returns Text:
+    Text Lowered = Text.Lower(Text.Trim(RawInput))
+    Result<Option<Text>, Text> MatchRes = Regex.Find("[a-p]{32}", Lowered)
+    If MatchRes.IsErr():
+        Return ""
+    Option<Text> Opt = MatchRes.Unwrap()
+    If Opt.IsNone():
+        Return ""
+    Return Opt.Unwrap()
+
+Action CharCodeApprox(Text Ch) Returns Box:
+    Text Table = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_-./: "
+    Box Pos = Text.Find(Table, Ch)
+    If Pos Is Less Than 0:
+        Return 63
+    Return 32 + Pos
+
+Action DeriveFallbackId(Text Seed) Returns Text:
+    Text Clean = Text.Trim(Seed)
+    If Text.Length(Clean) == 0:
+        Clean = "velo-local-extension"
+    Box H1 = 2166136261
+    Box H2 = 3735928559
+    Box Len = Text.Length(Clean)
+    Box idx = 0
+    While idx Is Less Than Len:
+        Text Ch = Text.Slice(Clean, idx, idx + 1)
+        Box Code = CharCodeApprox(Ch)
+        H1 = CrxLow.Fnv1aStep(H1, Code)
+        H2 = CrxLow.Fnv1aStep(H2, Code + idx + 17)
+        idx = idx + 1
+    Text Alpha = "abcdefghijklmnop"
+    Text Out = ""
+    Loop 16 Times as i:
+        Box Nib1 = CrxLow.LowNibble(H1 + i * 7)
+        Out = Out + Text.Slice(Alpha, Nib1, Nib1 + 1)
+        H1 = CrxLow.Fnv1aStep(H1, i + 11)
+    Loop 16 Times as j:
+        Box Nib2 = CrxLow.LowNibble(H2 + j * 13)
+        Out = Out + Text.Slice(Alpha, Nib2, Nib2 + 1)
+        H2 = CrxLow.Fnv1aStep(H2, j + 29)
+    Return Out
+
+Action SanitizeShellPath(Text P) Returns Truth:
+    If Text.Length(P) == 0:
+        Return False
+    If Text.Contains(P, "'"):
+        Return False
+    If Text.Contains(P, "\n"):
+        Return False
+    If Text.Contains(P, "\r"):
+        Return False
+    If Text.Contains(P, "`"):
+        Return False
+    If Text.Contains(P, "$"):
+        Return False
+    If Text.Contains(P, ";"):
+        Return False
+    If Text.Contains(P, "|"):
+        Return False
+    If Text.Contains(P, "&"):
+        Return False
+    If Text.Contains(P, ">"):
+        Return False
+    If Text.Contains(P, "<"):
+        Return False
+    Return True
+
+Action HexNibble(Text Ch) Returns Box:
+    Text Digits = "0123456789abcdef"
+    Box Pos = Text.Find(Digits, Text.Lower(Ch))
+    If Pos Is Less Than 0:
+        Return -1
+    Return Pos
+
+Action ParseHexByte(Text Pair) Returns Box:
+    If Text.Length(Pair) != 2:
+        Return -1
+    Box Hi = HexNibble(Text.Slice(Pair, 0, 1))
+    Box Lo = HexNibble(Text.Slice(Pair, 1, 2))
+    If Hi Is Less Than 0 Or Lo Is Less Than 0:
+        Return -1
+    Return Hi * 16 + Lo
+
+Action ParseHexHeaderFile(Text RawHex) Returns List<Box>:
+    Text Normalized = Text.Replace(Text.Replace(RawHex, "\n", " "), "\r", " ")
+    List<Text> Parts = Text.Split(Normalized, " ")
+    List<Box> Out = []
+    Box Total = Parts.Length()
+    Box idx = 0
+    While idx Is Less Than Total:
+        Text Tok = Text.Trim(Parts[idx])
+        If Text.Length(Tok) == 2:
+            Box B = ParseHexByte(Tok)
+            If B Is At Least 0:
+                Out.Push(B)
+        idx = idx + 1
+    Return Out
+
+Action IsUnsupportedRootKey(Text Key) Returns Truth:
+    List<Text> Blocked = [
+        "key",
+        "update_url",
+        "minimum_chrome_version",
+        "oauth2",
+        "externally_connectable",
+        "nacl_modules",
+        "platforms",
+        "differential_fingerprint",
+        "import",
+        "export",
+        "offline_enabled",
+        "sandbox",
+        "cross_origin_embedder_policy",
+        "cross_origin_opener_policy",
+        "trial_tokens"
+    ]
+    Box Count = Blocked.Length()
+    Box i = 0
+    While i Is Less Than Count:
+        If Key == Blocked[i]:
+            Return True
+        i = i + 1
+    Return False
+
+Action IsUnsupportedPermission(Text Perm) Returns Truth:
+    List<Text> Blocked = [
+        "offscreen",
+        "declarativeContent",
+        "tabCapture",
+        "desktopCapture",
+        "fontSettings",
+        "gcm",
+        "tts",
+        "ttsEngine",
+        "system.cpu",
+        "system.memory",
+        "system.storage",
+        "processes",
+        "power",
+        "printing",
+        "documentScan",
+        "fileBrowserHandler",
+        "vpnProvider",
+        "wallpaper",
+        "loginState",
+        "platformKeys",
+        "certificateProvider",
+        "background",
+        "debugger",
+        "pageCapture",
+        "readingList",
+        "contentSettings",
+        "enterprise.deviceAttributes",
+        "enterprise.hardwarePlatform",
+        "enterprise.networkingAttributes",
+        "enterprise.platformKeys",
+        "input",
+        "audio",
+        "usb",
+        "hid",
+        "serial",
+        "bluetooth",
+        "printingMetrics",
+        "fileSystemProvider"
+    ]
+    Box Count = Blocked.Length()
+    Box i = 0
+    While i Is Less Than Count:
+        If Perm == Blocked[i]:
+            Return True
+        i = i + 1
+    Return False
+
+Action NormalizePanelPath(Text RawPath) Returns Text:
+    Text P = Text.Trim(RawPath)
+    While Text.StartsWith(P, "/"):
+        P = Text.Slice(P, 1, Text.Length(P))
+    Return P
+
+Action AdaptManifest(Text RawJson, Text ExtId) Returns JsonValue:
+    JsonValue Wrapper = Json.EmptyObject()
+    Result<JsonValue, Text> ParsedRes = Json.Parse(RawJson)
+    If ParsedRes.IsErr():
+        Wrapper.Set("ok", Json.FromTruth(False))
+        Wrapper.Set("error", Json.FromText("Invalid manifest.json"))
+        Return Wrapper
+
+    JsonValue Root = ParsedRes.Unwrap()
+    If Not Root.IsObject():
+        Wrapper.Set("ok", Json.FromTruth(False))
+        Wrapper.Set("error", Json.FromText("manifest.json root is not an object"))
+        Return Wrapper
+
+    Text ExtName = "Chrome Extension"
+    Text ExtVersion = "1.0.0"
+    Box ManifestVer = 2
+    Option<JsonValue> NameOpt = Root.Get("name")
+    If NameOpt.IsSome():
+        JsonValue NameVal = NameOpt.Unwrap()
+        If NameVal.IsText():
+            ExtName = NameVal.AsText()
+    Option<JsonValue> VerOpt = Root.Get("version")
+    If VerOpt.IsSome():
+        JsonValue VerVal = VerOpt.Unwrap()
+        If VerVal.IsText():
+            ExtVersion = VerVal.AsText()
+    Option<JsonValue> MvOpt = Root.Get("manifest_version")
+    If MvOpt.IsSome():
+        JsonValue MvVal = MvOpt.Unwrap()
+        If MvVal.IsNumber():
+            ManifestVer = MvVal.AsBox()
+
+    Truth HasBssId = False
+    Option<JsonValue> AppOpt = Root.Get("applications")
+    If AppOpt.IsSome():
+        JsonValue AppVal = AppOpt.Unwrap()
+        If AppVal.IsObject():
+            Option<JsonValue> AppGeckoOpt = AppVal.Get("gecko")
+            If AppGeckoOpt.IsSome():
+                JsonValue AppGecko = AppGeckoOpt.Unwrap()
+                If AppGecko.IsObject() And AppGecko.Get("id").IsSome():
+                    HasBssId = True
+
+    Text TargetAddonId = f"{ExtId}@velo-cws.addon"
+    Truth HasSidePanel = False
+    Text SidePanelPath = ""
+    Truth HasSidebarAction = False
+    JsonValue StrippedPerms = Json.EmptyArray()
+    JsonValue Adapted = Json.EmptyObject()
+
+    List<Text> Keys = Root.Keys()
+    Box KeyCount = Keys.Length()
+    Box k = 0
+    While k Is Less Than KeyCount:
+        Text Key = Keys[k]
+        JsonValue Val = Root.Get(Key).Unwrap()
+        k = k + 1
+
+        If IsUnsupportedRootKey(Key):
+            Continue
+
+        If Key == "background" And Val.IsObject():
+            JsonValue NextBg = Json.EmptyObject()
+            List<Text> BgKeys = Val.Keys()
+            Box BgLen = BgKeys.Length()
+            Text SwPath = ""
+            Truth HasScripts = False
+            Box bi = 0
+            While bi Is Less Than BgLen:
+                Text Bk = BgKeys[bi]
+                JsonValue Bv = Val.Get(Bk).Unwrap()
+                bi = bi + 1
+                If Bk == "service_worker" And Bv.IsText():
+                    SwPath = Bv.AsText()
+                Otherwise If Bk == "persistent" And ManifestVer == 3:
+                    Continue
+                Else:
+                    If Bk == "scripts":
+                        HasScripts = True
+                    NextBg.Set(Bk, Bv)
+            If Not HasScripts And Text.Length(SwPath) Is Greater Than 0:
+                JsonValue ScriptsArr = Json.EmptyArray()
+                ScriptsArr.Push(Json.FromText(SwPath))
+                NextBg.Set("scripts", ScriptsArr)
+            Adapted.Set("background", NextBg)
+            Continue
+
+        If (Key == "permissions" Or Key == "optional_permissions") And Val.IsArray():
+            JsonValue FilteredPerms = Json.EmptyArray()
+            Box PLen = Val.Length()
+            Box pi = 0
+            While pi Is Less Than PLen:
+                JsonValue PItem = Val.At(pi).Unwrap()
+                pi = pi + 1
+                If PItem.IsText():
+                    Text PStr = PItem.AsText()
+                    If IsUnsupportedPermission(PStr):
+                        StrippedPerms.Push(Json.FromText(PStr))
+                    Else:
+                        If PStr == "sidePanel":
+                            HasSidePanel = True
+                        FilteredPerms.Push(PItem)
+                Else:
+                    FilteredPerms.Push(PItem)
+            Adapted.Set(Key, FilteredPerms)
+            Continue
+
+        If Key == "side_panel" And Val.IsObject():
+            HasSidePanel = True
+            JsonValue NextSp = Json.EmptyObject()
+            List<Text> SpKeys = Val.Keys()
+            Box SpLen = SpKeys.Length()
+            Box si = 0
+            While si Is Less Than SpLen:
+                Text Sk = SpKeys[si]
+                JsonValue Sv = Val.Get(Sk).Unwrap()
+                si = si + 1
+                If Sk == "default_path" And Sv.IsText():
+                    Text CleanPath = NormalizePanelPath(Sv.AsText())
+                    SidePanelPath = CleanPath
+                    NextSp.Set("default_path", Json.FromText(CleanPath))
+                Else:
+                    NextSp.Set(Sk, Sv)
+            Adapted.Set("side_panel", NextSp)
+            Continue
+
+        If Key == "sidebar_action":
+            HasSidebarAction = True
+
+        If Key == "browser_specific_settings" And Val.IsObject():
+            JsonValue NextBss = Json.EmptyObject()
+            List<Text> BssKeys = Val.Keys()
+            Box BssLen = BssKeys.Length()
+            Truth SawGecko = False
+            Box bsi = 0
+            While bsi Is Less Than BssLen:
+                Text Bsk = BssKeys[bsi]
+                JsonValue Bsv = Val.Get(Bsk).Unwrap()
+                bsi = bsi + 1
+                If Bsk == "gecko" And Bsv.IsObject():
+                    SawGecko = True
+                    JsonValue NextGecko = Json.EmptyObject()
+                    List<Text> GKeys = Bsv.Keys()
+                    Box GLen = GKeys.Length()
+                    Truth HasId = False
+                    Box gi = 0
+                    While gi Is Less Than GLen:
+                        Text Gk = GKeys[gi]
+                        JsonValue Gv = Bsv.Get(Gk).Unwrap()
+                        gi = gi + 1
+                        If Gk == "id" And Gv.IsText():
+                            HasId = True
+                            HasBssId = True
+                            TargetAddonId = Gv.AsText()
+                        NextGecko.Set(Gk, Gv)
+                    If Not HasId:
+                        NextGecko.Set("id", Json.FromText(TargetAddonId))
+                        HasBssId = True
+                    NextBss.Set("gecko", NextGecko)
+                Else:
+                    NextBss.Set(Bsk, Bsv)
+            If Not SawGecko:
+                JsonValue GeckoObj = Json.EmptyObject()
+                GeckoObj.Set("id", Json.FromText(TargetAddonId))
+                GeckoObj.Set("strict_min_version", Json.FromText("128.0"))
+                NextBss.Set("gecko", GeckoObj)
+                HasBssId = True
+            Adapted.Set("browser_specific_settings", NextBss)
+            Continue
+
+        Adapted.Set(Key, Val)
+
+    If Not HasBssId:
+        JsonValue GeckoDefault = Json.EmptyObject()
+        GeckoDefault.Set("id", Json.FromText(TargetAddonId))
+        GeckoDefault.Set("strict_min_version", Json.FromText("128.0"))
+        JsonValue BssDefault = Json.EmptyObject()
+        BssDefault.Set("gecko", GeckoDefault)
+        Adapted.Set("browser_specific_settings", BssDefault)
+
+    Wrapper.Set("ok", Json.FromTruth(True))
+    Wrapper.Set("manifest", Adapted)
+    Wrapper.Set("addonId", Json.FromText(TargetAddonId))
+    Wrapper.Set("name", Json.FromText(ExtName))
+    Wrapper.Set("version", Json.FromText(ExtVersion))
+    Wrapper.Set("hasSidePanel", Json.FromTruth(HasSidePanel))
+    Wrapper.Set("sidePanelPath", Json.FromText(SidePanelPath))
+    Wrapper.Set("hasSidebarAction", Json.FromTruth(HasSidebarAction))
+    Wrapper.Set("strippedPermissions", StrippedPerms)
+    Return Wrapper
+
+Action WriteResultJson(Text ResultJsonPath, JsonValue Obj):
+    Text Out = Obj.Stringify()
+    If Text.Length(ResultJsonPath) Is Greater Than 0:
+        File.Write(ResultJsonPath, Out)
+    Screen.Write(Out)
+
+Action FailResult(Text ResultJsonPath, Text Msg) Returns Box:
+    JsonValue ErrObj = Json.EmptyObject()
+    ErrObj.Set("ok", Json.FromTruth(False))
+    ErrObj.Set("error", Json.FromText(Msg))
+    WriteResultJson(ResultJsonPath, ErrObj)
+    Return 1
+
+Action ConvertCrxToXpi(Text CrxPath, Text ExtId, Text OutXpiPath, Text ResultJsonPath) Returns Box:
+    If Not SanitizeShellPath(CrxPath) Or Not SanitizeShellPath(OutXpiPath) Or Not SanitizeShellPath(ExtId):
+        Return FailResult(ResultJsonPath, "Unsafe characters in path or extension ID")
+    If Not File.Exists(CrxPath):
+        Return FailResult(ResultJsonPath, "CRX archive does not exist")
+
+    Text Stage = f"/tmp/velo_cws_work_{ExtId}"
+    Box MkCode = Sys.Exec(f"rm -rf '{Stage}' && mkdir -p '{Stage}/ext'")
+    If MkCode != 0:
+        Return FailResult(ResultJsonPath, "Failed to create staging directory")
+
+    Text HdrFile = f"{Stage}/hdr.txt"
+    Text SizeFile = f"{Stage}/size.txt"
+    Box StatCode = Sys.Exec(f"od -An -tx1 -N 16 '{CrxPath}' > '{HdrFile}' && stat -f%z '{CrxPath}' > '{SizeFile}'")
+    If StatCode != 0 Or Not File.Exists(HdrFile) Or Not File.Exists(SizeFile):
+        Sys.Exec(f"rm -rf '{Stage}'")
+        Return FailResult(ResultJsonPath, "Failed to inspect CRX header")
+
+    List<Box> HdrBytes = ParseHexHeaderFile(File.Read(HdrFile))
+    Box TotalSize = Convert.ToBox(Text.Trim(File.Read(SizeFile)))
+    Box CrxVersion = CrxLow.DetectCrxFormatVersion(HdrBytes)
+    Box ZipOffset = CrxLow.ParseHeaderBuffer(HdrBytes, TotalSize)
+
+    If ZipOffset Is Less Than 0:
+        Sys.Exec(f"rm -rf '{Stage}'")
+        If ZipOffset == -1:
+            Return FailResult(ResultJsonPath, "Invalid CRX magic header (expected Cr24 or ZIP)")
+        If ZipOffset == -2:
+            Return FailResult(ResultJsonPath, "Unsupported CRX format version")
+        Return FailResult(ResultJsonPath, "CRX payload offset out of bounds")
+
+    Box TailStart = ZipOffset + 1
+    Text PayloadZip = f"{Stage}/payload.zip"
+    Text UnzipDir = f"{Stage}/ext"
+    Box ExtractCode = Sys.Exec(f"tail -c +{TailStart} '{CrxPath}' > '{PayloadZip}' && unzip -qq -o '{PayloadZip}' -d '{UnzipDir}'")
+    If ExtractCode != 0:
+        Sys.Exec(f"rm -rf '{Stage}'")
+        Return FailResult(ResultJsonPath, "Failed to unpack CRX ZIP payload")
+
+    Text ManifestPath = f"{UnzipDir}/manifest.json"
+    If Not File.Exists(ManifestPath):
+        Sys.Exec(f"rm -rf '{Stage}'")
+        Return FailResult(ResultJsonPath, "Extension archive is missing manifest.json")
+
+    JsonValue AdaptedWrap = AdaptManifest(File.Read(ManifestPath), ExtId)
+    If Not AdaptedWrap.Get("ok").Unwrap().AsTruth():
+        Text ErrMsg = AdaptedWrap.Get("error").Unwrap().AsText()
+        Sys.Exec(f"rm -rf '{Stage}'")
+        Return FailResult(ResultJsonPath, ErrMsg)
+
+    Text AdaptedManifestText = AdaptedWrap.Get("manifest").Unwrap().Stringify()
+    File.Write(ManifestPath, AdaptedManifestText)
+
+    Sys.Exec(f"rm -rf '{UnzipDir}/_metadata' '{UnzipDir}/META-INF' && rm -f '{OutXpiPath}'")
+    Box ZipCode = Sys.Exec(f"cd '{UnzipDir}' && zip -qr '{OutXpiPath}' .")
+    Sys.Exec(f"rm -rf '{Stage}'")
+    If ZipCode != 0 Or Not File.Exists(OutXpiPath):
+        Return FailResult(ResultJsonPath, "Failed to package converted XPI archive")
+
+    JsonValue FinalRes = Json.EmptyObject()
+    FinalRes.Set("ok", Json.FromTruth(True))
+    FinalRes.Set("extensionId", Json.FromText(ExtId))
+    FinalRes.Set("addonId", AdaptedWrap.Get("addonId").Unwrap())
+    FinalRes.Set("name", AdaptedWrap.Get("name").Unwrap())
+    FinalRes.Set("version", AdaptedWrap.Get("version").Unwrap())
+    FinalRes.Set("hasSidePanel", AdaptedWrap.Get("hasSidePanel").Unwrap())
+    FinalRes.Set("sidePanelPath", AdaptedWrap.Get("sidePanelPath").Unwrap())
+    FinalRes.Set("hasSidebarAction", AdaptedWrap.Get("hasSidebarAction").Unwrap())
+    FinalRes.Set("strippedPermissions", AdaptedWrap.Get("strippedPermissions").Unwrap())
+    FinalRes.Set("crxVersion", Json.FromBox(CrxVersion))
+    FinalRes.Set("zipOffset", Json.FromBox(ZipOffset))
+    FinalRes.Set("xpiPath", Json.FromText(OutXpiPath))
+    WriteResultJson(ResultJsonPath, FinalRes)
+    Return 0
+
+Action FetchAndConvert(Text RawUrlOrId, Text OutXpiPath, Text ResultJsonPath) Returns Box:
+    Text ExtId = ExtractCwsId(RawUrlOrId)
+    If Text.Length(ExtId) != 32:
+        Return FailResult(ResultJsonPath, "Could not find a valid 32-character Chrome Web Store extension ID")
+    If Not SanitizeShellPath(OutXpiPath):
+        Return FailResult(ResultJsonPath, "Unsafe output path")
+
+    Text TmpCrx = f"/tmp/velo_cws_dl_{ExtId}.crx"
+    Text CwsUrl = f"https://clients2.google.com/service/update2/crx?response=redirect&prodversion=134.0.0.0&acceptformat=crx2,crx3&x=id%3D{ExtId}%26uc"
+    Text Ua = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36"
+    Box DlCode = Sys.Exec(f"curl -fsSL --retry 2 --max-time 60 -A '{Ua}' '{CwsUrl}' -o '{TmpCrx}'")
+    If DlCode != 0 Or Not File.Exists(TmpCrx):
+        Sys.Exec(f"rm -f '{TmpCrx}'")
+        Return FailResult(ResultJsonPath, "Failed to download CRX from Chrome Web Store")
+
+    Box ConvCode = ConvertCrxToXpi(TmpCrx, ExtId, OutXpiPath, ResultJsonPath)
+    Sys.Exec(f"rm -f '{TmpCrx}'")
+    Return ConvCode
+
+Action Main:
+    List<Text> Args = Sys.Args()
+    Box ArgCount = Args.Length()
+    If ArgCount Is Less Than 2:
+        Screen.Write("Usage: velo-cws-bridge <version|fetch|local|adapt-manifest> ...")
+        Sys.Exit(1)
+
+    Text Cmd = Args[1]
+    If Cmd == "version":
+        Screen.Write("velo-cws-bridge 1.0.0 (CORE #HIGH+#LOW)")
+        Sys.Exit(0)
+
+    If Cmd == "fetch" And ArgCount Is At Least 4:
+        Text OutJson = ""
+        If ArgCount Is At Least 5:
+            OutJson = Args[4]
+        Box Code = FetchAndConvert(Args[2], Args[3], OutJson)
+        Sys.Exit(Code)
+
+    If Cmd == "local" And ArgCount Is At Least 4:
+        Text OutJson = ""
+        If ArgCount Is At Least 5:
+            OutJson = Args[4]
+        Text DetectedId = ExtractCwsId(Args[2])
+        If Text.Length(DetectedId) != 32:
+            DetectedId = DeriveFallbackId(Args[2])
+        Box Code = ConvertCrxToXpi(Args[2], DetectedId, Args[3], OutJson)
+        Sys.Exit(Code)
+
+    If Cmd == "adapt-manifest" And ArgCount Is At Least 4:
+        Text InPath = Args[2]
+        Text OutPath = Args[3]
+        Text ExtId = "velo-local"
+        If ArgCount Is At Least 5:
+            ExtId = Args[4]
+        If Not File.Exists(InPath):
+            Screen.Write("Input manifest not found")
+            Sys.Exit(1)
+        JsonValue Wrap = AdaptManifest(File.Read(InPath), ExtId)
+        If Not Wrap.Get("ok").Unwrap().AsTruth():
+            Screen.Write(Wrap.Stringify())
+            Sys.Exit(1)
+        File.Write(OutPath, Wrap.Get("manifest").Unwrap().Stringify())
+        Screen.Write(Wrap.Stringify())
+        Sys.Exit(0)
+
+    Screen.Write("Invalid arguments")
+    Sys.Exit(1)
+
+Test "Extract Chrome Web Store IDs":
+    AssertEqual(ExtractCwsId("https://chromewebstore.google.com/detail/dark-reader/eimadpbcbfnmbkopoojfekhnkhdbieeh?hl=en"), "eimadpbcbfnmbkopoojfekhnkhdbieeh")
+    AssertEqual(ExtractCwsId("https://chrome.google.com/webstore/detail/ublock-origin/cjpalhdlnbpafiamejdnhcphjbkeiagm"), "cjpalhdlnbpafiamejdnhcphjbkeiagm")
+    AssertEqual(ExtractCwsId("EIMADPBCBFNMBKOPOOJFEKHNKHDBIEEH"), "eimadpbcbfnmbkopoojfekhnkhdbieeh")
+    AssertEqual(ExtractCwsId("not-an-id"), "")
+
+Test "Adapt MV3 Manifest with sidePanel and service_worker":
+    Text Sample = "{\"manifest_version\":3,\"name\":\"Side AI\",\"version\":\"2.1.0\",\"key\":\"MIIBIj\",\"update_url\":\"https://clients2.google.com/service/update2/crx\",\"minimum_chrome_version\":\"114\",\"background\":{\"service_worker\":\"sw.js\",\"type\":\"module\"},\"side_panel\":{\"default_path\":\"/panel/index.html\"},\"permissions\":[\"storage\",\"sidePanel\",\"offscreen\",\"tabs\",\"declarativeContent\"]}"
+    JsonValue Wrap = AdaptManifest(Sample, "abcdefghijklmnopabcdefghijklmnop")
+    Assert(Wrap.Get("ok").Unwrap().AsTruth())
+    Assert(Wrap.Get("hasSidePanel").Unwrap().AsTruth())
+    AssertEqual(Wrap.Get("sidePanelPath").Unwrap().AsText(), "panel/index.html")
+    AssertEqual(Wrap.Get("addonId").Unwrap().AsText(), "abcdefghijklmnopabcdefghijklmnop@velo-cws.addon")
+    JsonValue M = Wrap.Get("manifest").Unwrap()
+    Assert(M.Get("key").IsNone())
+    Assert(M.Get("update_url").IsNone())
+    Assert(M.Get("minimum_chrome_version").IsNone())
+    AssertEqual(M.Get("background").Unwrap().Get("scripts").Unwrap().At(0).Unwrap().AsText(), "sw.js")
+    AssertEqual(M.Get("side_panel").Unwrap().Get("default_path").Unwrap().AsText(), "panel/index.html")
+    AssertEqual(M.Get("permissions").Unwrap().Length(), 3)
+    AssertEqual(M.Get("browser_specific_settings").Unwrap().Get("gecko").Unwrap().Get("id").Unwrap().AsText(), "abcdefghijklmnopabcdefghijklmnop@velo-cws.addon")
