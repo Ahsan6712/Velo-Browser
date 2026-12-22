@@ -567,6 +567,16 @@ class ZenStartup {
       }
       this.#applyHydrogenRuntimePrefs(hydrogenMode);
 
+      const transparentSidebar = Services.prefs.getBoolPref(
+        "zen.sidebar.transparent",
+        false
+      );
+      if (transparentSidebar) {
+        docEl.setAttribute("zen-transparent-sidebar", "true");
+      } else {
+        docEl.removeAttribute("zen-transparent-sidebar");
+      }
+
       const horizontalTabs = Services.prefs.getBoolPref(
         "zen.tabs.horizontal-mode",
         false
@@ -603,6 +613,7 @@ class ZenStartup {
       "zen.tabs.favorites.show-return-button",
       "zen.performance.turbo-mode",
       "zen.hydrogen.enabled",
+      "zen.sidebar.transparent",
       "zen.tabs.horizontal-mode",
     ];
     const prefObserver = () => syncRootAttributes();
@@ -851,6 +862,9 @@ class ZenStartup {
           makeSwitchRow("Sidebar on right side", {
             pref: "zen.tabs.vertical.right-side",
           }),
+          makeSwitchRow("Transparent sidebar", {
+            pref: "zen.sidebar.transparent",
+          }),
           makeSwitchRow("Horizontal tabs (top bar)", {
             pref: "zen.tabs.horizontal-mode",
           }),
@@ -897,6 +911,7 @@ class ZenStartup {
       const FALSE_DEFAULT_PREFS = new Set([
         "zen.folders.grid-tab-groups",
         "zen.hydrogen.enabled",
+        "zen.sidebar.transparent",
         "zen.tabs.horizontal-mode",
       ]);
 
@@ -933,6 +948,7 @@ class ZenStartup {
             prefName === "zen.folders.grid-tab-groups-expand-full" ||
             prefName === "zen.performance.turbo-mode" ||
             prefName === "zen.hydrogen.enabled" ||
+            prefName === "zen.sidebar.transparent" ||
             prefName === "zen.tabs.horizontal-mode"
           ) {
             syncRootAttributes();
@@ -1375,6 +1391,7 @@ class ZenStartup {
         const fallbackDef =
           pref === "zen.folders.grid-tab-groups" ||
           pref === "zen.hydrogen.enabled" ||
+          pref === "zen.sidebar.transparent" ||
           pref === "zen.tabs.horizontal-mode"
             ? false
             : true;

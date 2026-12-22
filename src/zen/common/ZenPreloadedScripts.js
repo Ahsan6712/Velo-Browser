@@ -17,6 +17,11 @@
     document.documentElement.setAttribute("zen-horizontal-tabs", "true");
   }
 
+  const transparentSidebar = Services.prefs.getBoolPref("zen.sidebar.transparent", false);
+  if (document?.documentElement && transparentSidebar) {
+    document.documentElement.setAttribute("zen-transparent-sidebar", "true");
+  }
+
   let scripts = [
     "chrome://browser/content/ZenStartup.mjs",
     "resource:///modules/zen/ZenSpaceManager.mjs",

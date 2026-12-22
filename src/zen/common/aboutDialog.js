@@ -54,7 +54,7 @@ function init() {
   ]);
   let versionIdKey = "base";
   let versionAttributes = {
-    version: `1.0.0 (Gecko ${AppConstants.ZEN_FIREFOX_VERSION} · Rust + CORE)`,
+    version: `1.1.0-Beta 3 (Gecko ${AppConstants.ZEN_FIREFOX_VERSION} · Rust + CORE)`,
   };
 
   let arch = Services.sysinfo.get("arch");
